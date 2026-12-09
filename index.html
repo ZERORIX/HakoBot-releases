@@ -542,32 +542,135 @@
         }
       }
 
-      /* Roadmap */
-      .roadmap {
+      /* How the parts fit together */
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 28px;
+        counter-reset: stage;
+      }
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .stage.you {
+        border-color: var(--accent-strong);
+        background: linear-gradient(var(--accent-soft), var(--surface) 60%);
+      }
+      .stage:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -22px;
+        width: 16px;
+        height: 16px;
+        border-top: 2px solid var(--accent);
+        border-right: 2px solid var(--accent);
+        transform: translateY(-50%) rotate(45deg);
+      }
+      .stage .num {
+        counter-increment: stage;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+      }
+      .stage .num::before {
+        content: counter(stage, decimal-leading-zero) ' · ';
+      }
+      .stage h3 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .stage ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .stage li::before {
+        content: '·';
+        margin-right: 6px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .stage .out {
+        margin-top: auto;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--bg-alt);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .loop {
+        margin-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .loop .chip {
+        background: var(--surface);
+      }
+      .rules {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 16px;
       }
-      .phase h3 {
+      .rule-group h3 {
         display: flex;
         align-items: center;
         gap: 8px;
+        margin: 0 0 10px;
+        font-size: 16px;
       }
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--accent-strong);
+      .rule-group dl {
+        margin: 0;
+        display: grid;
+        gap: 8px;
       }
-      .dot.doing {
-        background: #f2b25c;
+      .rule-group dt {
+        font-weight: 600;
+        font-size: 14px;
       }
-      .dot.next {
-        background: var(--border);
-        border: 2px solid var(--muted);
+      .rule-group dd {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
       }
-      @media (max-width: 860px) {
-        .roadmap {
+      .rule-group b {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      @media (max-width: 1080px) {
+        .flow {
+          grid-template-columns: 1fr;
+          gap: 26px;
+        }
+        .stage:not(:last-child)::after {
+          top: auto;
+          right: auto;
+          bottom: -20px;
+          left: 50%;
+          transform: translateX(-50%) rotate(135deg);
+        }
+      }
+      @media (max-width: 900px) {
+        .rules {
           grid-template-columns: 1fr;
         }
       }
@@ -701,9 +804,10 @@
         <a class="brand" href="#top"><img src="icon.svg" alt="" />HakoBot</a>
         <nav class="nav-links" aria-label="Sections">
           <a href="#amazon"><span class="zh">运营功能</span><span class="en">Amazon</span></a>
+          <a href="#flow"><span class="zh">协同方式</span><span class="en">How it fits</span></a>
           <a href="#ai"><span class="zh">AI 能力</span><span class="en">AI</span></a>
+          <a href="#rules"><span class="zh">运营规则</span><span class="en">Rules</span></a>
           <a href="#security"><span class="zh">安全</span><span class="en">Security</span></a>
-          <a href="#roadmap"><span class="zh">路线图</span><span class="en">Roadmap</span></a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="nav-right">
@@ -937,48 +1041,101 @@
         </div>
       </section>
 
-      <section class="alt">
+      <section class="alt" id="flow">
         <div class="wrap">
           <div class="section-head center">
-            <div class="kicker"><span class="zh">工作方式</span><span class="en">How it works</span></div>
-            <h2><span class="zh">每天一轮：Bot 干活，你拍板</span><span class="en">Every day: bots do the work, you decide</span></h2>
-            <p class="zh">以“巡检主控”Bot 为例，一家店的一天是这样过的。</p>
-            <p class="en">Here is one store’s day with a Patrol lead bot.</p>
+            <div class="kicker"><span class="zh">协同方式</span><span class="en">How it fits together</span></div>
+            <h2><span class="zh">五个环节，一条闭环</span><span class="en">Five stages, one closed loop</span></h2>
+            <p class="zh">数据、规则、Bot 和你各管一段，每一段的产出就是下一段的输入；执行后的结果又回到数据里，进入下一轮。</p>
+            <p class="en">Data, rules, bots and you each own a stage, and each stage’s output is the next one’s input; results flow back into the data for the next round.</p>
           </div>
-          <div class="steps">
-            <div class="step">
-              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
-              <h3><span class="zh">拉数</span><span class="en">Pull data</span></h3>
-              <p class="zh">早上 6 点从领星拉取投放、搜索词、广告位、订单和库存，存进本机数据库。</p>
-              <p class="en">At 6 AM it pulls targeting, search terms, placements, orders and stock from Lingxing into the local database.</p>
+          <div class="flow">
+            <div class="stage">
+              <span class="num"><span class="zh">数据进来</span><span class="en">Data in</span></span>
+              <h3><span class="zh">店铺数据库</span><span class="en">Store database</span></h3>
+              <ul class="zh">
+                <li>领星自动拉取：投放、搜索词、广告位、订单、库存</li>
+                <li>或手动导入 8 类 Amazon 报表</li>
+                <li>重复周期只算一次，可一键回滚</li>
+              </ul>
+              <ul class="en">
+                <li>Lingxing pulls: targeting, search terms, placements, orders, stock</li>
+                <li>Or import 8 Amazon report types by hand</li>
+                <li>Overlaps count once; one-click rollback</li>
+              </ul>
+              <div class="out"><span class="zh">→ 每家店最新、去重的数据</span><span class="en">→ Fresh, deduplicated data per store</span></div>
             </div>
-            <div class="step">
-              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
-              <h3><span class="zh">巡检</span><span class="en">Patrol</span></h3>
-              <p class="zh">程序先体检，Bot 再按手册逐个技能判断，每条发现都给结论；6 道门禁由程序判定。</p>
-              <p class="en">The app checks the store, then the bot works through each skill and decides every finding; the app judges six gates.</p>
+            <div class="stage">
+              <span class="num"><span class="zh">程序体检</span><span class="en">App checks</span></span>
+              <h3><span class="zh">店铺体检</span><span class="en">Store checks</span></h3>
+              <ul class="zh">
+                <li>14 条运营规则全量跑一遍</li>
+                <li>按广告首单日算推广阶段</li>
+                <li>报表缺失或过旧单独提醒</li>
+              </ul>
+              <ul class="en">
+                <li>14 playbook rules over every object</li>
+                <li>Launch stage from the first ad order</li>
+                <li>Missing or stale reports flagged</li>
+              </ul>
+              <div class="out"><span class="zh">→ 带数字的发现：需要处理 / 复核</span><span class="en">→ Findings with numbers: act or review</span></div>
             </div>
-            <div class="step">
-              <div class="who human"><span class="zh">你</span><span class="en">You</span></div>
-              <h3><span class="zh">审批</span><span class="en">Approve</span></h3>
-              <p class="zh">在动作池里看每条建议的对象、动作、依据和阈值，批准或写明理由驳回。</p>
-              <p class="en">In the action pool you see each proposal’s object, action, evidence and threshold, and approve or reject with a reason.</p>
+            <div class="stage">
+              <span class="num"><span class="zh">Bot 巡检</span><span class="en">Bots patrol</span></span>
+              <h3><span class="zh">运营 Bot</span><span class="en">Operations bots</span></h3>
+              <ul class="zh">
+                <li>巡检主控等 6 个角色，12 个运营技能</li>
+                <li>每条发现都要给结论</li>
+                <li>6 道门禁由程序判定，不靠 AI 自述</li>
+              </ul>
+              <ul class="en">
+                <li>6 roles such as Patrol lead, 12 playbook skills</li>
+                <li>Every finding gets a decision</li>
+                <li>Six gates judged by the app, not the AI</li>
+              </ul>
+              <div class="out"><span class="zh">→ 五要素齐全的建议动作</span><span class="en">→ Five-part proposals</span></div>
             </div>
-            <div class="step">
-              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
-              <h3><span class="zh">执行</span><span class="en">Apply</span></h3>
-              <p class="zh">只执行你授权的动作：先查现状、经领星写入、回读核对，逐条回报；也可以导出 DRAFT 自己上传。</p>
-              <p class="en">It applies only what you authorized: check, write through Lingxing, read back, report each; or export a DRAFT and upload it yourself.</p>
+            <div class="stage you">
+              <span class="num"><span class="zh">你来拍板</span><span class="en">You decide</span></span>
+              <h3><span class="zh">动作池</span><span class="en">Action pool</span></h3>
+              <ul class="zh">
+                <li>存量优化池 / 新组孵化池</li>
+                <li>看依据、阈值和预期影响</li>
+                <li>批准、驳回（写理由）或授权执行</li>
+              </ul>
+              <ul class="en">
+                <li>Optimize pool / incubate pool</li>
+                <li>See evidence, threshold and impact</li>
+                <li>Approve, reject with a reason, or authorize</li>
+              </ul>
+              <div class="out"><span class="zh">→ 只有你能批准和授权</span><span class="en">→ Only you approve and authorize</span></div>
             </div>
-            <div class="step">
-              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
-              <h3><span class="zh">复查</span><span class="en">Review</span></h3>
-              <p class="zh">改过的对象进入冷却期，第 3、7、14 天对比前后数字，需要回滚的会第一时间告诉你。</p>
-              <p class="en">Changed objects cool down; on day 3, 7 and 14 it compares the numbers and tells you first if something should be rolled back.</p>
+            <div class="stage">
+              <span class="num"><span class="zh">执行与复查</span><span class="en">Apply & review</span></span>
+              <h3><span class="zh">执行台账</span><span class="en">Execution ledger</span></h3>
+              <ul class="zh">
+                <li>Bot 经领星执行：先查现状、写入、回读</li>
+                <li>或导出 DRAFT 表自己上传</li>
+                <li>冷却锁 + 第 3、7、14 天复查</li>
+              </ul>
+              <ul class="en">
+                <li>Bot applies via Lingxing: check, write, read back</li>
+                <li>Or export a DRAFT sheet and upload it</li>
+                <li>Cooldown lock + day 3, 7, 14 reviews</li>
+              </ul>
+              <div class="out"><span class="zh">→ 复查结果回到下一轮巡检</span><span class="en">→ Reviews feed the next patrol</span></div>
             </div>
+          </div>
+          <div class="loop">
+            <span class="zh">贯穿全程：</span><span class="en">Throughout:</span>
+            <span class="chip"><svg><use href="#i-file" /></svg><span class="zh">每一步都有审计记录</span><span class="en">Every step audited</span></span>
+            <span class="chip"><svg><use href="#i-home" /></svg><span class="zh">数据只在你的电脑上</span><span class="en">Data stays on your computer</span></span>
+            <span class="chip"><svg><use href="#i-shield" /></svg><span class="zh">成本与供应商不给 AI 看</span><span class="en">Costs and suppliers hidden from AI</span></span>
+            <span class="chip"><svg><use href="#i-clock" /></svg><span class="zh">大促冻结期自动收紧</span><span class="en">Big-sale freeze tightens it</span></span>
           </div>
         </div>
       </section>
+
 
       <section id="ai">
         <div class="wrap">
@@ -1147,69 +1304,99 @@
         </div>
       </section>
 
-      <section id="roadmap">
+
+      <section id="rules">
         <div class="wrap">
-          <div class="section-head">
-            <div class="kicker"><span class="zh">路线图</span><span class="en">Roadmap</span></div>
-            <h2><span class="zh">现在到哪了</span><span class="en">Where we are</span></h2>
+          <div class="section-head center">
+            <div class="kicker"><span class="zh">运营规则</span><span class="en">Operations rules</span></div>
+            <h2><span class="zh">手册里的数字判断，程序替你全量算</span><span class="en">The playbook’s number rules, run on everything</span></h2>
+            <p class="zh">下面这些规则由 HakoBot 对每个活动、投放、搜索词和 SKU 逐一计算；Bot 只负责需要判断的部分。阈值可在每家店的运营配置里调整。</p>
+            <p class="en">HakoBot runs these rules over every campaign, target, search term and SKU; bots handle only the judgment calls. Thresholds are set per store.</p>
           </div>
-          <div class="roadmap">
-            <div class="card phase">
-              <h3><span class="dot"></span><span class="zh">已完成</span><span class="en">Done</span></h3>
-              <ul class="zh">
-                <li>桌面应用与中文界面</li>
-                <li>Bot、多 Bot 群组、自动化</li>
-                <li>本机事件触发与安全加固</li>
-                <li>订阅 CLI 接入、MCP 与技能</li>
-                <li>店铺与商品、八类报表导入与 AI 查询工具</li>
-                <li>店铺体检规则与运营总览面板</li>
-                <li>规则在线更新、代理钩子与技能自动更新</li>
-                <li>巡检门禁、动作池、人工审批与复查</li>
-                <li>亚马逊运营 Bot 模板与运营技能</li>
-                <li>领星接入：自动拉数、授权执行与回读、大促冻结</li>
-                <li>Windows 0.4.0 安装包</li>
-              </ul>
-              <ul class="en">
-                <li>Desktop app with Chinese UI</li>
-                <li>Bots, bot groups, automations</li>
-                <li>Local triggers and security hardening</li>
-                <li>Subscription CLIs, MCP and skills</li>
-                <li>Stores, products, eight report types and AI query tools</li>
-                <li>Store check rules and the operations overview</li>
-                <li>Online rule updates, agent hooks and skill updates</li>
-                <li>Patrol gates, the action pool, approvals and reviews</li>
-                <li>Amazon operations bot templates and skills</li>
-                <li>Lingxing: data pulls, authorized execution with read-back, big-sale freeze</li>
-                <li>Windows 0.4.0 installer</li>
-              </ul>
+          <div class="rules">
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-chart" /></svg><span class="zh">广告投放</span><span class="en">Ads</span></h3>
+              <dl class="zh">
+                <dt>站外漏血</dt><dd>站外广告位有花费但 <b>0 单</b>，先剔除再判断其他规则</dd>
+                <dt>12/8/5 零单阶梯</dt><dd>点击 <b>≥12</b> 降价 20% 一次，<b>8–11</b> 只审不动，<b>5–7</b> 观察</dd>
+                <dt>否定线</dt><dd>点击 <b>≥20</b> 或花费 <b>≥2×</b> 售价且 0 单，建议否定</dd>
+                <dt>按阶段的 ACoS 上限</dt><dd>新品期按容忍线，过渡期按警告线，之后按目标 ACoS</dd>
+              </dl>
+              <dl class="en">
+                <dt>Off-Amazon leaks</dt><dd>Off-Amazon spend with <b>0 orders</b>, taken out before other rules</dd>
+                <dt>12/8/5 zero-order ladder</dt><dd><b>12+</b> clicks: bid −20% once; <b>8–11</b>: review only; <b>5–7</b>: watch</dd>
+                <dt>Negate line</dt><dd><b>20+</b> clicks or spend <b>≥2×</b> price with 0 orders</dd>
+                <dt>ACoS cap by stage</dt><dd>Launch tolerance, then the warning line, then target ACoS</dd>
+              </dl>
             </div>
-            <div class="card phase">
-              <h3><span class="dot doing"></span><span class="zh">进行中</span><span class="en">In progress</span></h3>
-              <ul class="zh">
-                <li>更多体检规则：预算、分时、Listing 评分</li>
-                <li>用真实领星账号验收</li>
-                <li>西柚关键词与竞品快照</li>
-                <li>安装、升级与卸载实测</li>
-              </ul>
-              <ul class="en">
-                <li>More checks: budgets, dayparting, listing ratings</li>
-                <li>Acceptance on a real Lingxing account</li>
-                <li>Xiyou keyword and competitor snapshots</li>
-                <li>Install, upgrade and uninstall testing</li>
-              </ul>
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-tag" /></svg><span class="zh">搜索词</span><span class="en">Search terms</span></h3>
+              <dl class="zh">
+                <dt>否定保护</dt><dd>近 <b>30 天</b>出过单的词永远不会被建议否定</dd>
+                <dt>收割到精准</dt><dd>订单 <b>≥2</b> 且 ACoS 在目标内（新品期 ≥1 单），已有精准的不重复收</dd>
+                <dt>层级不内耗</dt><dd>收割时同时在广泛、词组里精准否定该词</dd>
+                <dt>两个池子</dt><dd>收割进新组孵化池，调价否定进存量优化池</dd>
+              </dl>
+              <dl class="en">
+                <dt>Negate protection</dt><dd>Terms that ordered in the last <b>30 days</b> are never proposed for negation</dd>
+                <dt>Harvest to exact</dt><dd><b>2+</b> orders within target ACoS (1 in launch), not already exact</dd>
+                <dt>No overlap</dt><dd>Harvested terms are negated exact in broad and phrase</dd>
+                <dt>Two pools</dt><dd>Harvests go to incubate; bid and negate changes to optimize</dd>
+              </dl>
             </div>
-            <div class="card phase">
-              <h3><span class="dot next"></span><span class="zh">下一步</span><span class="en">Next</span></h3>
-              <ul class="zh">
-                <li>商品上新：体检、版本、审批、导出</li>
-                <li>预算、分时与 Listing 评分体检</li>
-                <li>远程主机部署</li>
-              </ul>
-              <ul class="en">
-                <li>Listings: checks, versions, approval, export</li>
-                <li>Budget, dayparting and listing rating checks</li>
-                <li>Remote host deployment</li>
-              </ul>
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-store" /></svg><span class="zh">库存与阶段</span><span class="en">Stock and stage</span></h3>
+              <dl class="zh">
+                <dt>断货仍有销售</dt><dd>建议暂停该 SKU 的在投广告并补货</dd>
+                <dt>可售天数</dt><dd>不足 <b>14 天</b>不放量，不足 7 天降预算或暂停</dd>
+                <dt>推广阶段</dt><dd>从<b>广告首单日</b>算：0–60 天新品、61–90 过渡、91–180 成长、181+ 成熟</dd>
+                <dt>库存双模</dt><dd>激进周转或稳态软着陆，按店铺选择</dd>
+              </dl>
+              <dl class="en">
+                <dt>Out of stock, still selling</dt><dd>Pause the SKU’s ads and restock</dd>
+                <dt>Days of cover</dt><dd>Under <b>14 days</b>: don’t scale; under 7: cut budget or pause</dd>
+                <dt>Launch stage</dt><dd>From the <b>first ad order</b>: launch, transition, growth, mature</dd>
+                <dt>Two stock modes</dt><dd>Fast turnover or a soft landing, per store</dd>
+              </dl>
+            </div>
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-lock" /></svg><span class="zh">执行安全</span><span class="en">Safe execution</span></h3>
+              <dl class="zh">
+                <dt>冷却锁</dt><dd>改过的对象 <b>7 天</b>内不再被建议（可按店调整）</dd>
+                <dt>先查后写再回读</dt><dd>已是目标状态的不重复写，写后必须回读核对</dd>
+                <dt>大促冻结</dt><dd>冻结期内只允许否定和断货暂停</dd>
+              </dl>
+              <dl class="en">
+                <dt>Cooldown lock</dt><dd>Changed objects aren’t proposed again for <b>7 days</b> (per store)</dd>
+                <dt>Check, write, read back</dt><dd>No repeat writes; every change is read back</dd>
+                <dt>Big-sale freeze</dt><dd>Only negates and stock-out pauses during the freeze</dd>
+              </dl>
+            </div>
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-check" /></svg><span class="zh">巡检门禁</span><span class="en">Patrol gates</span></h3>
+              <dl class="zh">
+                <dt>必调技能与顺序</dt><dd>广告位必须在阶梯、否定之前处理</dd>
+                <dt>100% 覆盖</dt><dd>每条需要处理和复核的发现都要有结论</dd>
+                <dt>五要素</dt><dd>对象、动作、依据、阈值、预期影响，缺一项不进动作池</dd>
+              </dl>
+              <dl class="en">
+                <dt>Skills in order</dt><dd>Placements before the ladder and negates</dd>
+                <dt>100% coverage</dt><dd>Every act and review finding is decided</dd>
+                <dt>Five parts</dt><dd>Object, action, evidence, threshold, impact — or it doesn’t enter the pool</dd>
+              </dl>
+            </div>
+            <div class="card rule-group">
+              <h3><svg width="20" height="20"><use href="#i-file" /></svg><span class="zh">利润与数据</span><span class="en">Profit and data</span></h3>
+              <dl class="zh">
+                <dt>TACOS 与目标对照</dt><dd>近 7 天广告与销售，对照每店目标 ACoS / TACOS</dd>
+                <dt>单件利润</dt><dd>扣除平台费、单件头程和广告费，标出靠广告亏钱的产品</dd>
+                <dt>数据缺口</dt><dd>报表缺失或超过 <b>7 天</b>未更新，结论标为“缺数据”而不是硬判</dd>
+              </dl>
+              <dl class="en">
+                <dt>TACOS against targets</dt><dd>Last 7 days of ads and sales against each store’s targets</dd>
+                <dt>Unit profit</dt><dd>After fees, head freight and ads; flags products losing money on ads</dd>
+                <dt>Data gaps</dt><dd>Missing or <b>7-day</b>-old reports are marked as gaps, not guessed</dd>
+              </dl>
             </div>
           </div>
         </div>
