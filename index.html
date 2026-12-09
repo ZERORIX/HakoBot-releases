@@ -738,8 +738,8 @@
           <a class="btn secondary" href="#amazon"><span class="zh">看看能做什么</span><span class="en">See what it does</span></a>
         </div>
         <div class="meta">
-          <span class="zh">版本 0.1.1 · Windows 10/11 x64 · 免费 · 无需注册</span>
-          <span class="en">Version 0.1.1 · Windows 10/11 x64 · Free · No sign-up</span>
+          <span class="zh">版本 0.2.0 · Windows 10/11 x64 · 免费 · 无需注册</span>
+          <span class="en">Version 0.2.0 · Windows 10/11 x64 · Free · No sign-up</span>
         </div>
         <div class="principles">
           <span class="chip"><svg><use href="#i-check" /></svg><span class="zh">AI 起草，人来拍板</span><span class="en">AI drafts, people approve</span></span>
@@ -755,7 +755,7 @@
       <div class="wrap">
         <div class="stats">
           <div class="stat"><b>4</b><span class="zh">个站点上新规则：美 · 英 · 德 · 日</span><span class="en">marketplaces: US · UK · DE · JP</span></div>
-          <div class="stat"><b>6</b><span class="zh">类 Amazon 报表导入与分析</span><span class="en">Amazon report types</span></div>
+          <div class="stat"><b>8</b><span class="zh">类 Amazon 报表导入与分析</span><span class="en">Amazon report types</span></div>
           <div class="stat"><b>5</b><span class="zh">种外部事件可触发 Bot</span><span class="en">event sources that trigger bots</span></div>
           <div class="stat"><b>0</b><span class="zh">个云端中转，数据不出本机</span><span class="en">cloud relays — data stays local</span></div>
         </div>
@@ -822,41 +822,77 @@
         <div class="wrap">
           <div class="section-head">
             <div class="kicker"><span class="zh">亚马逊运营</span><span class="en">Amazon operations</span></div>
-            <h2><span class="zh">四大运营板块，覆盖日常工作</span><span class="en">Four modules for the daily work</span></h2>
-            <p class="zh">以下业务功能已在 HakoBot 业务版完成并经过测试，正按顺序迁入桌面应用。</p>
-            <p class="en">These modules are built and tested in the HakoBot business edition and are moving into the desktop app in this order.</p>
+            <h2><span class="zh">六大运营板块，覆盖日常工作</span><span class="en">Six modules for the daily work</span></h2>
+            <p class="zh">标“已上线”的功能在 0.2.0 中可用（侧栏“亚马逊业务”）；其余正按顺序加入桌面应用。</p>
+            <p class="en">Modules marked “Live” are in 0.2.0 (sidebar → Amazon business); the rest are coming to the desktop app in this order.</p>
           </div>
           <div class="grid c2">
             <div class="card">
               <div class="icon"><svg><use href="#i-store" /></svg></div>
-              <h3><span class="zh">店铺与商品</span><span class="en">Stores and products</span><span class="tag"><span class="zh">迁入中</span><span class="en">Migrating</span></span></h3>
+              <h3><span class="zh">店铺与商品</span><span class="en">Stores and products</span><span class="tag ok"><span class="zh">已上线</span><span class="en">Live</span></span></h3>
               <p class="zh">一个地方管理所有店铺和商品资料。</p>
               <p class="en">One place for every store and product.</p>
               <ul class="zh">
-                <li>店铺授权，按店铺区分查看和编辑权限</li>
-                <li>统一商品库，商品信息有版本记录</li>
-                <li>任何改动都可追溯、可回退</li>
+                <li>店铺、商品增删改查，输入自动校验</li>
+                <li>成本与供应商只给人看，AI 读不到</li>
+                <li>每一次修改都记下操作人，可审计</li>
               </ul>
               <ul class="en">
-                <li>Store authorization with per-store view and edit rights</li>
-                <li>A single product catalog with version history</li>
-                <li>Every change traceable and reversible</li>
+                <li>Add, edit and remove stores and products, with validation</li>
+                <li>Costs and suppliers are for people only; AI can't read them</li>
+                <li>Every change records who made it</li>
               </ul>
             </div>
             <div class="card">
               <div class="icon"><svg><use href="#i-chart" /></svg></div>
-              <h3><span class="zh">报表中心</span><span class="en">Reports</span><span class="tag"><span class="zh">迁入中</span><span class="en">Migrating</span></span></h3>
-              <p class="zh">六类 Amazon 报表，导入后 AI 就能用。</p>
-              <p class="en">Six Amazon report types, ready for AI as soon as they're imported.</p>
+              <h3><span class="zh">报表中心</span><span class="en">Reports</span><span class="tag ok"><span class="zh">已上线</span><span class="en">Live</span></span></h3>
+              <p class="zh">八类 Amazon 报表，导入后 AI 就能用。</p>
+              <p class="en">Eight Amazon report types, ready for AI as soon as they're imported.</p>
               <ul class="zh">
-                <li>导入前可预览，重复导入自动去重</li>
-                <li>导错了一键回滚，导入时过滤个人隐私信息</li>
-                <li>AI 直接查询销售、库存、费用，回答业务问题</li>
+                <li>库存、订单、业务报告、结算、退货，以及广告搜索词、投放、广告位</li>
+                <li>导入前预览；同一周期重复下载只算一次，导错一键回滚</li>
+                <li>直接查询库存、订单、广告、结算、退货和流量转化</li>
               </ul>
               <ul class="en">
-                <li>Preview before import; repeats are deduplicated</li>
-                <li>One-click rollback; personal data filtered on import</li>
-                <li>AI queries sales, inventory and fees to answer questions</li>
+                <li>Inventory, orders, business report, settlements, returns, plus ad search terms, targeting and placement</li>
+                <li>Preview first; overlapping downloads count once; one-click rollback</li>
+                <li>Query stock, orders, ads, settlements, returns and traffic</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="icon"><svg><use href="#i-shield" /></svg></div>
+              <h3><span class="zh">店铺体检与总览</span><span class="en">Store checks and overview</span><span class="tag ok"><span class="zh">新 · 已上线</span><span class="en">New · Live</span></span></h3>
+              <p class="zh">按运营手册的规则，程序自动把每家店检查一遍。</p>
+              <p class="en">The app checks every store against the operating playbook for you.</p>
+              <ul class="zh">
+                <li>总览面板：近 7 天广告与销售、对照目标 ACoS/TACOS、推广阶段、各报表数据新鲜度</li>
+                <li>广告规则：站外零单花费、零单阶梯与否定线、按阶段的 ACoS 上限、搜索词否定与收割（近 30 天出单词永不否定）</li>
+                <li>库存规则：断货仍有销售、可售天数不足</li>
+                <li>每条问题附数字和规则说明，按“需要处理 / 需要复核 / 继续观察 / 数据缺口”分组；导入或改配置后自动重查</li>
+                <li>运营配置：广告首单日期、目标与警告 ACoS、新品容忍期、阶梯、调价步长等</li>
+              </ul>
+              <ul class="en">
+                <li>Overview: last 7 days of ads and sales, against target ACoS/TACOS, launch stage, and how fresh each report is</li>
+                <li>Ad rules: off-Amazon spend without orders, zero-order ladder and negate line, ACoS cap by stage, search terms to negate or harvest (terms that sold in 30 days are never negated)</li>
+                <li>Stock rules: out of stock while still selling, too few days of cover</li>
+                <li>Each finding shows its numbers and rule, grouped as act now / review / watch / data gap; checks rerun after every import or settings change</li>
+                <li>Store settings: first ad order date, target and warning ACoS, new-product grace period, ladder, bid steps and more</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="icon"><svg><use href="#i-plug" /></svg></div>
+              <h3><span class="zh">AI 业务查询接口</span><span class="en">Business tools for AI</span><span class="tag ok"><span class="zh">新 · 已上线</span><span class="en">New · Live</span></span></h3>
+              <p class="zh">让 Claude Code、Codex 直接读你的店铺数据和体检结果。</p>
+              <p class="en">Let Claude Code and Codex read your store data and check results directly.</p>
+              <ul class="zh">
+                <li>一条命令接入：<code>hakobot business mcp</code></li>
+                <li>11 个只读工具：店铺、商品、库存、订单、广告、结算、退货、流量、导入记录、店铺总览、问题清单</li>
+                <li>没有写入、批准、回滚或删除；AI 的每次查询都记入审计</li>
+              </ul>
+              <ul class="en">
+                <li>One command to connect: <code>hakobot business mcp</code></li>
+                <li>11 read-only tools: stores, products, stock, orders, ads, settlements, returns, traffic, imports, store overview and findings</li>
+                <li>No writes, approvals, rollbacks or deletes; every AI query is audited</li>
               </ul>
             </div>
             <div class="card">
@@ -1055,8 +1091,8 @@
             <div class="card">
               <div class="icon"><svg><use href="#i-plug" /></svg></div>
               <h3><span class="zh">MCP 与技能扩展</span><span class="en">MCP and skills</span></h3>
-              <p class="zh">接入 MCP 服务器和技能包，扩展 Bot 能调用的数据和操作。可以给每个 Bot 单独指定能用哪些工具，权限按需开放。</p>
-              <p class="en">Connect MCP servers and skill packs to extend what bots can read and do, and choose per bot which tools it may use.</p>
+              <p class="zh">接入 MCP 服务器和技能包，扩展 Bot 能调用的数据和操作；自带只读的亚马逊业务 MCP。可以给每个 Bot 单独指定能用哪些工具，权限按需开放。</p>
+              <p class="en">Connect MCP servers and skill packs to extend what bots can read and do, including HakoBot's own read-only Amazon business MCP. Choose per bot which tools it may use.</p>
             </div>
             <div class="card">
               <div class="icon"><svg><use href="#i-globe" /></svg></div>
@@ -1119,26 +1155,32 @@
                 <li>Bot、多 Bot 群组、自动化</li>
                 <li>本机事件触发与安全加固</li>
                 <li>订阅 CLI 接入、MCP 与技能</li>
-                <li>Windows 0.1.1 安装包</li>
+                <li>店铺与商品、八类报表导入与 AI 查询工具</li>
+                <li>店铺体检规则与运营总览面板</li>
+                <li>规则在线更新、代理钩子与技能自动更新</li>
+                <li>Windows 0.2.0 安装包</li>
               </ul>
               <ul class="en">
                 <li>Desktop app with Chinese UI</li>
                 <li>Bots, bot groups, automations</li>
                 <li>Local triggers and security hardening</li>
                 <li>Subscription CLIs, MCP and skills</li>
-                <li>Windows 0.1.1 installer</li>
+                <li>Stores, products, eight report types and AI query tools</li>
+                <li>Store check rules and the operations overview</li>
+                <li>Online rule updates, agent hooks and skill updates</li>
+                <li>Windows 0.2.0 installer</li>
               </ul>
             </div>
             <div class="card phase">
               <h3><span class="dot doing"></span><span class="zh">进行中</span><span class="en">In progress</span></h3>
               <ul class="zh">
-                <li>店铺与商品迁入桌面版</li>
-                <li>六类报表导入与 AI 查询工具</li>
+                <li>更多体检规则：预算、分时、Listing 评分</li>
+                <li>调整建议的动作池、审批与冷却记录</li>
                 <li>安装、升级与卸载实测</li>
               </ul>
               <ul class="en">
-                <li>Stores and products in the desktop app</li>
-                <li>Six report types and AI query tools</li>
+                <li>More checks: budgets, dayparting, listing ratings</li>
+                <li>An action pool for suggested changes, with approval and cooldowns</li>
                 <li>Install, upgrade and uninstall testing</li>
               </ul>
             </div>
@@ -1175,7 +1217,7 @@
                   <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe">hakobot-windows-setup.exe</a>
                   <span class="zh">，可用下面的 SHA-256 核对：</span><span class="en">, and verify it with this SHA-256:</span>
                   <pre>certutil -hashfile hakobot-windows-setup.exe SHA256
-f6b8ae971bdf7afcfcd04c008d63724abbe8b574e866431eb104e027cbfc4f17</pre>
+f5ce6fecca0d723339bdcc9062eddf28322b3c74854d468aea3ef72c1e54d315</pre>
                 </li>
                 <li>
                   <b><span class="zh">运行安装器</span><span class="en">Run the installer</span></b><br />
