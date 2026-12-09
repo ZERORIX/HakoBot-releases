@@ -10,7 +10,7 @@
     />
     <meta property="og:title" content="HakoBot · 亚马逊运营 AI 工作台" />
     <meta property="og:description" content="AI 起草，人来拍板。店铺、商品、报表、上新与审批，一个桌面应用搞定。" />
-    <meta property="og:image" content="https://hako.bot/screenshots/bot-templates.png" />
+    <meta property="og:image" content="https://hako.bot/screenshots/amazon-templates.png" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <style>
       :root {
@@ -725,10 +725,10 @@
           <span class="en">Let AI draft your Amazon operations.<br />You make the call.</span>
         </h1>
         <p class="lead zh">
-          HakoBot 是一款 Windows 桌面 AI 工作台。店铺、商品、报表、上新和日常事项集中在一个应用里，AI 助手负责整理数据、起草方案、按规则检查，运营人员审核确认后才生效。
+          HakoBot 是一款 Windows 桌面 AI 工作台。Bot 每天从领星拉数、按你的运营手册巡检每家店、提出带证据的调整建议；你在动作池里批准，授权后 Bot 才去执行，并回读核对。
         </p>
         <p class="lead en">
-          HakoBot is a Windows desktop AI workbench. Stores, products, reports, listings and daily tasks live in one app: AI assistants organize data, draft plans and check them against the rules, and nothing takes effect until your team approves it.
+          HakoBot is a Windows desktop AI workbench. Bots pull your data from Lingxing every day, patrol each store by your playbook and propose changes with evidence; you approve them in the action pool, and only what you authorize is applied, then read back to confirm.
         </p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe">
@@ -738,8 +738,8 @@
           <a class="btn secondary" href="#amazon"><span class="zh">看看能做什么</span><span class="en">See what it does</span></a>
         </div>
         <div class="meta">
-          <span class="zh">版本 0.3.0 · Windows 10/11 x64 · 免费 · 无需注册</span>
-          <span class="en">Version 0.3.0 · Windows 10/11 x64 · Free · No sign-up</span>
+          <span class="zh">版本 0.4.0 · Windows 10/11 x64 · 免费 · 无需注册</span>
+          <span class="en">Version 0.4.0 · Windows 10/11 x64 · Free · No sign-up</span>
         </div>
         <div class="principles">
           <span class="chip"><svg><use href="#i-check" /></svg><span class="zh">AI 起草，人来拍板</span><span class="en">AI drafts, people approve</span></span>
@@ -748,16 +748,16 @@
           <span class="chip"><svg><use href="#i-users" /></svg><span class="zh">多个 Bot 分工协作</span><span class="en">Bots that work as a team</span></span>
         </div>
         <div class="hero-shot">
-          <img src="screenshots/bot-templates.png" alt="HakoBot Bot templates" loading="eager" width="1620" height="1170" />
+          <img src="screenshots/amazon-templates.png" alt="HakoBot 亚马逊运营 Bot 模板" loading="eager" width="1618" height="1169" />
         </div>
       </div>
 
       <div class="wrap">
         <div class="stats">
-          <div class="stat"><b>4</b><span class="zh">个站点上新规则：美 · 英 · 德 · 日</span><span class="en">marketplaces: US · UK · DE · JP</span></div>
-          <div class="stat"><b>8</b><span class="zh">类 Amazon 报表导入与分析</span><span class="en">Amazon report types</span></div>
-          <div class="stat"><b>5</b><span class="zh">种外部事件可触发 Bot</span><span class="en">event sources that trigger bots</span></div>
-          <div class="stat"><b>0</b><span class="zh">个云端中转，数据不出本机</span><span class="en">cloud relays — data stays local</span></div>
+          <div class="stat"><b>6</b><span class="zh">道巡检门禁，由程序判定</span><span class="en">patrol gates, judged by the app</span></div>
+          <div class="stat"><b>6</b><span class="zh">个亚马逊运营 Bot 角色</span><span class="en">Amazon operations bot roles</span></div>
+          <div class="stat"><b>8</b><span class="zh">类 Amazon 报表，可从领星自动拉取</span><span class="en">report types, pulled from Lingxing</span></div>
+          <div class="stat"><b>0</b><span class="zh">次未经你授权的广告改动</span><span class="en">ad changes you didn’t authorize</span></div>
         </div>
       </div>
 
@@ -823,8 +823,8 @@
           <div class="section-head">
             <div class="kicker"><span class="zh">亚马逊运营</span><span class="en">Amazon operations</span></div>
             <h2><span class="zh">六大运营板块，覆盖日常工作</span><span class="en">Six modules for the daily work</span></h2>
-            <p class="zh">标“已上线”的功能在 0.3.0 中可用（侧栏“亚马逊业务”）；其余正按顺序加入桌面应用。</p>
-            <p class="en">Modules marked “Live” are in 0.3.0 (sidebar → Amazon business); the rest are coming to the desktop app in this order.</p>
+            <p class="zh">标“已上线”的功能在 0.4.0 中可用（侧栏“亚马逊业务”）；其余正按顺序加入桌面应用。</p>
+            <p class="en">Modules marked “Live” are in 0.4.0 (sidebar → Amazon business); the rest are coming to the desktop app in this order.</p>
           </div>
           <div class="grid c2">
             <div class="card">
@@ -850,12 +850,12 @@
               <p class="en">Eight Amazon report types, ready for AI as soon as they're imported.</p>
               <ul class="zh">
                 <li>库存、订单、业务报告、结算、退货，以及广告搜索词、投放、广告位</li>
-                <li>导入前预览；同一周期重复下载只算一次，导错一键回滚</li>
+                <li>手动导入，或由接入领星的 Bot 每次巡检前自动拉取；重复周期只算一次，可一键回滚</li>
                 <li>直接查询库存、订单、广告、结算、退货和流量转化</li>
               </ul>
               <ul class="en">
                 <li>Inventory, orders, business report, settlements, returns, plus ad search terms, targeting and placement</li>
-                <li>Preview first; overlapping downloads count once; one-click rollback</li>
+                <li>Import by hand, or let a bot with Lingxing pull fresh data before each patrol; overlaps count once; one-click rollback</li>
                 <li>Query stock, orders, ads, settlements, returns and traffic</li>
               </ul>
             </div>
@@ -897,7 +897,7 @@
             </div>
             <div class="card">
               <div class="icon"><svg><use href="#i-tag" /></svg></div>
-              <h3><span class="zh">商品上新（Listing）</span><span class="en">Listings</span><span class="tag"><span class="zh">迁入中</span><span class="en">Migrating</span></span></h3>
+              <h3><span class="zh">商品上新（Listing）</span><span class="en">Listings</span><span class="tag"><span class="zh">规划中</span><span class="en">Planned</span></span></h3>
               <p class="zh">从起草到导出，全程可控。</p>
               <p class="en">From draft to export, under control.</p>
               <ul class="zh">
@@ -922,13 +922,15 @@
                 <li>Bot 按手册巡检每家店：逐个技能留调用记录，每条发现给结论</li>
                 <li>是否通过由程序判定 6 道门禁（首单时钟、技能顺序、100% 覆盖、数据最新、头程、五要素），不靠 AI 自述</li>
                 <li>通过后的建议进入动作池：存量优化池与新组孵化池，只有人能批准或驳回</li>
-                <li>批准后导出 DRAFT 表上传；执行后自动冷却锁，并在第 3、7、14 天复查</li>
+                <li>批准后可导出 DRAFT 表自己上传，或授权 Bot 经领星执行：先查现状、写入、回读核对，失败自动退回给你</li>
+                <li>执行后自动冷却锁并在第 3、7、14 天复查；大促冻结期只允许否定和断货暂停</li>
               </ul>
               <ul class="en">
                 <li>Bots patrol each store by the playbook: every skill used is recorded, every finding decided</li>
                 <li>The app judges six gates (launch clock, skill order, 100% coverage, fresh data, freight, five-part proposals), not the AI’s own report</li>
                 <li>A passed patrol’s proposals wait in the action pool, optimize or incubate; only people approve or reject</li>
-                <li>Export approved actions as a DRAFT sheet; executed ones lock for the cooldown and are reviewed on day 3, 7 and 14</li>
+                <li>Export approved actions as a DRAFT sheet, or authorize a bot to apply them through Lingxing: check, write, read back; failures come back to you</li>
+                <li>Executed changes lock for the cooldown and are reviewed on day 3, 7 and 14; big-sale freezes allow only negates and stock-out pauses</li>
               </ul>
             </div>
           </div>
@@ -939,40 +941,40 @@
         <div class="wrap">
           <div class="section-head center">
             <div class="kicker"><span class="zh">工作方式</span><span class="en">How it works</span></div>
-            <h2><span class="zh">一次上新，Bot 和人各司其职</span><span class="en">One listing, bots and people each doing their part</span></h2>
-            <p class="zh">以新品上架为例，看 HakoBot 如何把一件事拆给多个 Bot，再交回给你。</p>
-            <p class="en">Take a new product launch: HakoBot splits the work across bots, then hands it back to you.</p>
+            <h2><span class="zh">每天一轮：Bot 干活，你拍板</span><span class="en">Every day: bots do the work, you decide</span></h2>
+            <p class="zh">以“巡检主控”Bot 为例，一家店的一天是这样过的。</p>
+            <p class="en">Here is one store’s day with a Patrol lead bot.</p>
           </div>
           <div class="steps">
             <div class="step">
-              <div class="who human"><span class="zh">你</span><span class="en">You</span></div>
-              <h3><span class="zh">提出目标</span><span class="en">Set the goal</span></h3>
-              <p class="zh">在 Bot 群组里说：“给这款新品出一版美国站 Listing。”</p>
-              <p class="en">In a bot group: "Draft a US listing for this new product."</p>
+              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
+              <h3><span class="zh">拉数</span><span class="en">Pull data</span></h3>
+              <p class="zh">早上 6 点从领星拉取投放、搜索词、广告位、订单和库存，存进本机数据库。</p>
+              <p class="en">At 6 AM it pulls targeting, search terms, placements, orders and stock from Lingxing into the local database.</p>
             </div>
             <div class="step">
-              <div class="who"><span class="zh">选品分析师 · Listing 文案师</span><span class="en">Product analyst · Listing copywriter</span></div>
-              <h3><span class="zh">调研与起草</span><span class="en">Research and draft</span></h3>
-              <p class="zh">选品分析师查竞品和关键词，Listing 文案师据此起草标题、要点和描述。</p>
-              <p class="en">The product analyst studies competitors and keywords; the Listing copywriter drafts the title, bullets and description.</p>
-            </div>
-            <div class="step">
-              <div class="who"><span class="zh">合规审核员</span><span class="en">Compliance reviewer</span></div>
-              <h3><span class="zh">规则体检</span><span class="en">Rule check</span></h3>
-              <p class="zh">按美国站规则检查字段长度、禁用词和格式，自动修正后存为新版本。</p>
-              <p class="en">Checks length, banned words and format against US rules, fixes issues and saves a new version.</p>
-            </div>
-            <div class="step">
-              <div class="who"><span class="zh">Listing 文案师</span><span class="en">Listing copywriter</span></div>
-              <h3><span class="zh">提交审批</span><span class="en">Submit</span></h3>
-              <p class="zh">汇总成一份方案，附上修改点和体检结果，进入你的待办。</p>
-              <p class="en">Bundles one proposal with the changes and check results into your queue.</p>
+              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
+              <h3><span class="zh">巡检</span><span class="en">Patrol</span></h3>
+              <p class="zh">程序先体检，Bot 再按手册逐个技能判断，每条发现都给结论；6 道门禁由程序判定。</p>
+              <p class="en">The app checks the store, then the bot works through each skill and decides every finding; the app judges six gates.</p>
             </div>
             <div class="step">
               <div class="who human"><span class="zh">你</span><span class="en">You</span></div>
-              <h3><span class="zh">审核与导出</span><span class="en">Approve and export</span></h3>
-              <p class="zh">对比版本、确认无误后批准，一键导出上架文件。</p>
-              <p class="en">Compare versions, approve, and export the upload file in one click.</p>
+              <h3><span class="zh">审批</span><span class="en">Approve</span></h3>
+              <p class="zh">在动作池里看每条建议的对象、动作、依据和阈值，批准或写明理由驳回。</p>
+              <p class="en">In the action pool you see each proposal’s object, action, evidence and threshold, and approve or reject with a reason.</p>
+            </div>
+            <div class="step">
+              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
+              <h3><span class="zh">执行</span><span class="en">Apply</span></h3>
+              <p class="zh">只执行你授权的动作：先查现状、经领星写入、回读核对，逐条回报；也可以导出 DRAFT 自己上传。</p>
+              <p class="en">It applies only what you authorized: check, write through Lingxing, read back, report each; or export a DRAFT and upload it yourself.</p>
+            </div>
+            <div class="step">
+              <div class="who"><span class="zh">巡检主控</span><span class="en">Patrol lead</span></div>
+              <h3><span class="zh">复查</span><span class="en">Review</span></h3>
+              <p class="zh">改过的对象进入冷却期，第 3、7、14 天对比前后数字，需要回滚的会第一时间告诉你。</p>
+              <p class="en">Changed objects cool down; on day 3, 7 and 14 it compares the numbers and tells you first if something should be rolled back.</p>
             </div>
           </div>
         </div>
@@ -1006,7 +1008,7 @@
                 <li>Bots publish nothing outside until you allow it</li>
               </ul>
             </div>
-            <div class="shot"><img src="screenshots/bot-templates.png" alt="Bot templates" loading="lazy" width="1620" height="1170" /></div>
+            <div class="shot"><img src="screenshots/amazon-templates.png" alt="HakoBot 亚马逊运营 Bot 模板" loading="lazy" width="1618" height="1169" /></div>
           </div>
 
           <div class="feature flip">
@@ -1164,7 +1166,8 @@
                 <li>规则在线更新、代理钩子与技能自动更新</li>
                 <li>巡检门禁、动作池、人工审批与复查</li>
                 <li>亚马逊运营 Bot 模板与运营技能</li>
-                <li>Windows 0.3.0 安装包</li>
+                <li>领星接入：自动拉数、授权执行与回读、大促冻结</li>
+                <li>Windows 0.4.0 安装包</li>
               </ul>
               <ul class="en">
                 <li>Desktop app with Chinese UI</li>
@@ -1176,19 +1179,22 @@
                 <li>Online rule updates, agent hooks and skill updates</li>
                 <li>Patrol gates, the action pool, approvals and reviews</li>
                 <li>Amazon operations bot templates and skills</li>
-                <li>Windows 0.3.0 installer</li>
+                <li>Lingxing: data pulls, authorized execution with read-back, big-sale freeze</li>
+                <li>Windows 0.4.0 installer</li>
               </ul>
             </div>
             <div class="card phase">
               <h3><span class="dot doing"></span><span class="zh">进行中</span><span class="en">In progress</span></h3>
               <ul class="zh">
                 <li>更多体检规则：预算、分时、Listing 评分</li>
-                <li>领星、西柚数据自动同步</li>
+                <li>用真实领星账号验收</li>
+                <li>西柚关键词与竞品快照</li>
                 <li>安装、升级与卸载实测</li>
               </ul>
               <ul class="en">
                 <li>More checks: budgets, dayparting, listing ratings</li>
-                <li>Automatic data sync from Lingxing and Xiyou</li>
+                <li>Acceptance on a real Lingxing account</li>
+                <li>Xiyou keyword and competitor snapshots</li>
                 <li>Install, upgrade and uninstall testing</li>
               </ul>
             </div>
@@ -1196,12 +1202,12 @@
               <h3><span class="dot next"></span><span class="zh">下一步</span><span class="en">Next</span></h3>
               <ul class="zh">
                 <li>商品上新：体检、版本、审批、导出</li>
-                <li>批准后经领星直写广告，写后回读核对</li>
+                <li>预算、分时与 Listing 评分体检</li>
                 <li>远程主机部署</li>
               </ul>
               <ul class="en">
                 <li>Listings: checks, versions, approval, export</li>
-                <li>Approved changes written through Lingxing, read back to check</li>
+                <li>Budget, dayparting and listing rating checks</li>
                 <li>Remote host deployment</li>
               </ul>
             </div>
@@ -1225,8 +1231,8 @@
             <a class="btn secondary" href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest"><span class="zh">更新说明</span><span class="en">Release notes</span></a>
           </div>
           <div class="meta" style="text-align: center">
-            <span class="zh">版本 0.3.0 · Windows 10/11 · 免费 · 若 Windows 提示未知发布者，点“更多信息”→“仍要运行”</span>
-            <span class="en">Version 0.3.0 · Windows 10/11 · Free · If Windows warns about an unknown publisher, choose “More info” → “Run anyway”</span>
+            <span class="zh">版本 0.4.0 · Windows 10/11 · 免费 · 若 Windows 提示未知发布者，点“更多信息”→“仍要运行”</span>
+            <span class="en">Version 0.4.0 · Windows 10/11 · Free · If Windows warns about an unknown publisher, choose “More info” → “Run anyway”</span>
           </div>
         </div>
       </section>
@@ -1248,14 +1254,19 @@
             <p class="en">No account needed. Everything is stored on your computer; HakoBot has no cloud database.</p>
           </details>
           <details>
-            <summary><span class="zh">AI 会不会擅自修改我的 Listing？</span><span class="en">Can AI change my listings on its own?</span></summary>
-            <p class="zh">不会。AI 只能起草和提交，批准必须由人完成；内容一旦改动，原审批自动失效，需要重新确认。</p>
-            <p class="en">No. AI can only draft and submit; approval is always a person's call, and any edit voids the earlier approval.</p>
+            <summary><span class="zh">AI 会不会擅自改我的广告？</span><span class="en">Can AI change my ads on its own?</span></summary>
+            <p class="zh">不会。Bot 只能提建议；批准、驳回和授权执行只能由你在应用里操作。只有你授权的动作，接入领星的 Bot 才能执行，执行后必须回读核对并逐条回报，失败的会退回给你。</p>
+            <p class="en">No. Bots only propose; approving, rejecting and authorizing are yours alone in the app. A bot with Lingxing applies only what you authorized, reads each change back and reports it; failures come back to you.</p>
+          </details>
+          <details>
+            <summary><span class="zh">怎么接入领星？</span><span class="en">How do I connect Lingxing?</span></summary>
+            <p class="zh">用“亚马逊运营”模板创建 Bot（如巡检主控），它会自带领星官方 MCP 工具，在 Bot 的工具里登录你自己的领星账号即可。令牌只保存在你的电脑上。没接领星也能用：在“亚马逊业务”里导入报表。</p>
+            <p class="en">Make a bot from an Amazon operations template (such as Patrol lead); it comes with Lingxing’s official MCP tool, and you sign in with your own Lingxing account on the bot. Your token stays on your computer. Without Lingxing, import reports in Amazon business.</p>
           </details>
           <details>
             <summary><span class="zh">支持哪些亚马逊站点？</span><span class="en">Which Amazon marketplaces are supported?</span></summary>
-            <p class="zh">上新规则目前覆盖美国、英国、德国和日本站点，后续会按需求扩展。</p>
-            <p class="en">Listing rules currently cover the US, UK, Germany and Japan, with more to follow.</p>
+            <p class="zh">报表导入、店铺体检和巡检适用于所有站点；一个店铺对应一个站点，多站点就建多个店铺。</p>
+            <p class="en">Report imports, store checks and patrols work for any marketplace; make one store per marketplace.</p>
           </details>
           <details>
             <summary><span class="zh">为什么安装时 Windows 提示有风险？</span><span class="en">Why does Windows warn me when installing?</span></summary>
