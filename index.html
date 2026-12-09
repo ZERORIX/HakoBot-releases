@@ -1211,44 +1211,22 @@
 
       <section class="alt" id="download">
         <div class="wrap">
-          <div class="section-head">
-            <div class="kicker"><span class="zh">下载与安装</span><span class="en">Download and install</span></div>
-            <h2><span class="zh">三步装好，几分钟上手</span><span class="en">Three steps to get started</span></h2>
+          <div class="section-head center">
+            <div class="kicker"><span class="zh">下载</span><span class="en">Download</span></div>
+            <h2><span class="zh">下载即用，几分钟上手</span><span class="en">Download and start in minutes</span></h2>
+            <p class="zh">下载安装包，双击安装，打开后登录 Claude Code 或 Codex，就能创建第一个 Bot。之后的新版本在应用里一键更新。</p>
+            <p class="en">Download, double-click to install, sign in to Claude Code or Codex, and make your first bot. New versions update from inside the app.</p>
           </div>
-          <div class="grid c2">
-            <div class="card">
-              <ol class="install">
-                <li>
-                  <b><span class="zh">下载安装包</span><span class="en">Download the installer</span></b><br />
-                  <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe">hakobot-windows-setup.exe</a>
-                  <span class="zh">，可用下面的 SHA-256 核对：</span><span class="en">, and verify it with this SHA-256:</span>
-                  <pre>certutil -hashfile hakobot-windows-setup.exe SHA256
-7541d47141f7cc642137583f3a7306069c5d46b5fe0693fe92bf41973fbf2fb9</pre>
-                </li>
-                <li>
-                  <b><span class="zh">运行安装器</span><span class="en">Run the installer</span></b><br />
-                  <span class="zh">安装包目前未签名。如果 Windows SmartScreen 拦截，点“更多信息”，再选“仍要运行”。</span>
-                  <span class="en">The installer is not signed yet. If Windows SmartScreen blocks it, choose “More info”, then “Run anyway”.</span>
-                </li>
-                <li>
-                  <b><span class="zh">打开并连接 AI</span><span class="en">Open and connect AI</span></b><br />
-                  <span class="zh">从开始菜单打开 HakoBot，按入门清单登录 Claude Code 或 Codex，就可以创建第一个 Bot。</span>
-                  <span class="en">Open HakoBot from the Start menu, sign in to Claude Code or Codex from the getting-started checklist, and create your first bot.</span>
-                </li>
-              </ol>
-            </div>
-            <div class="card">
-              <h3><span class="zh">系统与安装信息</span><span class="en">System and install details</span></h3>
-              <table class="specs">
-                <tr><td><span class="zh">系统</span><span class="en">System</span></td><td>Windows 10 / 11 x64</td></tr>
-                <tr><td><span class="zh">安装方式</span><span class="en">Install type</span></td><td><span class="zh">按用户安装，不需要管理员</span><span class="en">Per-user, no administrator needed</span></td></tr>
-                <tr><td><span class="zh">安装位置</span><span class="en">Install folder</span></td><td><code>%LOCALAPPDATA%\Programs\hakobot</code></td></tr>
-                <tr><td><span class="zh">数据位置</span><span class="en">Data folder</span></td><td><code>%APPDATA%\HakoBot</code></td></tr>
-                <tr><td><span class="zh">命令行</span><span class="en">Command</span></td><td><code>hakobot</code></td></tr>
-                <tr><td><span class="zh">更新</span><span class="en">Updates</span></td><td><span class="zh">应用内检查并安装</span><span class="en">Checked and installed in the app</span></td></tr>
-                <tr><td><span class="zh">卸载</span><span class="en">Uninstall</span></td><td><span class="zh">只删除 HakoBot 自己的文件夹</span><span class="en">Removes only HakoBot's own folders</span></td></tr>
-              </table>
-            </div>
+          <div class="cta" style="justify-content: center">
+            <a class="btn primary" href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe">
+              <svg width="18" height="18"><use href="#i-down" /></svg>
+              <span class="zh">下载 Windows 版</span><span class="en">Download for Windows</span>
+            </a>
+            <a class="btn secondary" href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest"><span class="zh">更新说明</span><span class="en">Release notes</span></a>
+          </div>
+          <div class="meta" style="text-align: center">
+            <span class="zh">版本 0.3.0 · Windows 10/11 · 免费 · 若 Windows 提示未知发布者，点“更多信息”→“仍要运行”</span>
+            <span class="en">Version 0.3.0 · Windows 10/11 · Free · If Windows warns about an unknown publisher, choose “More info” → “Run anyway”</span>
           </div>
         </div>
       </section>
@@ -1281,8 +1259,8 @@
           </details>
           <details>
             <summary><span class="zh">为什么安装时 Windows 提示有风险？</span><span class="en">Why does Windows warn me when installing?</span></summary>
-            <p class="zh">安装包暂未做代码签名，Windows 会对未签名程序显示提醒。可以用本页的 SHA-256 核对文件完整性，确认无误后选择“仍要运行”。</p>
-            <p class="en">The installer isn't code-signed yet, so Windows shows a warning. Check the SHA-256 on this page, then choose “Run anyway”.</p>
+            <p class="zh">安装包暂未做代码签名，Windows 会对未签名程序显示提醒。可以在更新说明里核对 SHA-256，确认无误后选择“仍要运行”。</p>
+            <p class="en">The installer isn't code-signed yet, so Windows shows a warning. Check the SHA-256 in the release notes, then choose “Run anyway”.</p>
           </details>
           <details>
             <summary><span class="zh">支持 Mac 吗？</span><span class="en">Is there a Mac version?</span></summary>
