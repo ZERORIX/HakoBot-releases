@@ -738,8 +738,8 @@
           <a class="btn secondary" href="#amazon"><span class="zh">看看能做什么</span><span class="en">See what it does</span></a>
         </div>
         <div class="meta">
-          <span class="zh">版本 0.2.0 · Windows 10/11 x64 · 免费 · 无需注册</span>
-          <span class="en">Version 0.2.0 · Windows 10/11 x64 · Free · No sign-up</span>
+          <span class="zh">版本 0.3.0 · Windows 10/11 x64 · 免费 · 无需注册</span>
+          <span class="en">Version 0.3.0 · Windows 10/11 x64 · Free · No sign-up</span>
         </div>
         <div class="principles">
           <span class="chip"><svg><use href="#i-check" /></svg><span class="zh">AI 起草，人来拍板</span><span class="en">AI drafts, people approve</span></span>
@@ -823,8 +823,8 @@
           <div class="section-head">
             <div class="kicker"><span class="zh">亚马逊运营</span><span class="en">Amazon operations</span></div>
             <h2><span class="zh">六大运营板块，覆盖日常工作</span><span class="en">Six modules for the daily work</span></h2>
-            <p class="zh">标“已上线”的功能在 0.2.0 中可用（侧栏“亚马逊业务”）；其余正按顺序加入桌面应用。</p>
-            <p class="en">Modules marked “Live” are in 0.2.0 (sidebar → Amazon business); the rest are coming to the desktop app in this order.</p>
+            <p class="zh">标“已上线”的功能在 0.3.0 中可用（侧栏“亚马逊业务”）；其余正按顺序加入桌面应用。</p>
+            <p class="en">Modules marked “Live” are in 0.3.0 (sidebar → Amazon business); the rest are coming to the desktop app in this order.</p>
           </div>
           <div class="grid c2">
             <div class="card">
@@ -915,18 +915,20 @@
             </div>
             <div class="card">
               <div class="icon"><svg><use href="#i-check" /></svg></div>
-              <h3><span class="zh">事项与审批</span><span class="en">Tasks and approvals</span><span class="tag"><span class="zh">迁入中</span><span class="en">Migrating</span></span></h3>
+              <h3><span class="zh">巡检与动作池</span><span class="en">Patrols and the action pool</span><span class="tag ok"><span class="zh">新 · 已上线</span><span class="en">New · Live</span></span></h3>
               <p class="zh">让 AI 干活，但决定权在人。</p>
               <p class="en">AI does the work; people keep the decision.</p>
               <ul class="zh">
-                <li>运营事项统一登记、分派、跟踪</li>
-                <li>后台任务与消息通知，重启后任务继续</li>
-                <li>AI 只能提交，不能批准；改动后原审批自动失效</li>
+                <li>Bot 按手册巡检每家店：逐个技能留调用记录，每条发现给结论</li>
+                <li>是否通过由程序判定 6 道门禁（首单时钟、技能顺序、100% 覆盖、数据最新、头程、五要素），不靠 AI 自述</li>
+                <li>通过后的建议进入动作池：存量优化池与新组孵化池，只有人能批准或驳回</li>
+                <li>批准后导出 DRAFT 表上传；执行后自动冷却锁，并在第 3、7、14 天复查</li>
               </ul>
               <ul class="en">
-                <li>Log, assign and track operations tasks</li>
-                <li>Background jobs and notifications that survive restarts</li>
-                <li>AI submits but can't approve; edits void old approvals</li>
+                <li>Bots patrol each store by the playbook: every skill used is recorded, every finding decided</li>
+                <li>The app judges six gates (launch clock, skill order, 100% coverage, fresh data, freight, five-part proposals), not the AI’s own report</li>
+                <li>A passed patrol’s proposals wait in the action pool, optimize or incubate; only people approve or reject</li>
+                <li>Export approved actions as a DRAFT sheet; executed ones lock for the cooldown and are reviewed on day 3, 7 and 14</li>
               </ul>
             </div>
           </div>
@@ -994,11 +996,13 @@
               <ul class="zh">
                 <li>每个 Bot 有独立的对话和工作记录，过程可回看</li>
                 <li>模板会说明 Bot 首先做什么、包含哪些技能和触发条件</li>
+                <li>新增“亚马逊运营”模板：巡检主控、广告优化师、关键词研究员、Listing 文案师、合规审核员、利润核算员，自带 11 个运营技能并自动接入店铺数据</li>
                 <li>在你允许之前，Bot 不会对外发布任何内容</li>
               </ul>
               <ul class="en">
                 <li>Each bot keeps its own chats and work history</li>
                 <li>Templates show what the bot does first, its skills and triggers</li>
+                <li>New Amazon operations templates: patrol lead, ads optimizer, keyword researcher, listing copywriter, compliance reviewer and profit analyst, with 11 playbook skills and store data connected</li>
                 <li>Bots publish nothing outside until you allow it</li>
               </ul>
             </div>
@@ -1158,7 +1162,9 @@
                 <li>店铺与商品、八类报表导入与 AI 查询工具</li>
                 <li>店铺体检规则与运营总览面板</li>
                 <li>规则在线更新、代理钩子与技能自动更新</li>
-                <li>Windows 0.2.0 安装包</li>
+                <li>巡检门禁、动作池、人工审批与复查</li>
+                <li>亚马逊运营 Bot 模板与运营技能</li>
+                <li>Windows 0.3.0 安装包</li>
               </ul>
               <ul class="en">
                 <li>Desktop app with Chinese UI</li>
@@ -1168,19 +1174,21 @@
                 <li>Stores, products, eight report types and AI query tools</li>
                 <li>Store check rules and the operations overview</li>
                 <li>Online rule updates, agent hooks and skill updates</li>
-                <li>Windows 0.2.0 installer</li>
+                <li>Patrol gates, the action pool, approvals and reviews</li>
+                <li>Amazon operations bot templates and skills</li>
+                <li>Windows 0.3.0 installer</li>
               </ul>
             </div>
             <div class="card phase">
               <h3><span class="dot doing"></span><span class="zh">进行中</span><span class="en">In progress</span></h3>
               <ul class="zh">
                 <li>更多体检规则：预算、分时、Listing 评分</li>
-                <li>调整建议的动作池、审批与冷却记录</li>
+                <li>领星、西柚数据自动同步</li>
                 <li>安装、升级与卸载实测</li>
               </ul>
               <ul class="en">
                 <li>More checks: budgets, dayparting, listing ratings</li>
-                <li>An action pool for suggested changes, with approval and cooldowns</li>
+                <li>Automatic data sync from Lingxing and Xiyou</li>
                 <li>Install, upgrade and uninstall testing</li>
               </ul>
             </div>
@@ -1188,14 +1196,12 @@
               <h3><span class="dot next"></span><span class="zh">下一步</span><span class="en">Next</span></h3>
               <ul class="zh">
                 <li>商品上新：体检、版本、审批、导出</li>
-                <li>事项与审批流程</li>
-                <li>常用运营 Bot 与自动化模板</li>
+                <li>批准后经领星直写广告，写后回读核对</li>
                 <li>远程主机部署</li>
               </ul>
               <ul class="en">
                 <li>Listings: checks, versions, approval, export</li>
-                <li>Tasks and approval flow</li>
-                <li>Ready-made operations bots and automations</li>
+                <li>Approved changes written through Lingxing, read back to check</li>
                 <li>Remote host deployment</li>
               </ul>
             </div>
@@ -1217,7 +1223,7 @@
                   <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe">hakobot-windows-setup.exe</a>
                   <span class="zh">，可用下面的 SHA-256 核对：</span><span class="en">, and verify it with this SHA-256:</span>
                   <pre>certutil -hashfile hakobot-windows-setup.exe SHA256
-f5ce6fecca0d723339bdcc9062eddf28322b3c74854d468aea3ef72c1e54d315</pre>
+7541d47141f7cc642137583f3a7306069c5d46b5fe0693fe92bf41973fbf2fb9</pre>
                 </li>
                 <li>
                   <b><span class="zh">运行安装器</span><span class="en">Run the installer</span></b><br />
