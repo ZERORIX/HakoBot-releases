@@ -1,0 +1,591 @@
+# HakoBot User Manual
+
+For version 0.4.3 (Windows 10/11 x64)　[简体中文](manual.md)
+
+HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
+
+---
+
+## Contents
+
+1. [Principles](#1-principles)
+2. [Install, update and uninstall](#2-install-update-and-uninstall)
+3. [Getting started](#3-getting-started)
+4. [The window at a glance](#4-the-window-at-a-glance)
+5. [Home](#5-home)
+6. [Amazon business](#6-amazon-business)
+7. [Store check rules](#7-store-check-rules)
+8. [Patrols and gates](#8-patrols-and-gates)
+9. [Action pool: approve, apply and review](#9-action-pool-approve-apply-and-review)
+10. [Lingxing](#10-lingxing)
+11. [Bots and the Amazon templates](#11-bots-and-the-amazon-templates)
+12. [Automations](#12-automations)
+13. [Local triggers](#13-local-triggers)
+14. [Giving agents your business data (MCP)](#14-giving-agents-your-business-data-mcp)
+15. [Agents, workspaces and terminals](#15-agents-workspaces-and-terminals)
+16. [Skills](#16-skills)
+17. [Plugins and MCP servers](#17-plugins-and-mcp-servers)
+18. [Browser, computer use and other tools](#18-browser-computer-use-and-other-tools)
+19. [Settings at a glance](#19-settings-at-a-glance)
+20. [Command line](#20-command-line)
+21. [Data, privacy and security](#21-data-privacy-and-security)
+22. [Troubleshooting](#22-troubleshooting)
+23. [Getting help](#23-getting-help)
+
+---
+
+## 1. Principles
+
+| Principle | What it means |
+| --- | --- |
+| Runs on your computer | No app account, sign-up or sign-in. Stores, products, reports, patrols and approvals live in a database on your computer. |
+| Agents draft, you decide | Bots and agents read data and propose. Only you approve, reject or authorize changes. |
+| Your own agent accounts | Claude Code, Codex and the rest sign in with their own accounts; HakoBot never handles your model usage. |
+| "Not configured" until you set it up | Features that need a third-party token (Slack, Discord, Lingxing…) stay off until you add it. |
+| Simplified Chinese by default | Switch to English in **Settings › Appearance**. |
+
+HakoBot leaves out: app accounts and teams, the phone app, cloud relay and push, cloud VMs, share-link uploads and telemetry.
+
+---
+
+## 2. Install, update and uninstall
+
+### Install
+
+1. Download `hakobot-windows-setup.exe` from [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases/latest).
+2. (Optional) Check it: in PowerShell run `certutil -hashfile hakobot-windows-setup.exe SHA256` and compare with the SHA-256 in the release notes.
+3. Run it. The installer is not signed yet; if Windows SmartScreen stops it, choose **More info → Run anyway**.
+
+It installs for the current user and needs no administrator rights:
+
+| Item | Location |
+| --- | --- |
+| Program | `%LOCALAPPDATA%\Programs\hakobot` |
+| User data | `%APPDATA%\HakoBot` |
+| Business database | `%APPDATA%\HakoBot\hakobot\hakobot.sqlite` |
+| Agent hooks and global skills | `%USERPROFILE%\.hakobot` |
+| Command | `hakobot` |
+| Link protocol | `hakobot://` |
+
+### Update
+
+Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. HakoBot reads updates only from the public `CaptainTian888/HakoBot-releases` repository and says "no update" when there is none.
+
+### Uninstall
+
+Uninstall HakoBot from Windows **Settings › Apps**. You can choose whether to delete your data; only HakoBot's own folders are removed.
+
+### Alongside Orca
+
+HakoBot is a modified version of the open-source Orca. Both can be installed together without sharing data, ports or commands. While Orca is installed, HakoBot's agent hooks and global skills step aside and leave Orca's in place.
+
+---
+
+## 3. Getting started
+
+1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
+2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
+3. **Add a store**: sidebar **Amazon business › Stores › Add store**, with a name and marketplace.
+4. **Operations settings**: in the store's **Overview › Operations settings**, fill in at least *First ad order date* and *Head freight per unit*, or patrols fail their gates.
+5. **Import reports** or **connect Lingxing**: upload Seller Central reports in **Report imports**, or create a *Patrol lead* bot and sign in to Lingxing so it pulls the data.
+6. **Create a patrol bot**: **Patrol bot** on Home, or **Bots › Templates › Amazon operations › Patrol lead**.
+7. Each day, work through the proposals on **Home** or in the **Action pool**.
+
+To see the getting-started steps again, open **Onboarding** or **Milestones** from the Help menu.
+
+---
+
+## 4. The window at a glance
+
+### Sidebar
+
+| Item | Purpose |
+| --- | --- |
+| Search | Find bots, workspaces and browser tabs |
+| Home | Amazon operations at a glance: to approve, to apply, reviews due, to act on, latest patrol |
+| Amazon business | Stores, products, reports, checks, patrols, action pool, audit and agent access |
+| Skills | View, edit, export and import agent skills |
+| Plugins | Browse and manage plugins |
+| Automations | Agent tasks on a schedule or on events |
+| Tasks | Issues from GitHub, GitLab, Linear, Jira and more |
+| Workspaces | Your projects, worktrees and folders, each running any number of agent sessions |
+
+Right-click an item and choose **Hide from sidebar** to hide what you don't use.
+
+### Bottom-left corner
+
+- **Avatar / Settings**: open Settings and your profile.
+- **Help menu** (question-mark icon):
+
+| Item | What it does |
+| --- | --- |
+| Keyboard Shortcuts | Opens **Settings › Shortcuts** |
+| Send Feedback | Writes up a problem report to copy into an issue on the public repository |
+| Milestones / Onboarding | The getting-started steps |
+| **User manual** | Opens this manual |
+| Releases and changelog | What changed in each version |
+| HakoBot on GitHub | The public repository: installers, this manual, rules and issues |
+| Orca open-source licence | The MIT licence of Orca, which HakoBot is based on |
+| Check for Updates | Checks for a new version now |
+| Restart HakoBot | Restarts the app |
+
+---
+
+## 5. Home
+
+Home, titled "Amazon operations", is where the day starts.
+
+- **Four numbers**: to approve (proposals waiting for you), to apply (approved, waiting for upload or a bot), reviews due (days 3, 7 and 14 after a change), act now (findings to act on in the latest check). Click one to go there.
+- **A card per store**: its latest patrol, when it ran, and its open items.
+- **Patrol bot**: creates a bot from the *Patrol lead* template.
+- **Amazon business**: opens the business page.
+- **Automation templates**: one click for *Daily store patrol*, *Review executed changes* and *Weekly ads summary*.
+
+With no store yet, Home asks you to add one or create a patrol bot.
+
+---
+
+## 6. Amazon business
+
+Sidebar **Amazon business** opens the business page. Pick a store (or *All stores*) at the top; the tabs are below. Everything here is marked "Only on this computer".
+
+### 6.1 Stores
+
+A store is one seller account in one marketplace. Reports and products belong to a store.
+
+- **Add store**: name, marketplace, seller ID (optional, for your reference; HakoBot never signs in to Amazon).
+- **Edit / Delete**: only a store with no products or reports can be deleted, and it can't be undone.
+
+### 6.2 Operations settings
+
+Open from **Overview › Operations settings**. Checks and patrols judge the store by these. Enter percentages as plain numbers (20 means 20%).
+
+| Setting | Meaning |
+| --- | --- |
+| First ad order date | The launch clock starts here, not at the listing date. Without it the store is judged as mature and gate G1 fails. |
+| Inventory mode | **Steady supply**: pull back before a stock-out. **Maximum turnover**: sell while in stock, accept stock-outs. |
+| Target / warning ACoS | ACoS target and warning line for a mature product. |
+| Launch ACoS | ACoS ceiling for the first 60 days. |
+| TACOS target | Leave empty if you don't track TACOS. |
+| Cooldown after a change (days) | How long a changed object stays locked. |
+| Zero-order ladder (clicks) | Click thresholds for tiers 1, 2 and 3. |
+| Bid raise / cut per step | Step size for bid proposals. |
+| Head freight per unit | Used for profit; without it gate G5 fails. |
+| Lingxing profile ID / SID | Matches the store in Lingxing. |
+| Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only negatives and stock-out pauses are proposed. |
+
+### 6.3 Report imports
+
+Eight report types, as tab- or comma-separated text exported from Seller Central:
+
+| Type | Used for |
+| --- | --- |
+| Inventory | Fulfillable, inbound and reserved units; days of cover |
+| Orders | Orders and sales |
+| Business report | Traffic and conversion |
+| Settlements | Revenue, fees and net |
+| Returns | Returned units and reasons |
+| Ads search terms | Clicks, spend and orders by search term |
+| Ads targeting | Keyword and product target performance |
+| Ads placement | Spend and orders by placement, on and off Amazon |
+
+Steps:
+
+1. Pick the store, click **Choose file…**, choose the report type.
+2. The preview shows the period, rows it can read, rows skipped and missing columns.
+3. Click **Import N rows**. The same file is refused a second time; overlapping periods are counted once.
+
+In **Imported reports** you can:
+
+- **Roll back**: the data stops counting, and any earlier import of the same data counts again.
+- **Delete permanently**: removes that data from the computer. This can't be undone.
+
+The store check reruns by itself after an import, a rollback or a settings change.
+
+### 6.4 Products
+
+- Search by SKU, ASIN, title or brand.
+- **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
+- **Cost and supplier are never shown to agents.**
+- Deleting a product keeps its imported report data.
+
+### 6.5 Data
+
+Imported data by period: orders and sales, ads search terms (sort by spend, clicks, sales, highest ACoS, or spend with no orders), settlement net, return reasons, and **FBA low stock** (enter a threshold to list SKUs below it, with fulfillable, inbound and reserved).
+
+### 6.6 Overview
+
+- **Last 7 days**: sales, orders, ad spend, ad sales, ACoS and TACOS against target.
+- **Launch stage**: "Ad day N" from the first ad order date and the stage (launch days 1–60, transition 61–90, growth 91–180, mature from 181).
+- **Data freshness**: the latest date of each report type; "Not imported" where missing.
+- **Latest check**: findings grouped as act now / review / watch / data gap / info, each with the rule, what to do and the numbers behind it.
+- **Check now**: rerun the check.
+
+### 6.7 Patrols
+
+Every patrol a bot or agent ran on the store: status (open, passed, failed, abandoned), skills called in order, the decision on each finding (propose, dismiss, needs data, watch) and gates G1–G6. See [section 8](#8-patrols-and-gates).
+
+### 6.8 Action pool
+
+Proposals from passed patrols, for you to approve, export, authorize and review. See [section 9](#9-action-pool-approve-apply-and-review).
+
+### 6.9 Audit
+
+Every change and every agent query: time, who (you or an agent), action, object and detail. Filter by all / me / agents.
+
+### 6.10 Agent access
+
+Copy-ready commands to connect your business data to agents. See [section 14](#14-giving-agents-your-business-data-mcp).
+
+---
+
+## 7. Store check rules
+
+The check reads your imported reports and reports findings by the playbook. Every run and finding is saved.
+
+| Rule | When | What to do |
+| --- | --- | --- |
+| Missing report | A required report type was never imported | Import it and check again; checks that need it didn't run |
+| Stale report | Latest data is more than 7 days old | Import the new period and check again |
+| Launch stage | Counted from the first ad order date | In the launch window, judge by 50% ACoS |
+| No first ad order date | Missing from operations settings | Fill it in; until then the store is judged as mature |
+| Off-Amazon spend with no orders | Off-Amazon placements spend without orders | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
+| Zero-order ladder, tier 1 | Clicks reach tier 1 with 0 orders | Cut the bid once (20% by default), watch a cycle; still 0, apply the negate line |
+| Zero-order ladder, tier 2 | Clicks reach tier 2 with 0 orders | Review only: relevance, listing, bid above affordable CPC |
+| Zero-order ladder, tier 3 | Clicks within tier 3 | Keep collecting data |
+| Target at the negate line | ≥20 clicks or spend ≥2× price, 0 orders | Pause or negate the target |
+| ACoS over the stage ceiling | ACoS above the stage limit | Remove off-Amazon clicks first, then cut bids by the step; keep converting terms converting |
+| Search term at the negate line | No orders in 30 days, not on the protect list | Negative exact |
+| Search term worth harvesting | Converting term not yet targeted exact | Harvest to an exact group (reuse an existing one first), negate exact in the source group |
+| Out of stock but selling | Fulfillable 0 with sales or ads | Pause or check the SKU's live ads, restock |
+| Low days of cover (steady mode) | Under 14 days of cover | Don't scale; pull back broad terms and discounts until stock lands |
+
+During a promotion freeze only negatives and stock-out pauses are proposed. Objects in cooldown after a change are not proposed again.
+
+---
+
+## 8. Patrols and gates
+
+A patrol is one complete, recorded pass over a store by a bot or agent:
+
+1. Record the reviews that are due.
+2. Start the patrol (`start_patrol`).
+3. Call the required skills in order: placement → zero-order ladder → negatives → harvests → days of cover, recording each.
+4. Decide every act-now and review finding.
+5. Check the gates (`patrol_status`), then finish (`finish_patrol`).
+
+A patrol passes only when every gate passes; only then do its proposals enter the action pool:
+
+| Gate | Requirement |
+| --- | --- |
+| G1 | First ad order clock is set |
+| G2 | Required skills recorded, in the right order |
+| G3 | 100% of act-now and review findings decided |
+| G4 | Based on the latest check |
+| G5 | Head freight per unit is set |
+| G6 | Every proposal has all five parts (object, action, evidence, threshold, expected impact); every dismissal says why |
+
+A failed patrol shows which gate failed and how many findings are undecided.
+
+---
+
+## 9. Action pool: approve, apply and review
+
+The pool has an **optimize** pool (existing campaigns) and an **incubate** pool (new groups). Actions move through:
+
+| Section | What you do |
+| --- | --- |
+| Waiting for you | Read the object, action, evidence and expected impact; **Approve** or **Reject** (the agent sees your reason) |
+| Approved, to upload | **Export DRAFT** to get `DRAFT_<store>_<date>_v1.csv` for Seller Central, or **Authorize bot to apply** |
+| Authorized, waiting for the bot | A bot connected to Lingxing applies and reads back; each attempt (applied / failed / read back) shows here. Failures come back to you |
+| Applied: cooldown and reviews | "Locked until <day>" and the day 3, 7 and 14 reviews |
+| Reviews due | Enter the before/after numbers and dates, choose improved / no change / worse / roll back, **Save review** |
+| Rejected and superseded | History, expandable |
+
+**Mark applied** only once the change is live in Seller Central. The object then enters the store's cooldown and its reviews fall due on days 3, 7 and 14. No new proposal targets it during cooldown.
+
+---
+
+## 10. Lingxing
+
+With Lingxing connected, bots pull fresh data and, once you authorize, apply changes through Lingxing.
+
+1. In **Operations settings**, fill in each store's **Lingxing profile ID / SID**.
+2. Create a *Patrol lead* (or *Ads optimizer*, *Profit analyst*) bot. The template already carries Lingxing's official MCP tool (`https://openmcp.lingxing.com/mcp-servers/lingxing-mcp`).
+3. **Sign in to Lingxing** in the bot's tools. You sign in on Lingxing's own page; HakoBot never stores your Lingxing password.
+4. Data the bot pulls is saved with `save_report_rows` and is checked just like imported reports.
+5. In the action pool, **Authorize bot to apply** on approved actions. The Patrol lead applies them daily at 10:00 and 16:00: it checks the current state, writes once, reads back, and reports with `record_execution`.
+
+Without Lingxing everything else still works: import reports by hand and upload the exported DRAFT yourself.
+
+---
+
+## 11. Bots and the Amazon templates
+
+A bot is a standing agent with a name, picture, skills, tools and schedules. Chat with one alone, or put several in a group chat.
+
+### Create a bot
+
+**Patrol bot** on Home, or **Bots › Templates**, category **Amazon operations**:
+
+| Template | What it does | Schedule | Skills |
+| --- | --- | --- | --- |
+| Patrol lead | Patrols every store each morning and brings you the actions to approve | Patrol daily 6:00; apply authorized actions 10:00 and 16:00 | Patrol, placement, ladder, negatives, harvest, days of cover, action draft, execute |
+| Ads optimizer | Works through ad findings: placements, the zero-order ladder, negatives and harvests | Mondays 9:00 | Placement, ladder, negatives, harvest, action draft |
+| Keyword researcher | Finds keywords worth targeting and checks the listing covers them | On request | Keyword research, harvest, action draft |
+| Listing copywriter | Drafts titles, bullets and backend terms within each marketplace's rules | On request | Listing copy, compliance |
+| Compliance reviewer | Checks listings and review requests against Amazon policy before they go out | On request | Compliance, listing copy |
+| Profit analyst | Works out each product's profit after fees, freight and ads, and its days of stock | 1st of the month 9:00 | Profit check, days of cover |
+
+Templates connect the HakoBot business tools and install their skills. A new bot opens with a first chat telling you what it found. For search volume and rank, add a keyword tool (such as Xiyou) to the Keyword researcher.
+
+### Using bots
+
+- Ask or instruct a bot in its chat.
+- Change its schedules, skills, tools and model in the bot's settings.
+- Group chat: put several bots in a group and @-mention the one you want.
+
+---
+
+## 12. Automations
+
+Sidebar **Automations** holds agent tasks that run on a schedule or on events.
+
+### Amazon templates
+
+| Template | When | What |
+| --- | --- | --- |
+| Daily store patrol | Daily 6:00 | Patrols every store and leaves the proposals in the action pool |
+| Review executed changes | Daily 9:00 | Checks the day 3, 7 and 14 reviews that are due and flags rollbacks |
+| Weekly ads summary | Mondays 9:00 | Each store's ads, sales and TACOS against target |
+
+### Your own automations
+
+- **Triggers**: schedule (daily, weekly, custom cron), manual, a mention in a group chat, an agent message, or the external events from [local triggers](#13-local-triggers) (webhook, GitHub, Linear, Slack, Discord).
+- **Who runs it**: a bot or agent, and the workspace.
+- **Prompt**: say what to do, which tools to use and where the result goes.
+- Each run is kept with its output and any failure reason.
+
+---
+
+## 13. Local triggers
+
+**Settings › Local triggers**. Events from webhooks, GitHub, Linear, Slack and Discord are read on this computer with your own tokens and start bot automations.
+
+- Tokens are encrypted with the system's secure storage (DPAPI on Windows) and never logged.
+- Incoming content is always treated as data, never as instructions.
+- Results go to the bot's chat; replies are not yet sent back to Slack, Discord, GitHub or Linear.
+
+| Source | Setup |
+| --- | --- |
+| Webhook | Listens on `127.0.0.1` only. Set the port (0 = automatic), calls per minute and body limit. Every call needs the webhook's secret and a valid signature (Standard Webhooks). To receive from the internet, run your own tunnel (Cloudflare Tunnel, ngrok…) and enter its https address. |
+| GitHub | Repositories (`owner/name`, comma-separated) plus a fine-grained token, or a signed-in `gh` CLI. Reads repository events and finished Actions runs; poll interval at least 30 seconds. |
+| Linear | Personal API key (`lin_api_…`). New issues, issues assigned to you, status changes and comments mentioning you. |
+| Slack | Your own Slack app over Socket Mode: app-level token (`xapp-`, with `connections:write`) and bot token (`xoxb-`). No public address needed; allow-lists for workspaces, channels and people. |
+| Discord | Your own bot token, with the Message Content privileged intent on. Allowed servers, channels and people, and whether to take direct messages. Messages from bots don't count. |
+| Composio | Not available locally; stays "Not configured". Use a plain webhook instead. |
+
+Each source shows its state (not configured, off, starting, running, retrying, stopped by an error), the last event and the last error.
+
+---
+
+## 14. Giving agents your business data (MCP)
+
+HakoBot runs an MCP server so Claude Code, Codex, Cursor and other agents can read your store data. HakoBot must be running.
+
+First add `hakobot` to PATH in **Settings › Command line**, then:
+
+```powershell
+claude mcp add hakobot-business -- hakobot business mcp
+```
+
+```powershell
+codex mcp add hakobot-business -- hakobot business mcp
+```
+
+Agents configured with JSON:
+
+```json
+{
+  "mcpServers": {
+    "hakobot-business": { "command": "hakobot", "args": ["business", "mcp"] }
+  }
+}
+```
+
+Bots made from the Amazon templates are connected already.
+
+### Tools
+
+| Kind | Tools |
+| --- | --- |
+| Queries | `list_stores`, `search_products`, `get_inventory`, `order_summary`, `ad_search_terms`, `settlement_summary`, `returns_summary`, `traffic_summary`, `list_report_imports`, `store_overview`, `list_findings` |
+| Patrols | `start_patrol`, `record_skill_call`, `decide_finding`, `patrol_status`, `finish_patrol`, `list_patrols` |
+| Actions and reviews | `list_actions`, `record_review` |
+| Lingxing | `save_report_rows` (saves pulled data), `record_execution` (reports an authorized action's result) |
+
+Limits:
+
+- Agents never see cost or supplier.
+- Agents can't approve, reject or authorize actions, or change stores, products and settings.
+- Every call is written to the **Audit** log.
+
+---
+
+## 15. Agents, workspaces and terminals
+
+### Projects and workspaces
+
+- **Add a project**: pick a folder, a Git repository or a plain folder.
+- **Workspaces**: in a Git repository each task can get its own worktree; a plain folder is worked in directly.
+- A workspace card shows its branch, status, linked tasks and pull requests.
+
+### Agent sessions
+
+- A workspace holds any number of sessions, either **chat** (native chat with Claude, Codex and ACP agents) or **terminal** (the agent's own CLI).
+- Split panes, drag tabs, or pop a workspace into its own floating window.
+- Terminals run in a separate daemon: close the window and sessions keep going; reopen to pick them up.
+- **Orchestration**: a coordinator agent hands work to worker agents, with an inbox and dependencies.
+
+### Accounts and usage
+
+**Settings › AI Provider Accounts** for Claude, Codex, Cursor, Grok and others; **Settings › Stats & Usage** for usage. Each agent talks to its own provider directly.
+
+### Also
+
+- **Editor and diffs**: open files, review changes, preview Markdown and tables.
+- **Source control**: commit, push, pull requests and reviews (GitHub, GitLab).
+- **Session search**: search past agent sessions (indexed on this computer).
+- **Quick commands**: save commands you run often as buttons.
+
+---
+
+## 16. Skills
+
+A skill is a written procedure for agents (a folder with a `SKILL.md`). Sidebar **Skills** lists every skill installed for the agents on this computer.
+
+- **View and edit**: open a skill to see its content and where it lives.
+- **Install for agents**: choose which agents (Claude, Codex…) get it.
+- **Export skills**: select one or more and click **Export skills** to save a `.hakoskill` file to send to a colleague.
+- **Import from file**: click **Import from file**, pick a `.hakoskill` file and confirm; it installs for every agent on this computer. Results: installed, already up to date, kept your own version (same name, different content; choose **Replace** to overwrite), failed.
+- Skills shared as files have no online version history; to update, import a newer file.
+
+The Amazon templates install 12 operations skills: patrol, placement, ladder, negatives, harvest, days of cover, action draft, keyword research, listing copy, compliance, profit check and execute.
+
+---
+
+## 17. Plugins and MCP servers
+
+- **Plugins** (sidebar **Plugins** or **Settings › Plugins**): browse the catalog, install, turn on or off. Plugins add panels, commands or rules. HakoBot fetches the plugin revocation list anonymously and sends no install counts.
+- **MCP servers** (**Settings › MCP servers**): add or remove MCP servers for agents, and sign in to those that need it.
+
+---
+
+## 18. Browser, computer use and other tools
+
+| Feature | What it does |
+| --- | --- |
+| Built-in browser | Web pages inside the app; agents can read, screenshot and act on them. **Settings › Browser**. |
+| Computer use | Lets agents operate app windows on this computer. Turn on and grant access in **Settings › Computer Use**. |
+| Mobile emulator | Preview pages at phone size inside the app. |
+| Voice | Dictate to agents; set up in **Settings › Voice**. |
+| SSH hosts | Add hosts in **Settings › SSH Hosts** to open workspaces and terminals on remote machines. |
+| WSL | Run workspaces and agents in a WSL distribution. |
+| Tasks | Connect GitHub, GitLab, Linear and Jira in **Settings › Task Sources**; browse them under **Tasks** and start a workspace from one. |
+
+---
+
+## 19. Settings at a glance
+
+Open **Settings** from the bottom left; search settings from the top of the list.
+
+| Group | Contains |
+| --- | --- |
+| Personal | Profile, onboarding checklist |
+| General | Startup behaviour, workspace cleanup |
+| Appearance | Language, theme, fonts, chat UI |
+| Input & Editing | Editor and input |
+| Notifications | Desktop notifications and sounds |
+| Shortcuts | View and change shortcuts |
+| Agents | Default agent, launch options, agent hooks |
+| AI Provider Accounts | Sign-in and usage for Claude, Codex and others |
+| MCP servers | MCP servers for agents |
+| Orchestration | Multi-agent work |
+| Bots and Automations | Bot defaults, automations |
+| Local triggers | Webhook, GitHub, Linear, Slack, Discord |
+| Integrations | Linear and other integrations |
+| Git & Source Control | Commit, review and branch settings |
+| Task Sources | GitHub, GitLab, Linear, Jira |
+| Terminal / Quick Commands | Terminal look and saved commands |
+| Browser / Mobile Emulator / Computer Use / Voice | Settings for those tools |
+| SSH Hosts | Remote hosts |
+| Agent Session Search | Whether to index session content |
+| Stats & Usage | Agent usage |
+| Command line | Add `hakobot` to PATH |
+| Plugins | Plugin management |
+| Advanced / Experimental | Advanced options and experiments |
+| About HakoBot | Version, the Orca version it's based on, licences and notices, links |
+
+---
+
+## 20. Command line
+
+After adding `hakobot` to PATH in **Settings › Command line**:
+
+| Command | Purpose |
+| --- | --- |
+| `hakobot` | Open HakoBot |
+| `hakobot business mcp` | Start the business-data MCP server for agents |
+| `hakobot --help` | List all commands: workspaces, terminals, browser, automations and more |
+
+---
+
+## 21. Data, privacy and security
+
+- The business database, your profile and your tokens stay on this computer. HakoBot has no telemetry.
+- It goes online only for: your agents talking to their providers; anonymous reads of the public `HakoBot-releases` repository for updates and rules; the plugin catalog and revocation list; and the local triggers and Lingxing you set up.
+- Slack, Discord, GitHub and Linear tokens are encrypted with Windows DPAPI and kept out of logs, diagnostics and the installer.
+- Agents never see product cost or supplier; every agent call on business data is audited.
+- Changes to Amazon need your approval; applying through Lingxing needs a separate authorization and is read back.
+
+### Backup
+
+Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may upgrade the database, after which older versions can't open it, so back up before upgrading.
+
+---
+
+## 22. Troubleshooting
+
+**Windows says it protected your PC.**
+The installer isn't signed yet. Check the SHA-256, then choose **More info → Run anyway**.
+
+**Patrols keep failing.**
+Open **Patrols** to see which gate failed. Usually the first ad order date (G1) or head freight (G5) is missing, or a finding has no decision (G3).
+
+**Overview says "Not checked yet" or shows data gaps.**
+Import the missing reports or click **Check now**. Reports older than 7 days are flagged as stale.
+
+**"This file was already imported for this store."**
+The same file never imports twice. To replace it, roll back the old one first.
+
+**An agent can't find the `hakobot` command.**
+Add it to PATH in **Settings › Command line** and reopen the terminal. HakoBot must be running.
+
+**Authorized actions never get applied.**
+Check the Patrol lead bot is signed in to Lingxing and the store has its Lingxing profile ID / SID. It applies at 10:00 and 16:00; failures come back to you with the reason.
+
+**A local trigger says "Stopped by an error".**
+Read the last error. If the token was refused, save a new one; if secure storage failed, check your Windows user profile.
+
+**Importing a skill says "Kept your own version".**
+You have a different skill with the same name. Click **Replace** to overwrite it.
+
+---
+
+## 23. Getting help
+
+- Report a problem: [GitHub Issues](https://github.com/CaptainTian888/HakoBot-releases/issues)
+- Versions and changes: [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases)
+- Website: <https://hakobot.pages.dev>
+
+HakoBot is a modified version of [Orca](https://github.com/stablyai/orca) (MIT licence). It is not affiliated with or endorsed by Stably AI.

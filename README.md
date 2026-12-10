@@ -9,7 +9,8 @@
 
 <p align="center">
   <a href="https://captaintian888.github.io/HakoBot-releases/">介绍页 / Website</a> ·
-  <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest">下载 / Download</a>
+  <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest">下载 / Download</a> ·
+  <a href="docs/manual.md">使用手册</a> / <a href="docs/manual.en.md">User manual</a>
 </p>
 
 本仓库只放 HakoBot 的介绍页、Windows 安装包和更新清单，不放源码。应用内的“检查更新”从这里的 Releases 读取 `latest.yml`。

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HakoBot 使用手册</title>
+    <meta name="description" content="HakoBot 使用手册：安装、亚马逊业务、巡检与动作池、Bot、自动化、本机触发、技能与设置。HakoBot user manual." />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #f7f8fb;
+        --bg-alt: #eef1f7;
+        --surface: #ffffff;
+        --text: #171a2e;
+        --muted: #5b6078;
+        --border: #e3e5ee;
+        --brand: #222452;
+        --accent: #1a9e86;
+        --accent-strong: #50dec1;
+        --accent-soft: #e2f7f2;
+        --code-bg: #f0f2f7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1020;
+          --bg-alt: #141632;
+          --surface: #191b36;
+          --text: #eceef7;
+          --muted: #a3a8c3;
+          --border: #2a2d4d;
+          --brand: #c9cbf0;
+          --accent: #50dec1;
+          --accent-strong: #50dec1;
+          --accent-soft: #15342f;
+          --code-bg: #1e2140;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 76px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.75 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Microsoft YaHei',
+          'PingFang SC',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--accent);
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: saturate(160%) blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav .bar {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 60px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--brand);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 28px;
+        height: 28px;
+      }
+      .brand small {
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .nav-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .lang button {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        padding: 4px 10px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .lang button:first-child {
+        border-radius: 6px 0 0 6px;
+      }
+      .lang button:last-child {
+        border-radius: 0 6px 6px 0;
+        border-left: 0;
+      }
+      .lang button[aria-pressed='true'] {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .toc-toggle {
+        display: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .layout {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 40px;
+      }
+      .toc {
+        position: sticky;
+        top: 76px;
+        align-self: start;
+        max-height: calc(100vh - 92px);
+        overflow-y: auto;
+        padding: 24px 0;
+        font-size: 14px;
+      }
+      .toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc a {
+        display: block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        color: var(--muted);
+        text-decoration: none;
+        line-height: 1.45;
+      }
+      .toc a:hover {
+        color: var(--text);
+        background: var(--bg-alt);
+      }
+      .toc a.active {
+        color: var(--text);
+        background: var(--accent-soft);
+        font-weight: 600;
+      }
+      article {
+        min-width: 0;
+        padding: 24px 0 80px;
+      }
+      article h1 {
+        font-size: 32px;
+        line-height: 1.3;
+        margin: 8px 0 8px;
+        color: var(--brand);
+      }
+      article h2 {
+        font-size: 24px;
+        line-height: 1.35;
+        margin: 48px 0 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      article h3 {
+        font-size: 18px;
+        margin: 28px 0 8px;
+      }
+      article hr {
+        display: none;
+      }
+      article table {
+        display: block;
+        overflow-x: auto;
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0 20px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      article th,
+      article td {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      article th {
+        background: var(--bg-alt);
+        white-space: nowrap;
+      }
+      article td {
+        background: var(--surface);
+      }
+      article code {
+        font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--code-bg);
+        padding: 1px 6px;
+        border-radius: 5px;
+        word-break: break-word;
+      }
+      article pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        line-height: 1.55;
+      }
+      article pre code {
+        background: none;
+        padding: 0;
+      }
+      article blockquote {
+        margin: 12px 0;
+        padding: 4px 16px;
+        border-left: 3px solid var(--accent);
+        color: var(--muted);
+      }
+      .status {
+        color: var(--muted);
+        padding: 40px 0;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .toc-toggle {
+          display: inline-block;
+        }
+        .toc {
+          display: none;
+          position: fixed;
+          top: 60px;
+          left: 0;
+          right: 0;
+          max-height: calc(100vh - 60px);
+          background: var(--bg);
+          border-bottom: 1px solid var(--border);
+          padding: 12px 16px;
+          z-index: 9;
+        }
+        body.toc-open .toc {
+          display: block;
+        }
+        article h1 {
+          font-size: 26px;
+        }
+        .brand small {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="bar">
+        <a class="brand" href="../"><img src="../icon.svg" alt="" />HakoBot <small id="crumb">使用手册</small></a>
+        <div class="nav-right">
+          <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false">目录</button>
+          <div class="lang" role="group" aria-label="Language">
+            <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="layout">
+      <nav class="toc" id="toc" aria-label="Contents"></nav>
+      <article id="doc"><p class="status">加载中… / Loading…</p></article>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+    <script>
+      const SOURCES = { zh: '../docs/manual.md', en: '../docs/manual.en.md' }
+      const TEXT = {
+        zh: { title: 'HakoBot 使用手册', crumb: '使用手册', toc: '目录', failed: '手册加载失败。可在 GitHub 上阅读：' },
+        en: { title: 'HakoBot User Manual', crumb: 'User manual', toc: 'Contents', failed: 'The manual could not load. Read it on GitHub: ' }
+      }
+      const doc = document.getElementById('doc')
+      const toc = document.getElementById('toc')
+      const tocToggle = document.getElementById('toc-toggle')
+      const buttons = document.querySelectorAll('[data-set-lang]')
+      let observer = null
+
+      const slug = (text) =>
+        text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')
+
+      function buildToc() {
+        const list = document.createElement('ol')
+        for (const heading of doc.querySelectorAll('h2')) {
+          if (heading.id === slug('目录') || heading.id === 'contents') continue
+          const item = document.createElement('li')
+          const link = document.createElement('a')
+          link.href = `#${heading.id}`
+          link.textContent = heading.textContent
+          item.append(link)
+          list.append(item)
+        }
+        toc.replaceChildren(list)
+        observer?.disconnect()
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              for (const a of toc.querySelectorAll('a')) {
+                a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`)
+              }
+            }
+          },
+          { rootMargin: '-70px 0px -70% 0px' }
+        )
+        doc.querySelectorAll('h2').forEach((h) => observer.observe(h))
+      }
+
+      async function render(lang) {
+        const text = TEXT[lang]
+        document.title = text.title
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+        document.getElementById('crumb').textContent = text.crumb
+        tocToggle.textContent = text.toc
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)))
+        try {
+          const response = await fetch(SOURCES[lang], { cache: 'no-cache' })
+          if (!response.ok) throw new Error(String(response.status))
+          doc.innerHTML = marked.parse(await response.text())
+        } catch {
+          const file = lang === 'zh' ? 'manual.md' : 'manual.en.md'
+          const url = `https://github.com/CaptainTian888/HakoBot-releases/blob/main/docs/${file}`
+          doc.innerHTML = ''
+          const p = document.createElement('p')
+          p.className = 'status'
+          p.textContent = text.failed
+          const a = document.createElement('a')
+          a.href = url
+          a.textContent = url
+          p.append(a)
+          doc.append(p)
+          toc.replaceChildren()
+          return
+        }
+        doc.querySelectorAll('h1, h2, h3').forEach((h) => (h.id = slug(h.textContent)))
+        doc.querySelectorAll('a[href]').forEach((a) => {
+          const href = a.getAttribute('href')
+          if (href === 'manual.md' || href === 'manual.en.md') {
+            a.href = `?lang=${href === 'manual.md' ? 'zh' : 'en'}`
+            a.addEventListener('click', (event) => {
+              event.preventDefault()
+              setLang(href === 'manual.md' ? 'zh' : 'en')
+            })
+          } else if (/^https?:/.test(href)) {
+            a.target = '_blank'
+            a.rel = 'noopener'
+          }
+        })
+        buildToc()
+        if (location.hash) {
+          document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+        }
+      }
+
+      function setLang(lang) {
+        try {
+          localStorage.setItem('hakobot-lang', lang)
+        } catch {}
+        const url = new URL(location.href)
+        url.searchParams.set('lang', lang)
+        url.hash = ''
+        history.replaceState(null, '', url)
+        window.scrollTo(0, 0)
+        void render(lang)
+      }
+
+      buttons.forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang)))
+      tocToggle.addEventListener('click', () => {
+        const open = document.body.classList.toggle('toc-open')
+        tocToggle.setAttribute('aria-expanded', String(open))
+      })
+      toc.addEventListener('click', (event) => {
+        if (event.target.closest('a')) document.body.classList.remove('toc-open')
+      })
+
+      let saved = new URLSearchParams(location.search).get('lang')
+      if (saved !== 'zh' && saved !== 'en') {
+        try {
+          saved = localStorage.getItem('hakobot-lang')
+        } catch {}
+      }
+      void render(saved === 'zh' || saved === 'en' ? saved : navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en')
+    </script>
+  </body>
+</html>
