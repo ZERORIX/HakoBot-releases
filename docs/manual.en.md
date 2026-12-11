@@ -125,7 +125,6 @@ Right-click an item and choose **Hide from sidebar** to hide what you don't use.
 | **User manual** | Opens this manual |
 | Releases and changelog | What changed in each version |
 | HakoBot on GitHub | The public repository: installers, this manual, rules and issues |
-| Orca open-source licence | The MIT licence of Orca, which HakoBot is based on |
 | Check for Updates | Checks for a new version now |
 | Restart HakoBot | Restarts the app |
 
@@ -524,7 +523,7 @@ Open **Settings** from the bottom left; search settings from the top of the list
 | Command line | Add `hakobot` to PATH |
 | Plugins | Plugin management |
 | Advanced / Experimental | Advanced options and experiments |
-| About HakoBot | Version, the Orca version it's based on, licences and notices, links |
+| About HakoBot | Version, the Orca version it's based on and its MIT licence, third-party licences and notices, links |
 
 ---
 

@@ -125,7 +125,6 @@ HakoBot 基于开源项目 Orca 修改，两者可以同时安装，数据、端
 | **使用手册** | 打开本手册 |
 | 发布与更新说明 | 每个版本改了什么 |
 | GitHub 上的 HakoBot | 公开仓库：安装包、手册、规则和问题反馈 |
-| Orca 开源许可 | HakoBot 所基于的 Orca 的 MIT 许可 |
 | 检查更新 | 立即检查新版本 |
 | 重启 HakoBot | 重启应用 |
 
@@ -524,7 +523,7 @@ codex mcp add hakobot-business -- hakobot business mcp
 | 命令行 | 把 `hakobot` 加入 PATH |
 | 插件 | 插件管理 |
 | 高级 / 实验 | 高级选项与实验功能 |
-| 关于 HakoBot | 版本、所基于的 Orca 版本、许可与声明、相关链接 |
+| 关于 HakoBot | 版本、所基于的 Orca 版本及其 MIT 许可、第三方许可与声明、相关链接 |
 
 ---
 
