@@ -344,6 +344,12 @@ Templates connect the HakoBot business tools and install their skills. A new bot
 - Change its schedules, skills, tools and model in the bot's settings.
 - Group chat: put several bots in a group and @-mention the one you want.
 
+### Sharing a bot as a file
+
+- **Export**: in the bot's **More** menu (or the top right of its settings) choose **Export bot…**. Check what goes in (soul, skills, automations, tools; memory stays out unless you add it), add a setup note if you like, then **Save to file…** to get a `.hakobot` file. A bot whose content holds a secret can't be exported until the secret is removed.
+- **Import**: **New bot › From a file…**, or **From a file** in the templates window, then pick the `.hakobot` file. Review what it contains, choose **Create bot…**, and name it and pick its agent in New bot. Imported schedules start off and tools need signing in again. A file changed after export is refused.
+- A bot made from a file says "Imported from a file" under its name.
+
 ---
 
 ## 12. Automations
