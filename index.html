@@ -271,6 +271,18 @@
         box-shadow: var(--shadow);
         background: var(--surface);
       }
+      .hero-shot video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1440 / 900;
+      }
+      .demo-note {
+        margin: 10px 0 0;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
 
       /* Stats */
       .stats {
@@ -853,8 +865,23 @@
           <span class="chip"><svg><use href="#i-users" /></svg><span class="zh">多个 Bot 分工协作</span><span class="en">Bots that work as a team</span></span>
         </div>
         <div class="hero-shot">
-          <img src="screenshots/amazon-templates.png" alt="HakoBot 亚马逊运营 Bot 模板" loading="eager" width="1618" height="1169" />
+          <video
+            src="video/hakobot-demo.mp4"
+            poster="video/hakobot-demo-poster.jpg"
+            width="1440"
+            height="900"
+            autoplay
+            muted
+            loop
+            playsinline
+            controls
+            preload="metadata"
+            aria-label="HakoBot 功能演示 / feature tour"
+          ></video>
         </div>
+        <p class="demo-note">
+          <span class="zh">功能演示 · 示例店铺数据</span><span class="en">Feature tour · sample store data</span>
+        </p>
       </div>
 
       <div class="wrap">
