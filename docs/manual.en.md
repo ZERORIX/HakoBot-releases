@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.7 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.8 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -105,7 +105,7 @@ To see the getting-started steps again, open **Onboarding** or **Milestones** fr
 | Search | Find bots, workspaces and browser tabs |
 | Home | Amazon operations at a glance: to approve, to apply, reviews due, to act on, latest patrol |
 | Amazon business | Stores, products, reports, checks, patrols, action pool, audit and agent access |
-| Canvas | An infinite board of notes, frames, images, links and arrows that bots can edit with you (section 12) |
+| Canvas | An infinite board of notes, frames, images, links, arrows, store data cards and generated media that bots can edit with you (section 12) |
 | Skills | View, edit, export and import agent skills |
 | Plugins | Browse and manage plugins |
 | Automations | Agent tasks on a schedule or on events |
@@ -362,13 +362,31 @@ Canvas in the sidebar is an infinite board for planning listing images, mapping 
 
 **Editor**
 
-- Tool strip on the left: text, sticky note (yellow / green / blue / red / grey), frame, image, link, plus undo, redo and fit to screen.
+- Tool strip on the left: text, sticky note (yellow / green / blue / red / grey), frame, image, link, store data, generate, plus undo, redo and fit to screen.
 - Double-click a text or note to type; double-click a frame's title to rename it; double-click an arrow to label it.
 - Drag from the dot on a node's right edge to another node to draw an arrow.
 - Moving a frame moves the nodes that lie wholly inside it.
 - Paste images, drag them in, or pick files from the tool strip (PNG, JPEG, GIF, WebP, up to 20 MB each).
 - Shortcuts: Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo, Ctrl+C / X / V, Ctrl+A select all, Delete (⌘ on a Mac).
 - Export (top right) saves a `.hakocanvas` (with images, to import on another computer) or JSON Canvas (opens in Obsidian; images go in a folder beside it).
+
+**Templates**: New canvas on the list page offers four templates (Listing image plan, Ad structure, Patrol review, Weekly review) or a blank canvas.
+
+**Store data cards**
+
+- Store data on the tool strip adds cards for a product, a store's last week, a check finding or a proposed action. Add to a canvas in Amazon business (products, overview, action pool and others) does the same.
+- A card shows the store's data as it is now and keeps a copy for exports and bots; Update the saved copy refreshes it.
+- Cards are for looking only: proposals are still approved in the action pool.
+
+**Generating images, video and speech**
+
+- Models on the list page opens the model setup. Add channel takes a name, the API address (an OpenAI-compatible service or aggregator, usually ending in `/v1`) and the API key. The key is sealed by the operating system on this computer; neither the page nor any bot can read it back.
+- Get model list reads the service's models and sorts them by use (image, image edit, video, speech, transcription); uses marked guessed can be changed. For a service without a model list, add model ids by hand.
+- **Tests**: Connection test and Test all are free. Real call test makes one real, charged call and asks first. A failure says why: a wrong key, `/v1` missing from the address, an invalid certificate, a timeout and so on.
+- Default for each use sets the default model and settings (size, count, seconds, voice and others). Export without keys saves the setup for another computer, where only the keys need entering again.
+- Generate on the tool strip adds a generation node: choose a model, write the prompt and press Generate. Images connected into the node are used as references; a transcription node needs a node with audio connected into it. Put on the canvas as an image places a result on the board.
+- Bots can list the model names you set up and ask for a generation, but each request waits on its node until you press Generate there; rejecting costs nothing. There is no spending limit: the service charges per call.
+- If the app closes while a video is generating, it checks the same task again when reopened instead of submitting it twice; an interrupted image or speech request is marked failed and not resent.
 
 **With bots**
 
