@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://captaintian888.github.io/HakoBot-releases/">介绍页 / Website</a> ·
-  <a href="https://github.com/CaptainTian888/HakoBot-releases/releases/latest">下载 / Download</a> ·
+  <a href="https://zerorix.github.io/HakoBot-releases/">介绍页 / Website</a> ·
+  <a href="https://github.com/ZERORIX/HakoBot-releases/releases/latest">下载 / Download</a> ·
   <a href="docs/manual.md">使用手册</a> / <a href="docs/manual.en.md">User manual</a>
 </p>
 
@@ -19,7 +19,7 @@ This repository holds only HakoBot's website, Windows installers and update mani
 
 ## 安装 / Install
 
-1. 从 [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases/latest) 下载 `hakobot-windows-setup.exe`，用发布说明里的 SHA-256 核对。
+1. 从 [Releases](https://github.com/ZERORIX/HakoBot-releases/releases/latest) 下载 `hakobot-windows-setup.exe`，用发布说明里的 SHA-256 核对。
    Download `hakobot-windows-setup.exe` and check it against the SHA-256 in the release notes:
 
    ```powershell
