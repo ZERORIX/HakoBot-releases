@@ -53,7 +53,7 @@ HakoBot 不包含：应用账号与团队、手机客户端、云中继与推送
 
 ### 安装
 
-1. 从 [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases/latest) 下载 `hakobot-windows-setup.exe`。
+1. 从 [Releases](https://github.com/ZERORIX/HakoBot-releases/releases/latest) 下载 `hakobot-windows-setup.exe`。
 2. （可选）核对文件：在 PowerShell 中运行 `certutil -hashfile hakobot-windows-setup.exe SHA256`，结果应与发布说明里的 SHA-256 一致。
 3. 双击运行。安装包目前未签名，如果 Windows SmartScreen 拦截，点 **更多信息 → 仍要运行**。
 
@@ -70,7 +70,7 @@ HakoBot 不包含：应用账号与团队、手机客户端、云中继与推送
 
 ### 更新
 
-左下角 **帮助菜单 › 检查更新**。有新版本时会出现更新卡片，列出这一版的更新说明，点击即可下载并重启安装。HakoBot 只从公开仓库 `CaptainTian888/HakoBot-releases` 读取更新，找不到发布时显示“无更新”。
+左下角 **帮助菜单 › 检查更新**。有新版本时会出现更新卡片，列出这一版的更新说明，点击即可下载并重启安装。HakoBot 只从公开仓库 `ZERORIX/HakoBot-releases` 读取更新，找不到发布时显示“无更新”。
 
 ### 卸载
 
@@ -616,8 +616,8 @@ codex mcp add hakobot-business -- hakobot business mcp
 
 ## 24. 获取帮助
 
-- 问题反馈：[GitHub Issues](https://github.com/CaptainTian888/HakoBot-releases/issues)
-- 版本与更新说明：[Releases](https://github.com/CaptainTian888/HakoBot-releases/releases)
+- 问题反馈：[GitHub Issues](https://github.com/ZERORIX/HakoBot-releases/issues)
+- 版本与更新说明：[Releases](https://github.com/ZERORIX/HakoBot-releases/releases)
 - 介绍页：<https://hakobot.pages.dev>
 
 HakoBot 基于 [Orca](https://github.com/stablyai/orca)（MIT 许可）修改，与 Stably AI 无关联，也未获其背书。

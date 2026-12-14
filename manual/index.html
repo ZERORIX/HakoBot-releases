@@ -350,7 +350,7 @@
           doc.innerHTML = marked.parse(await response.text())
         } catch {
           const file = lang === 'zh' ? 'manual.md' : 'manual.en.md'
-          const url = `https://github.com/CaptainTian888/HakoBot-releases/blob/main/docs/${file}`
+          const url = `https://github.com/ZERORIX/HakoBot-releases/blob/main/docs/${file}`
           doc.innerHTML = ''
           const p = document.createElement('p')
           p.className = 'status'

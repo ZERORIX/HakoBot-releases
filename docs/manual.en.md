@@ -53,7 +53,7 @@ HakoBot leaves out: app accounts and teams, the phone app, cloud relay and push,
 
 ### Install
 
-1. Download `hakobot-windows-setup.exe` from [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases/latest).
+1. Download `hakobot-windows-setup.exe` from [Releases](https://github.com/ZERORIX/HakoBot-releases/releases/latest).
 2. (Optional) Check it: in PowerShell run `certutil -hashfile hakobot-windows-setup.exe SHA256` and compare with the SHA-256 in the release notes.
 3. Run it. The installer is not signed yet; if Windows SmartScreen stops it, choose **More info → Run anyway**.
 
@@ -70,7 +70,7 @@ It installs for the current user and needs no administrator rights:
 
 ### Update
 
-Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. HakoBot reads updates only from the public `CaptainTian888/HakoBot-releases` repository and says "no update" when there is none.
+Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. HakoBot reads updates only from the public `ZERORIX/HakoBot-releases` repository and says "no update" when there is none.
 
 ### Uninstall
 
@@ -616,8 +616,8 @@ You have a different skill with the same name. Click **Replace** to overwrite it
 
 ## 24. Getting help
 
-- Report a problem: [GitHub Issues](https://github.com/CaptainTian888/HakoBot-releases/issues)
-- Versions and changes: [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases)
+- Report a problem: [GitHub Issues](https://github.com/ZERORIX/HakoBot-releases/issues)
+- Versions and changes: [Releases](https://github.com/ZERORIX/HakoBot-releases/releases)
 - Website: <https://hakobot.pages.dev>
 
 HakoBot is a modified version of [Orca](https://github.com/stablyai/orca) (MIT licence). It is not affiliated with or endorsed by Stably AI.
