@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.6 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.7 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -19,18 +19,19 @@ HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agent
 9. [Action pool: approve, apply and review](#9-action-pool-approve-apply-and-review)
 10. [Lingxing](#10-lingxing)
 11. [Bots and the Amazon templates](#11-bots-and-the-amazon-templates)
-12. [Automations](#12-automations)
-13. [Local triggers](#13-local-triggers)
-14. [Giving agents your business data (MCP)](#14-giving-agents-your-business-data-mcp)
-15. [Agents, workspaces and terminals](#15-agents-workspaces-and-terminals)
-16. [Skills](#16-skills)
-17. [Plugins and MCP servers](#17-plugins-and-mcp-servers)
-18. [Browser, computer use and other tools](#18-browser-computer-use-and-other-tools)
-19. [Settings at a glance](#19-settings-at-a-glance)
-20. [Command line](#20-command-line)
-21. [Data, privacy and security](#21-data-privacy-and-security)
-22. [Troubleshooting](#22-troubleshooting)
-23. [Getting help](#23-getting-help)
+12. [Canvas](#12-canvas)
+13. [Automations](#13-automations)
+14. [Local triggers](#14-local-triggers)
+15. [Giving agents your business data (MCP)](#15-giving-agents-your-business-data-mcp)
+16. [Agents, workspaces and terminals](#16-agents-workspaces-and-terminals)
+17. [Skills](#17-skills)
+18. [Plugins and MCP servers](#18-plugins-and-mcp-servers)
+19. [Browser, computer use and other tools](#19-browser-computer-use-and-other-tools)
+20. [Settings at a glance](#20-settings-at-a-glance)
+21. [Command line](#21-command-line)
+22. [Data, privacy and security](#22-data-privacy-and-security)
+23. [Troubleshooting](#23-troubleshooting)
+24. [Getting help](#24-getting-help)
 
 ---
 
@@ -104,6 +105,7 @@ To see the getting-started steps again, open **Onboarding** or **Milestones** fr
 | Search | Find bots, workspaces and browser tabs |
 | Home | Amazon operations at a glance: to approve, to apply, reviews due, to act on, latest patrol |
 | Amazon business | Stores, products, reports, checks, patrols, action pool, audit and agent access |
+| Canvas | An infinite board of notes, frames, images, links and arrows that bots can edit with you (section 12) |
 | Skills | View, edit, export and import agent skills |
 | Plugins | Browse and manage plugins |
 | Automations | Agent tasks on a schedule or on events |
@@ -234,7 +236,7 @@ Every change and every agent query: time, who (you or an agent), action, object 
 
 ### 6.10 Agent access
 
-Copy-ready commands to connect your business data to agents. See [section 14](#14-giving-agents-your-business-data-mcp).
+Copy-ready commands to connect your business data to agents. See [section 15](#15-giving-agents-your-business-data-mcp).
 
 ---
 
@@ -352,7 +354,32 @@ Templates connect the HakoBot business tools and install their skills. A new bot
 
 ---
 
-## 12. Automations
+## 12. Canvas
+
+Canvas in the sidebar is an infinite board for planning listing images, mapping ad structure, reviews, or loose ideas. Canvases are stored only on this computer.
+
+**List page**: new canvas, import (`.hakocanvas` or JSON Canvas `.canvas`), export, delete. Deleting asks first and cannot be undone; export first to keep a copy.
+
+**Editor**
+
+- Tool strip on the left: text, sticky note (yellow / green / blue / red / grey), frame, image, link, plus undo, redo and fit to screen.
+- Double-click a text or note to type; double-click a frame's title to rename it; double-click an arrow to label it.
+- Drag from the dot on a node's right edge to another node to draw an arrow.
+- Moving a frame moves the nodes that lie wholly inside it.
+- Paste images, drag them in, or pick files from the tool strip (PNG, JPEG, GIF, WebP, up to 20 MB each).
+- Shortcuts: Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo, Ctrl+C / X / V, Ctrl+A select all, Delete (⌘ on a Mac).
+- Export (top right) saves a `.hakocanvas` (with images, to import on another computer) or JSON Canvas (opens in Obsidian; images go in a folder beside it).
+
+**With bots**
+
+- Bots (top right of the editor) opens the Bots panel: pick a bot, write what it should do and send; what you selected goes with it, and the bot answers in its own chat.
+- A bot needs the canvas tool to read and edit canvases. Add it from the panel or from Bots on the list page; bots made from the Canvas assistant template (Bots › New bot › Browse templates › Amazon operations) have it already.
+- **How a bot's edits land** is your choice. **Apply at once**: each batch is listed under Bot changes and can be undone on its own. **Preview first**: edits wait under Waiting for you; Preview shows them on the board (added: dashed outline, changed: solid outline, removed: faded), then accept or reject. Set the default under Bots on the list page; each canvas can choose its own in its Bots panel.
+- Bots can only read and edit canvases: they cannot approve actions or change store data.
+- Other agents (Claude Code, Codex, Cursor and others) add `hakobot canvas mcp` with the commands under Bots; HakoBot must be running.
+- The connection check under Bots checks, one by one, that the app serves canvases, that the tool can reach the app, and how many bots have the tool.
+
+## 13. Automations
 
 Sidebar **Automations** holds agent tasks that run on a schedule or on events.
 
@@ -366,14 +393,14 @@ Sidebar **Automations** holds agent tasks that run on a schedule or on events.
 
 ### Your own automations
 
-- **Triggers**: schedule (daily, weekly, custom cron), manual, a mention in a group chat, an agent message, or the external events from [local triggers](#13-local-triggers) (webhook, GitHub, Linear, Slack, Discord).
+- **Triggers**: schedule (daily, weekly, custom cron), manual, a mention in a group chat, an agent message, or the external events from [local triggers](#14-local-triggers) (webhook, GitHub, Linear, Slack, Discord).
 - **Who runs it**: a bot or agent, and the workspace.
 - **Prompt**: say what to do, which tools to use and where the result goes.
 - Each run is kept with its output and any failure reason.
 
 ---
 
-## 13. Local triggers
+## 14. Local triggers
 
 **Settings › Local triggers**. Events from webhooks, GitHub, Linear, Slack and Discord are read on this computer with your own tokens and start bot automations.
 
@@ -394,7 +421,7 @@ Each source shows its state (not configured, off, starting, running, retrying, s
 
 ---
 
-## 14. Giving agents your business data (MCP)
+## 15. Giving agents your business data (MCP)
 
 HakoBot runs an MCP server so Claude Code, Codex, Cursor and other agents can read your store data. HakoBot must be running.
 
@@ -437,7 +464,7 @@ Limits:
 
 ---
 
-## 15. Agents, workspaces and terminals
+## 16. Agents, workspaces and terminals
 
 ### Projects and workspaces
 
@@ -465,7 +492,7 @@ Limits:
 
 ---
 
-## 16. Skills
+## 17. Skills
 
 A skill is a written procedure for agents (a folder with a `SKILL.md`). Sidebar **Skills** lists every skill installed for the agents on this computer.
 
@@ -479,14 +506,14 @@ The Amazon templates install 12 operations skills: patrol, placement, ladder, ne
 
 ---
 
-## 17. Plugins and MCP servers
+## 18. Plugins and MCP servers
 
 - **Plugins** (sidebar **Plugins** or **Settings › Plugins**): browse the catalog, install, turn on or off. Plugins add panels, commands or rules. HakoBot fetches the plugin revocation list anonymously and sends no install counts.
 - **MCP servers** (**Settings › MCP servers**): add or remove MCP servers for agents, and sign in to those that need it.
 
 ---
 
-## 18. Browser, computer use and other tools
+## 19. Browser, computer use and other tools
 
 | Feature | What it does |
 | --- | --- |
@@ -500,7 +527,7 @@ The Amazon templates install 12 operations skills: patrol, placement, ladder, ne
 
 ---
 
-## 19. Settings at a glance
+## 20. Settings at a glance
 
 Open **Settings** from the bottom left; search settings from the top of the list.
 
@@ -533,7 +560,7 @@ Open **Settings** from the bottom left; search settings from the top of the list
 
 ---
 
-## 20. Command line
+## 21. Command line
 
 After adding `hakobot` to PATH in **Settings › Command line**:
 
@@ -545,7 +572,7 @@ After adding `hakobot` to PATH in **Settings › Command line**:
 
 ---
 
-## 21. Data, privacy and security
+## 22. Data, privacy and security
 
 - The business database, your profile and your tokens stay on this computer. HakoBot has no telemetry.
 - It goes online only for: your agents talking to their providers; anonymous reads of the public `HakoBot-releases` repository for updates and rules; the plugin catalog and revocation list; and the local triggers and Lingxing you set up.
@@ -559,7 +586,7 @@ Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may
 
 ---
 
-## 22. Troubleshooting
+## 23. Troubleshooting
 
 **Windows says it protected your PC.**
 The installer isn't signed yet. Check the SHA-256, then choose **More info → Run anyway**.
@@ -587,7 +614,7 @@ You have a different skill with the same name. Click **Replace** to overwrite it
 
 ---
 
-## 23. Getting help
+## 24. Getting help
 
 - Report a problem: [GitHub Issues](https://github.com/CaptainTian888/HakoBot-releases/issues)
 - Versions and changes: [Releases](https://github.com/CaptainTian888/HakoBot-releases/releases)
