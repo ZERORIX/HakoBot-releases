@@ -271,6 +271,45 @@
         box-shadow: var(--shadow);
         background: var(--surface);
       }
+      .hero-shot {
+        position: relative;
+      }
+      .sound-toggle {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: rgb(23 26 46 / 78%);
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+        transition: background 0.15s;
+      }
+      .sound-toggle:hover {
+        background: rgb(23 26 46 / 92%);
+      }
+      .sound-toggle:focus-visible {
+        outline: 2px solid var(--accent-strong);
+        outline-offset: 2px;
+      }
+      .sound-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+      .sound-toggle .on,
+      .sound-toggle[aria-pressed='true'] .off {
+        display: none;
+      }
+      .sound-toggle[aria-pressed='true'] .on {
+        display: inline;
+      }
       .hero-shot video {
         display: block;
         width: 100%;
@@ -879,6 +918,12 @@
             preload="metadata"
             aria-label="HakoBot 功能演示 / feature tour"
           ></video>
+          <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">
+            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m22 9-6 6M16 9l6 6" /></svg>
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>
+            <span class="off"><span class="zh">开启音乐</span><span class="en">Sound on</span></span>
+            <span class="on"><span class="zh">关闭音乐</span><span class="en">Sound off</span></span>
+          </button>
         </div>
         <p class="demo-note">
           <span class="zh">功能演示 · 示例店铺数据</span><span class="en">Feature tour · sample store data</span>
@@ -1560,6 +1605,21 @@
         saved = localStorage.getItem('hakobot-lang')
       } catch {}
       setLang(saved || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'))
+
+      // The tour plays muted; the music starts only when someone asks for it.
+      const tour = document.querySelector('.hero-shot video')
+      const sound = document.getElementById('sound-toggle')
+      if (tour && sound) {
+        const show = () => sound.setAttribute('aria-pressed', String(!tour.muted && tour.volume > 0))
+        sound.addEventListener('click', () => {
+          tour.muted = !tour.muted
+          if (!tour.muted && tour.volume === 0) tour.volume = 0.6
+          if (!tour.muted && tour.paused) tour.play().catch(() => {})
+          show()
+        })
+        tour.addEventListener('volumechange', show)
+        show()
+      }
     </script>
   </body>
 </html>
