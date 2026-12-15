@@ -3,6 +3,9 @@
 // only. A hidden window renders about one frame a second, so the tour runs on a virtual clock: every
 // cursor or fade step is one captured frame at FPS, and holds repeat the last frame.
 // From D:\DownLoad\HakoBot: node ../HakoBot-releases/video/tour.mjs <frames dir>
+// The canvas segment needs mock-image-service.mjs running, seed-demo-canvas.mjs run, and
+// HAKOBOT_VIDEO_PROFILE set to the dev app's profile folder (its scripted assistant uses the CLI).
+// TOUR_FROM=canvas records only that segment, into <frames dir>/partial.mp4, for checking it.
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -15,6 +18,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const framesDir = process.argv[2]
 const FPS = 20
 const FRAME = 1000 / FPS
+const FROM = process.env.TOUR_FROM ?? ''
+const PROFILE = process.env.HAKOBOT_VIDEO_PROFILE ?? ''
+if (!PROFILE) throw new Error('Set HAKOBOT_VIDEO_PROFILE to the dev app profile folder.')
 rmSync(framesDir, { recursive: true, force: true })
 mkdirSync(framesDir, { recursive: true })
 
@@ -210,12 +216,97 @@ async function area(a, b, i = 0) {
   return page.locator(`[data-tour=${tag}]`)
 }
 const tab = (t) => page.getByRole('tab', { name: t, exact: true })
+const canvasApi = (fn, ...args) => page.evaluate(([f, a]) => window.api.hakobotCanvas[f](...a), [fn, args])
+// The canvas assistant's part, scripted through the canvas tool so the tour needs no AI account:
+// it drafts images 1-3 from the product and asks for a listing image beside image 1.
+async function assistantDrafts() {
+  const { Client } = require('@modelcontextprotocol/sdk/client/index.js')
+  const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js')
+  const client = new Client({ name: '画布助手', version: '1.0.0' })
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [join(process.cwd(), 'out/cli/index.js'), 'canvas', 'mcp'],
+      env: { ...process.env, HAKOBOT_PROCESS_TREE: '1', ORCA_USER_DATA_PATH: PROFILE }
+    })
+  )
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: args })
+    if (result.isError) throw new Error(`${name}: ${result.content[0].text}`)
+    return JSON.parse(result.content[0].text)
+  }
+  const [{ id }] = await call('canvas_list', {})
+  const state = await call('canvas_get_state', { canvasId: id })
+  const note = (prefix) => state.nodes.find((node) => node.type === 'note' && node.text.startsWith(prefix))
+  const drafts = [
+    ['图 1', '图 1 主图：白底，支架侧前方 45° 入镜，露出托架和底座，产品约占 85%'],
+    ['图 2', '图 2 卖点：铝合金一体成型，六档高度可调，手机放上去稳'],
+    ['图 3', '图 3 场景：桌面视频通话，手机竖放在支架上，双手空出来']
+  ]
+  const doc = (await canvasApi('get', id)).value
+  const byId = new Map(doc.nodes.map((node) => [node.id, node]))
+  await call('canvas_apply_ops', {
+    canvasId: id,
+    baseRevision: doc.revision,
+    ops: drafts.map(([prefix, draft]) => {
+      const node = byId.get(note(prefix).id)
+      return { op: 'update_node', id: node.id, patch: { data: { ...node.data, text: draft } } }
+    })
+  })
+  await call('canvas_generate', {
+    canvasId: id,
+    purpose: 'image',
+    prompt: '白底产品主图：铝合金手机支架，侧前方 45° 视角，柔光，居中，无文字',
+    near: note('图 1').id
+  })
+  await client.close()
+  await settle(1500)
+}
+const boardZoom = () =>
+  page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)
+// Zooms the board in small wheel steps around an element until it reaches `zoom`.
+// anchor 'right' keeps an element at the board's right edge in view: it grows leftwards.
+async function zoomAt(locator, zoom, anchor = 'center') {
+  await unfocus()
+  const box = await boxOf(locator)
+  const x = anchor === 'right' ? box.x + box.width - 8 : box.x + box.width / 2
+  await moveTo(x, box.y + box.height / 2, 500)
+  for (let i = 0; i < 40 && (await boardZoom()) < zoom; i++) {
+    await page.mouse.wheel(0, -12)
+    await settle(40)
+    await shoot()
+  }
+}
+// Drags an empty spot of the board so the element sits in its middle, as a person pans.
+async function centerOn(locator) {
+  await unfocus()
+  const board = await boxOf(page.locator('.react-flow'))
+  const box = await boxOf(locator)
+  const dx = board.x + board.width / 2 - (box.x + box.width / 2)
+  const dy = board.y + board.height / 2 - (box.y + box.height / 2)
+  const from = { x: board.x + board.width * 0.35, y: board.y + board.height - 90 }
+  await moveTo(from.x, from.y, 500)
+  await page.mouse.down()
+  await moveTo(from.x + dx, from.y + dy, 900)
+  await page.mouse.up()
+  await settle(300)
+}
+async function fitBoard() {
+  await unfocus()
+  await page.getByRole('button', { name: '适应屏幕' }).first().click()
+  await settle(700)
+  await shoot()
+}
 
 await page.evaluate(() => {
   const files = [...document.querySelectorAll('*')].some((el) => el.childElementCount === 0 && el.textContent === '选择一个工作区来浏览文件' && el.getBoundingClientRect().width > 0)
   if (files) document.querySelector('[aria-label="切换右侧边栏"]')?.click()
 })
 // Unrecorded pre-roll: clear first-visit hints so they don't cover the tour.
+for (const old of (await canvasApi('list')).value) await canvasApi('remove', old.id)
+await page.getByRole('button', { name: 'Got it' }).click({ timeout: 1500 }).catch(() => {})
+await page.keyboard.press('Escape')
+await settle(500)
 await page.keyboard.press('Escape')
 await page.getByRole('button', { name: '从侧边栏隐藏' }).first().click({ timeout: 1500 }).catch(() => {})
 await text('自动化').first().click()
@@ -225,6 +316,7 @@ await text('首页').first().click()
 await settle(1200)
 await tour(([a, b]) => window.__tour.cursor(a, b), cur.x, cur.y)
 await settle(600)
+if (!FROM) {
 await card('HakoBot', '把亚马逊运营交给 AI 起草，由你来拍板', 'Let AI draft your Amazon operations. You make the call.', 2600)
 
 // Home
@@ -297,10 +389,70 @@ await page.keyboard.press('Escape')
 await settle(800)
 await shoot()
 
+}
+
+// Canvas
+await click(text('画布').first(), 1300)
+await hover(page.getByRole('button', { name: '新建画布' }),
+  '画布：一块无限白板，规划主图、梳理广告结构、做复盘', 'Canvas: an infinite board for listing images, ad structure and reviews', { ms: 2400 })
+await click(page.getByRole('button', { name: '新建画布' }), 700)
+await hover(page.getByRole('menuitem', { name: '主图规划' }),
+  '四个运营模板：主图规划、广告结构、巡检复盘、周会', 'Four templates: listing images, ad structure, patrol review, weekly review', { ms: 2600, where: 'right' })
+await click(page.getByRole('menuitem', { name: '主图规划' }), 1800)
+await hover(await area('图 1 主图', '图 7'),
+  '主图规划：7 张图逐张写清画面内容和要证明的卖点', 'Listing plan: what each of the 7 images shows and the selling point it proves', { ms: 2800 })
+await click(page.getByRole('button', { name: '店铺数据' }), 1100)
+const productRow = page.getByRole('dialog').getByText('Adjustable Phone Stand, Aluminum').first()
+await hover(productRow,
+  '店铺数据：把商品、店铺近一周、体检发现、建议动作加入画布', 'Store data: put products, last week, findings and proposals on the canvas', { ms: 2600 })
+await click(productRow, 1400)
+await hover(page.locator('.react-flow__node-business').first(),
+  '卡片显示售价、库存、销量和广告，数据更新卡片也更新', 'The card shows price, stock, sales and ads, and follows the store data', { ms: 2800 })
+await unfocus()
+await assistantDrafts()
+await fitBoard()
+hold(600)
+await hover(await area('画布助手', '修改 3'),
+  'Bot 的每批改动都记在这里，可以单独撤销；也可以设为先预览再确认', 'Every bot batch is listed here and can be undone; or have edits wait for your review', { ms: 3000 })
+await zoomAt(page.locator('.react-flow__node-note').first(), 0.85)
+await hover(await area('图 1 主图：白底', '图 3 场景'),
+  'Bot 根据商品起草前三张图：画布助手模板自带画布工具', 'A bot drafts the first three images from the product; the Canvas assistant template has the canvas tool', { ms: 3200 })
+const gen = page.locator('.react-flow__node-generation').first()
+await click(page.locator('button', { hasText: /^Bot$/ }), 700)
+await fitBoard()
+await centerOn(gen)
+await zoomAt(gen, 0.95)
+await hover(gen,
+  'Bot 请求生成主图：每一次付费生成都要你点“确认生成”', 'The bot asks for a listing image; every paid generation waits for you to confirm', { ms: 3000, where: 'right' })
+await click(page.getByRole('button', { name: '确认生成' }), 300)
+for (let i = 0; i < 8; i++) {
+  await settle(450)
+  await shoot()
+}
+await gen.locator('img').first().waitFor({ timeout: 15000 })
+await settle(600)
+await shoot()
+await hover(gen,
+  '图片用你自己接入的模型生成，放回画布', 'Images come from the model service you connect, back onto the canvas', { ms: 2800, where: 'right' })
+await click(gen.getByRole('button', { name: '作为图片放到画布上' }), 1200)
+await settle(900)
+await fitBoard()
+const board = await boxOf(page.locator('.react-flow'))
+await moveTo(board.x + board.width / 2, board.y + board.height * 0.75, 400)
+for (let i = 0; i < 4; i++) {
+  await page.mouse.wheel(0, 14)
+  await settle(40)
+  await shoot()
+}
+await hover(page.locator('.react-flow__node-image').first(),
+  '一键放到画布上，和主图规划、商品数据放在一起', 'One click puts it on the board, next to the plan and the product data', { ms: 2800, where: 'above' })
+
 // Automations
+if (!FROM) {
 await click(text('自动化').first(), 1500)
 await hover(await area('每日店铺巡检', '每周广告周报'),
   '自动化：每日巡检、到期复查、每周广告周报，一键创建', 'Automations: daily patrol, due reviews and a weekly ad report in one click', { ms: 3200, where: 'right' })
+}
 await unfocus()
 await card('HakoBot', '数据只在你的电脑上 · 免费下载 Windows 版', 'Your data stays on your computer · Free for Windows · hakobot.pages.dev', 3200)
 
@@ -317,7 +469,7 @@ lines.push(`file '${frames.at(-1).file.replaceAll('\\', '/')}'`)
 writeFileSync(join(framesDir, 'list.txt'), lines.join('\n'))
 const total = frames.reduce((sum, f) => sum + f.n, 0) / FPS
 console.log(`captured ${frames.length} frames, ${total.toFixed(1)}s of video`)
-const out = join(here, 'hakobot-demo.mp4')
+const out = FROM ? join(framesDir, 'partial.mp4') : join(here, 'hakobot-demo.mp4')
 const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(framesDir, 'list.txt'),
   '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-movflags', '+faststart', out],
   { stdio: 'inherit' })
