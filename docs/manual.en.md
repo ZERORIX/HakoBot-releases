@@ -86,9 +86,9 @@ HakoBot is a modified version of the open-source Orca. Both can be installed tog
 
 1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
 2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
-3. **Add a store**: sidebar **Amazon business › Stores › Add store**, with a name and marketplace.
+3. **Add stores**: once any bot has the Lingxing MCP tool under **Connectors**, click **Sync from Lingxing** in **Amazon business › Stores** and your stores come in with Seller ID, Lingxing SID and ad profile. Without Lingxing, use **Add store** with a name and marketplace.
 4. **Operations settings**: in the store's **Overview › Operations settings**, fill in at least *First ad order date* and *Head freight per unit*, or patrols fail their gates.
-5. **Import reports** or **connect Lingxing**: upload Seller Central reports in **Report imports**, or create a *Patrol lead* bot and sign in to Lingxing so it pulls the data.
+5. **Data**: with Lingxing, **Sync from Lingxing** pulls the last 30 days (see section 10); otherwise upload Seller Central reports in **Report imports**.
 6. **Create a patrol bot**: **Patrol bot** on Home, or **Bots › Templates › Amazon operations › Patrol lead**.
 7. Each day, work through the proposals on **Home** or in the **Action pool**.
 
@@ -311,7 +311,13 @@ The pool has an **optimize** pool (existing campaigns) and an **incubate** pool 
 
 With Lingxing connected, bots pull fresh data and, once you authorize, apply changes through Lingxing.
 
-1. In **Operations settings**, fill in each store's **Lingxing profile ID / SID**.
+**Amazon business reads Lingxing itself (recommended)**: add the Lingxing MCP address and your `X-Mcp-Key` to any bot under **Connectors › Add › Add by URL**, then click **Sync from Lingxing** in **Amazon business › Stores**. HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days: daily sales, units, orders and ad totals, FBA stock, orders, ad search terms (top 4,000 by spend), Sponsored Products placements and returns. Each sync's ad reports replace the last, so nothing counts twice. Give the key read permission only in Lingxing.
+
+**Dashboard**: **Amazon business › Dashboard** sums every store (or one) over 7, 14 or 30 days in US dollars: sales, units, orders, ad order share, returns, ad spend, ad sales, ACoS, TACoS and ad clicks against the days before, a daily trend of sales and ad spend, each store side by side, and the top ASINs by units.
+
+**Letting bots apply changes**:
+
+1. In **Operations settings**, check each store's **Lingxing profile ID / SID** (a sync fills them in).
 2. Create a *Patrol lead* (or *Ads optimizer*, *Profit analyst*) bot. The template already carries Lingxing's official MCP tool (`https://openmcp.lingxing.com/mcp-servers/lingxing-mcp`).
 3. **Sign in to Lingxing** in the bot's tools. You sign in on Lingxing's own page; HakoBot never stores your Lingxing password.
 4. Data the bot pulls is saved with `save_report_rows` and is checked just like imported reports.
