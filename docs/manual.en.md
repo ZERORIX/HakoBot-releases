@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.8 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.9 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -381,9 +381,12 @@ Canvas in the sidebar is an infinite board for planning listing images, mapping 
 **Generating images, video and speech**
 
 - Models on the list page opens the model setup. Add channel takes a name, the API address (an OpenAI-compatible service or aggregator, usually ending in `/v1`) and the API key. The key is sealed by the operating system on this computer; neither the page nor any bot can read it back.
-- Get model list reads the service's models and sorts them by use (image, image edit, video, speech, transcription); uses marked guessed can be changed. For a service without a model list, add model ids by hand.
+- Get model list reads the service's models and sorts them by the endpoint types the service reports (image, image edit, video, speech, transcription); a model can have more than one use, such as gpt-image, which both makes and edits images. Where the service reports nothing, the name decides, marked guessed and open to change. For a service without a model list, add model ids by hand.
+- Models offered only through a vendor's own task API (Kling, Vidu, Midjourney and others) are marked API format not supported and cannot be chosen. The Channels tab lists media models; Show the other … reveals the rest.
 - **Tests**: Connection test and Test all are free. Real call test makes one real, charged call and asks first. A failure says why: a wrong key, `/v1` missing from the address, an invalid certificate, a timeout and so on.
-- Default for each use sets the default model and settings (size, count, seconds, voice and others). Export without keys saves the setup for another computer, where only the keys need entering again.
+- **By use** picks the model for each use. The default can come from any channel, so images can come from one aggregator and video from another. Picking a model turns it on; In generation nodes adds more models, from any channel, that nodes can switch to. The default has its Test menu and settings (size, count, seconds, voice and others).
+- Speech voices follow the model: OpenAI models start with alloy, ElevenLabs models with its built-in Rachel; a voice you set yourself is kept.
+- Export without keys saves the setup for another computer, where only the keys need entering again. A busy service (429) is reported as such, with a suggestion to try later or another model.
 - Generate on the tool strip adds a generation node: choose a model, write the prompt and press Generate. Images connected into the node are used as references; a transcription node needs a node with audio connected into it. Put on the canvas as an image places a result on the board.
 - Bots can list the model names you set up and ask for a generation, but each request waits on its node until you press Generate there; rejecting costs nothing. There is no spending limit: the service charges per call.
 - If the app closes while a video is generating, it checks the same task again when reopened instead of submitting it twice; an interrupted image or speech request is marked failed and not resent.
@@ -540,6 +543,7 @@ The Amazon templates install 12 operations skills: patrol, placement, ladder, ne
 | Mobile emulator | Preview pages at phone size inside the app. |
 | Voice | Dictate to agents; set up in **Settings › Voice**. |
 | SSH hosts | Add hosts in **Settings › SSH Hosts** to open workspaces and terminals on remote machines. |
+| Remote HakoBot servers | **Settings › Remote HakoBot servers**: Share this computer makes an access link (LAN, Tailscale or a custom address, directly, through no cloud service); on another computer, Add server › Paste access link works on this one from there. Whoever holds the link can run commands here as you, so revoke links you no longer use. |
 | WSL | Run workspaces and agents in a WSL distribution. |
 | Tasks | Connect GitHub, GitLab, Linear and Jira in **Settings › Task Sources**; browse them under **Tasks** and start a workspace from one. |
 
@@ -569,6 +573,7 @@ Open **Settings** from the bottom left; search settings from the top of the list
 | Terminal / Quick Commands | Terminal look and saved commands |
 | Browser / Mobile Emulator / Computer Use / Voice | Settings for those tools |
 | SSH Hosts | Remote hosts |
+| Remote HakoBot servers | Share this computer; connect to HakoBot on other computers |
 | Agent Session Search | Whether to index session content |
 | Stats & Usage | Agent usage |
 | Command line | Add `hakobot` to PATH |
@@ -585,6 +590,8 @@ After adding `hakobot` to PATH in **Settings › Command line**:
 | Command | Purpose |
 | --- | --- |
 | `hakobot` | Open HakoBot |
+| `hakobot pair` | Make an access link for the running HakoBot (`pair devices` lists, `pair revoke` removes) |
+| `hakobot serve` | Run only HakoBot's server, without a window, for other computers to connect to |
 | `hakobot business mcp` | Start the business-data MCP server for agents |
 | `hakobot --help` | List all commands: workspaces, terminals, browser, automations and more |
 
@@ -594,6 +601,7 @@ After adding `hakobot` to PATH in **Settings › Command line**:
 
 - The business database, your profile and your tokens stay on this computer. HakoBot has no telemetry.
 - It goes online only for: your agents talking to their providers; anonymous reads of the public `HakoBot-releases` repository for updates and rules; the plugin catalog and revocation list; and the local triggers and Lingxing you set up.
+- Once you share this computer, HakoBot listens on the local network (Windows may ask about the firewall the first time); every paired device can be revoked under **Settings › Remote HakoBot servers**.
 - Slack, Discord, GitHub and Linear tokens are encrypted with Windows DPAPI and kept out of logs, diagnostics and the installer.
 - Agents never see product cost or supplier; every agent call on business data is audited.
 - Changes to Amazon need your approval; applying through Lingxing needs a separate authorization and is read back.
