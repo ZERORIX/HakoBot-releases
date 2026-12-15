@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.10 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.11 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -339,6 +339,8 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 | Profit analyst | Works out each product's profit after fees, freight and ads, and its days of stock | 1st of the month 9:00 | Profit check, days of cover |
 
 Templates connect the HakoBot business tools and install their skills. A new bot opens with a first chat telling you what it found. For search volume and rank, add a keyword tool (such as Xiyou) to the Keyword researcher.
+
+**Bot pictures**: click the picture when making or editing a bot to pick one of 30 cartoon characters (cat, fox, panda, owl, unicorn, robot and more) and its background color (11 swatches or any color), or upload your own.
 
 ### Using bots
 
