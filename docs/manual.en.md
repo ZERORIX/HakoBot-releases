@@ -397,6 +397,7 @@ Canvas in the sidebar is an infinite board for planning listing images, mapping 
 - A bot needs the canvas tool to read and edit canvases. Add it from the panel or from Bots on the list page; bots made from the Canvas assistant template (Bots › New bot › Browse templates › Amazon operations) have it already.
 - **How a bot's edits land** is your choice. **Apply at once**: each batch is listed under Bot changes and can be undone on its own. **Preview first**: edits wait under Waiting for you; Preview shows them on the board (added: dashed outline, changed: solid outline, removed: faded), then accept or reject. Set the default under Bots on the list page; each canvas can choose its own in its Bots panel.
 - Bots can only read and edit canvases: they cannot approve actions or change store data.
+- Canvases are kept on this computer, so only bots on this computer can use the canvas tool; bots running on an SSH host or a remote HakoBot server cannot yet, and the Bots panel says so.
 - Other agents (Claude Code, Codex, Cursor and others) add `hakobot canvas mcp` with the commands under Bots; HakoBot must be running.
 - The connection check under Bots checks, one by one, that the app serves canvases, that the tool can reach the app, and how many bots have the tool.
 
