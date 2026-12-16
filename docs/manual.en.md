@@ -313,6 +313,10 @@ With Lingxing connected, bots pull fresh data and, once you authorize, apply cha
 
 **Amazon business reads Lingxing itself (recommended)**: add the Lingxing MCP address and your `X-Mcp-Key` to any bot under **Connectors › Add › Add by URL**, then click **Sync from Lingxing** in **Amazon business › Stores**. HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days: daily sales, units, orders and ad totals, FBA stock, orders, ad search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements and returns. Each sync's ad reports replace the last, so nothing counts twice; a store with no ads or no sales shows “No ads running” or “No sales” in the overview instead of a missing report. Give the key read permission only in Lingxing.
 
+**Daily sync**: once Lingxing is connected, turn on **Sync every day at** in the Lingxing card under **Amazon business › Stores** and pick a time. HakoBot then syncs every Lingxing store and runs the checks on its own, with no bot and no model quota; a run missed while the computer was off runs when the app next opens.
+
+**Manage the data by talking to a bot**: a bot can run HakoBot's own sync, such as "sync all my stores from Lingxing" or "sync DeskLogics-US", and tell you what each store got. It can also turn the daily sync on or change its time. For store operating settings (target ACoS, bid steps, the zero-order ladder, big-sale freezes and so on) a bot can only **propose**: the proposal appears at the top of **Amazon business › Overview** with each value from and to, and the reason. It takes effect only when you click **Apply**; **Decline** leaves everything as it was. The Lingxing SID and ad profile come from the Lingxing sync only; bots can't change them.
+
 **Dashboard**: **Amazon business › Dashboard** sums every store (or one) over 7, 14 or 30 days in US dollars: sales, units, orders, ad order share, returns, ad spend, ad sales, ACoS, TACoS and ad clicks against the days before, a daily trend of sales and ad spend, each store side by side, and the top ASINs by units.
 
 **Letting bots apply changes**:
