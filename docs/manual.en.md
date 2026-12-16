@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.12 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.13 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
