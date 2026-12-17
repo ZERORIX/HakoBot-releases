@@ -166,14 +166,15 @@ Open from **Overview › Operations settings**. Checks and patrols judge the sto
 | First ad order date | The launch clock starts here, not at the listing date. Without it the store is judged as mature and gate G1 fails. |
 | Inventory mode | **Steady supply**: pull back before a stock-out. **Maximum turnover**: sell while in stock, accept stock-outs. |
 | Target / warning ACoS | ACoS target and warning line for a mature product. |
-| Launch ACoS | ACoS ceiling for the first 60 days. |
+| Stage ACoS caps | By ad days from the first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
 | TACOS target | Leave empty if you don't track TACOS. |
 | Cooldown after a change (days) | How long a changed object stays locked. |
-| Zero-order ladder (clicks) | Click thresholds for tiers 1, 2 and 3. |
 | Bid raise / cut per step | Step size for bid proposals. |
 | Head freight per unit | Used for profit; without it gate G5 fails. |
 | Lingxing profile ID / SID | Matches the store in Lingxing. |
-| Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only negatives and stock-out pauses are proposed. |
+| Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only bleed stops (Tier 1/Tier 2, off-Amazon and product-page leaks), negatives and stock-out pauses are proposed. |
+
+**Pre-ad margin per unit (M)**: in **Products**, fill in each product's pre-ad margin (net price less cost, head freight, referral and FBA fees, storage and returns). The checks judge bleed spend lines against the store's tightest M; without it they use click lines only and show "Pre-ad margin not set".
 
 ### 6.3 Report imports
 
@@ -250,14 +251,20 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | Stale report | Latest data is more than 7 days old | Import the new period and check again |
 | Launch stage | Counted from the first ad order date | In the launch window, judge by 50% ACoS |
 | No first ad order date | Missing from operations settings | Fill it in; until then the store is judged as mature |
-| Off-Amazon spend with no orders | Off-Amazon placements spend without orders | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
-| Zero-order ladder, tier 1 | Clicks reach tier 1 with 0 orders | Cut the bid once (20% by default), watch a cycle; still 0, apply the negate line |
-| Zero-order ladder, tier 2 | Clicks reach tier 2 with 0 orders | Review only: relevance, listing, bid above affordable CPC |
-| Zero-order ladder, tier 3 | Clicks within tier 3 | Keep collecting data |
-| Target at the negate line | ≥20 clicks or spend ≥2× price, 0 orders | Pause or negate the target |
-| ACoS over the stage ceiling | ACoS above the stage limit | Remove off-Amazon clicks first, then cut bids by the step; keep converting terms converting |
-| Search term at the negate line | No orders in 30 days, not on the protect list | Negative exact |
-| Search term worth harvesting | Converting term not yet targeted exact | Harvest to an exact group (reuse an existing one first), negate exact in the source group |
+| Pre-ad margin not set | Targeting data, but no product has M | Fill in each product's pre-ad margin; until then bleed checks use click lines only |
+| Off-Amazon spend with no orders | Off-Amazon spend ≥ $5 with no orders | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
+| Product pages taking the spend | Product pages ≥75% of a campaign's spend, ≥ $20, no orders | Set the product-page boost to 0%, lower the base bid, boost search placements instead |
+| Zero-order watch band | No orders, 5–7 clicks | Keep watching, no action |
+| Zero-order review band | No orders, 8+ clicks but under a bleed line | Review: negate early only if unrelated; pull a bid above the safe base back |
+| Tier 1 bleed line | Broad, auto or product target with no order at ≥12 clicks or spend ≥0.50×M (Sponsored Display ≥25 clicks or ≥min($25, 0.50×M)) | Pause, or cap the campaign at $5 a day |
+| Tier 2 step-down | Core exact or phrase with no order at ≥15 clicks or ≥0.60×M | Lower to a safe bid, cap at $10 a day |
+| Tier 2 hard stop | Core exact or phrase with no order at ≥25 clicks or ≥1.00×M | Pause the target |
+| Orders cost more than the margin | Ordered, but each order costs more than M after 15+ clicks | Check whether it has had no order for 7–14 days; if so pause or cap it |
+| ACoS over the stage cap | ACoS above the stage cap (50/35/25%, then the target) | Remove off-Amazon clicks first, then cut bids by the step; keep converting terms converting |
+| Search term at the negate line | No orders and clicks at the stage line (10 in the first 60 days, 15 to day 90, then 20) or spend ≥2× price; terms that ordered in 30 days are never listed | Negative exact |
+| Search term worth harvesting | 2+ orders in 30 days within the stage cap, not yet targeted exact | Harvest to an exact group (reuse an existing one first); negate it in the source group once the new group runs |
+| Low click-through on search | Search impressions ≥300, CTR under 0.3% | Rule out product-page traffic and price first, then fix the main image; don't raise bids meanwhile |
+| Low ad conversion | Ad clicks ≥100, conversion under 5% | Fix the listing from review pain points and price; stop raising bids |
 | Out of stock but selling | Fulfillable 0 with sales or ads | Pause or check the SKU's live ads, restock |
 | Low days of cover (steady mode) | Under 14 days of cover | Don't scale; pull back broad terms and discounts until stock lands |
 
@@ -271,16 +278,27 @@ A patrol is one complete, recorded pass over a store by a bot or agent:
 
 1. Record the reviews that are due.
 2. Start the patrol (`start_patrol`).
-3. Call the required skills in order: placement → zero-order ladder → negatives → harvests → days of cover, recording each.
+3. Read the line's required skills one at a time, recording each: the profit yardstick first, placements and bleed stops before search terms and budget, the execution audit last.
 4. Decide every act-now and review finding.
 5. Check the gates (`patrol_status`), then finish (`finish_patrol`).
+
+Patrols run on six lines (`line` on `start_patrol`), each with its own required skills:
+
+| Line | For | Required skills |
+| --- | --- | --- |
+| L1 Daily (daily) | Every day: bleed stops, harvests, winners | Profit → placement and bleed → search terms → budget and scaling → execution audit |
+| L2 Weekly (weekly) | Once a week | Profit → placement and bleed → budget → organic rank → listing indexing → reviews, stock and promotions → audit |
+| L3 Launch (launch) | The first 90 days after the first ad order | Profit → placement and bleed → budget → structure and lifecycle → listing indexing → reviews, stock and promotions → audit |
+| L4 Structure (structure) | Rebuilding campaigns, merging zombie groups | Profit → placement and bleed → budget → structure and lifecycle → listing indexing → audit |
+| L5 Traffic (traffic) | Organic rank and Lingxing rank-lock | Profit → placement and bleed → budget → organic rank → listing indexing → audit |
+| L6 Profit (profit) | Scaling a hero SKU | Profit → placement and bleed → budget → reviews, stock and promotions → audit |
 
 A patrol passes only when every gate passes; only then do its proposals enter the action pool:
 
 | Gate | Requirement |
 | --- | --- |
 | G1 | First ad order clock is set |
-| G2 | Required skills recorded, in the right order |
+| G2 | Required skills recorded: profit first, placement before terms and budget, audit last |
 | G3 | 100% of act-now and review findings decided |
 | G4 | Based on the latest check |
 | G5 | Head freight per unit is set |
@@ -315,7 +333,7 @@ With Lingxing connected, bots pull fresh data and, once you authorize, apply cha
 
 **Daily sync**: once Lingxing is connected, turn on **Sync every day at** in the Lingxing card under **Amazon business › Stores** and pick a time. HakoBot then syncs every Lingxing store and runs the checks on its own, with no bot and no model quota; a run missed while the computer was off runs when the app next opens.
 
-**Manage the data by talking to a bot**: a bot can run HakoBot's own sync, such as "sync all my stores from Lingxing" or "sync DeskLogics-US", and tell you what each store got. It can also turn the daily sync on or change its time. For store operating settings (target ACoS, bid steps, the zero-order ladder, big-sale freezes and so on) a bot can only **propose**: the proposal appears at the top of **Amazon business › Overview** with each value from and to, and the reason. It takes effect only when you click **Apply**; **Decline** leaves everything as it was. The Lingxing SID and ad profile come from the Lingxing sync only; bots can't change them.
+**Manage the data by talking to a bot**: a bot can run HakoBot's own sync, such as "sync all my stores from Lingxing" or "sync DeskLogics-US", and tell you what each store got. It can also turn the daily sync on or change its time. For store operating settings (target ACoS, stage ACoS caps, bid steps, big-sale freezes and so on) a bot can only **propose**: the proposal appears at the top of **Amazon business › Overview** with each value from and to, and the reason. It takes effect only when you click **Apply**; **Decline** leaves everything as it was. The Lingxing SID and ad profile come from the Lingxing sync only; bots can't change them.
 
 **Dashboard**: **Amazon business › Dashboard** sums every store (or one) over 7, 14 or 30 days in US dollars: sales, units, orders, ad order share, returns, ad spend, ad sales, ACoS, TACoS and ad clicks against the days before, a daily trend of sales and ad spend, each store side by side, and the top ASINs by units.
 
@@ -341,12 +359,12 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 
 | Template | What it does | Schedule | Skills |
 | --- | --- | --- | --- |
-| Patrol lead | Patrols every store each morning and brings you the actions to approve | Patrol daily 6:00; apply authorized actions 10:00 and 16:00 | Patrol, placement, ladder, negatives, harvest, days of cover, action draft, execute |
-| Ads optimizer | Works through ad findings: placements, the zero-order ladder, negatives and harvests | Mondays 9:00 | Placement, ladder, negatives, harvest, action draft |
-| Keyword researcher | Finds keywords worth targeting and checks the listing covers them | On request | Keyword research, harvest, action draft |
-| Listing copywriter | Drafts titles, bullets and backend terms within each marketplace's rules | On request | Listing copy, compliance |
-| Compliance reviewer | Checks listings and review requests against Amazon policy before they go out | On request | Compliance, listing copy |
-| Profit analyst | Works out each product's profit after fees, freight and ads, and its days of stock | 1st of the month 9:00 | Profit check, days of cover |
+| Patrol lead | Patrols every store each morning and brings you the actions to approve | Patrol daily 6:00; apply authorized actions 10:00 and 16:00 | Patrol, profit, placement and bleed, search terms, budget and scaling, structure and lifecycle, organic rank, listing indexing, reviews/stock/promotions, execution audit, execute |
+| Ads optimizer | Works through ad findings: placements, the bleed tiers, negatives, harvests and scaling | Mondays 9:00 | Profit, placement and bleed, search terms, budget and scaling, execution audit |
+| Keyword researcher | Finds keywords worth targeting and checks the listing covers them | On request | Listing indexing, search terms, execution audit |
+| Listing copywriter | Drafts titles, bullets and backend terms within each marketplace's rules | On request | Bullets and A+, listing indexing, reviews/stock/promotions |
+| Compliance reviewer | Checks listings and review requests against Amazon policy before they go out | On request | Reviews/stock/promotions, bullets and A+ |
+| Profit analyst | Works out each product's profit after fees, freight and ads, and its days of stock | 1st of the month 9:00 | Profit, reviews/stock/promotions |
 
 Templates connect the HakoBot business tools and install their skills. A new bot opens with a first chat telling you what it found. For search volume and rank, add a keyword tool (such as Xiyou) to the Keyword researcher.
 
@@ -536,7 +554,7 @@ A skill is a written procedure for agents (a folder with a `SKILL.md`). Sidebar 
 - **Import from file**: click **Import from file**, pick a `.hakoskill` file and confirm; it installs for every agent on this computer. Results: installed, already up to date, kept your own version (same name, different content; choose **Replace** to overwrite), failed.
 - Skills shared as files have no online version history; to update, import a newer file.
 
-The Amazon templates install 12 operations skills: patrol, placement, ladder, negatives, harvest, days of cover, action draft, keyword research, listing copy, compliance, profit check and execute.
+The Amazon templates install the v6.2 operations skills: patrol, profit, placement and bleed, search terms, budget and scaling, structure and lifecycle, bargain pool, organic rank, listing indexing, images, bullets and A+, Sponsored Brands, Sponsored Brands video, Sponsored Display, reviews/stock/promotions, execution audit and execute. Bots made before the upgrade get the new skills soon after HakoBot starts; old skills you never edited are replaced, and ones you edited stay.
 
 ---
 
