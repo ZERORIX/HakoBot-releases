@@ -190,6 +190,8 @@ Eight report types, as tab- or comma-separated text exported from Seller Central
 | Ads search terms | Clicks, spend and orders by search term |
 | Ads targeting | Keyword and product target performance |
 | Ads placement | Spend and orders by placement, on and off Amazon |
+| Ad campaigns | Each campaign's daily budget, state, bidding strategy and recent spend |
+| Listings and reviews | Each listing's review count and star rating |
 
 Steps:
 
@@ -252,8 +254,8 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | Launch stage | Counted from the first ad order date | In the launch window, judge by 50% ACoS |
 | No first ad order date | Missing from operations settings | Fill it in; until then the store is judged as mature |
 | Pre-ad margin not set | Targeting data, but no product has M | Fill in each product's pre-ad margin; until then bleed checks use click lines only |
-| Off-Amazon spend with no orders | Off-Amazon spend ≥ $5 with no orders | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
-| Product pages taking the spend | Product pages ≥75% of a campaign's spend, ≥ $20, no orders | Set the product-page boost to 0%, lower the base bid, boost search placements instead |
+| Off-Amazon spend with no orders | Off-Amazon spend ≥ $5 with no orders over the last 3 days | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
+| Product pages taking the spend | Over the last 3 days, product pages ≥75% of a campaign's spend, ≥ $20, no orders | Set the product-page boost to 0%, lower the base bid, boost search placements instead |
 | Zero-order watch band | No orders, 5–7 clicks | Keep watching, no action |
 | Zero-order review band | No orders, 8+ clicks but under a bleed line | Review: negate early only if unrelated; pull a bid above the safe base back |
 | Tier 1 bleed line | Broad, auto or product target with no order at ≥12 clicks or spend ≥0.50×M (Sponsored Display ≥25 clicks or ≥min($25, 0.50×M)) | Pause, or cap the campaign at $5 a day |
@@ -263,8 +265,15 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | ACoS over the stage cap | ACoS above the stage cap (50/35/25%, then the target) | Remove off-Amazon clicks first, then cut bids by the step; keep converting terms converting |
 | Search term at the negate line | No orders and clicks at the stage line (10 in the first 60 days, 15 to day 90, then 20) or spend ≥2× price; terms that ordered in 30 days are never listed | Negative exact |
 | Search term worth harvesting | 2+ orders in 30 days within the stage cap, not yet targeted exact | Harvest to an exact group (reuse an existing one first); negate it in the source group once the new group runs |
-| Low click-through on search | Search impressions ≥300, CTR under 0.3% | Rule out product-page traffic and price first, then fix the main image; don't raise bids meanwhile |
+| Low click-through on search | Search impressions ≥300 over 7 days, CTR under 0.3% | Rule out product-page traffic and price first, then fix the main image; don't raise bids meanwhile |
 | Low ad conversion | Ad clicks ≥100, conversion under 5% | Fix the listing from review pain points and price; stop raising bids |
+| Winner spending its budget | Ordered within the stage cap, 70%+ of the daily budget spent over the last 3 days | Change only the budget: double it at 3+ orders, add 50% at 1–2; leave bids for 168 hours |
+| Winner not spending its budget | Ordered within the stage cap, under 70% spent | Keep the budget; raise the bid or the winning placement once (+25% to +50%), check in 48 hours |
+| Unproven campaign with a high budget | No orders in 14 days, daily budget over $12 | Cap the daily budget at $12 until it orders |
+| Bargain and indexing over 10% of budget | Campaigns named Bargain, Leak, 捡漏 or 收录 take over 10% of the store's daily budget | Bring them back under 10%; review weekly |
+| Empty campaign | Enabled, under 30 impressions and no clicks in 14 days | Merge its keywords into an L2 cluster group (5–8 words sharing a budget) or retire it |
+| Under 15 reviews | The listing has fewer than 15 reviews | Hold off on top-of-search rank pushes; put about 35% of budget on L2/L3 long tail and grow reviews compliantly |
+| Star rating dropped | Down 0.5+ stars within 7 days | Pause scaling and rank pushes; fix the listing from review pain points |
 | Out of stock but selling | Fulfillable 0 with sales or ads | Pause or check the SKU's live ads, restock |
 | Low days of cover (steady mode) | Under 14 days of cover | Don't scale; pull back broad terms and discounts until stock lands |
 
@@ -329,7 +338,7 @@ The pool has an **optimize** pool (existing campaigns) and an **incubate** pool 
 
 With Lingxing connected, bots pull fresh data and, once you authorize, apply changes through Lingxing.
 
-**Amazon business reads Lingxing itself (recommended)**: add the Lingxing MCP address and your `X-Mcp-Key` to any bot under **Connectors › Add › Add by URL**, then click **Sync from Lingxing** in **Amazon business › Stores**. HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days: daily sales, units, orders and ad totals, FBA stock, orders, ad search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements and returns. Each sync's ad reports replace the last, so nothing counts twice; a store with no ads or no sales shows “No ads running” or “No sales” in the overview instead of a missing report. Give the key read permission only in Lingxing.
+**Amazon business reads Lingxing itself (recommended)**: add the Lingxing MCP address and your `X-Mcp-Key` to any bot under **Connectors › Add › Add by URL**, then click **Sync from Lingxing** in **Amazon business › Stores**. HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days: daily sales, units, orders and ad totals, FBA stock, orders, ad search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements (by day, last 7), each ad campaign's daily budget, state and bidding strategy, listings' review counts and star ratings, and returns. Each sync's ad reports replace the last, so nothing counts twice; a store with no ads or no sales shows “No ads running” or “No sales” in the overview instead of a missing report. Give the key read permission only in Lingxing.
 
 **Daily sync**: once Lingxing is connected, turn on **Sync every day at** in the Lingxing card under **Amazon business › Stores** and pick a time. HakoBot then syncs every Lingxing store and runs the checks on its own, with no bot and no model quota; a run missed while the computer was off runs when the app next opens.
 
