@@ -271,7 +271,7 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | Winner not spending its budget | Ordered within the stage cap, under 70% spent | Keep the budget; raise the bid or the winning placement once (+25% to +50%), check in 48 hours |
 | Unproven campaign with a high budget | No orders in 14 days, daily budget over $12 | Cap the daily budget at $12 until it orders |
 | Bargain and indexing over 10% of budget | Campaigns named Bargain, Leak, 捡漏 or 收录 take over 10% of the store's daily budget | Bring them back under 10%; review weekly |
-| Empty campaign | Enabled for at least 14 days, under 30 impressions and no clicks in that time | Merge its keywords into an L2 cluster group (5–8 words sharing a budget) or retire it |
+| Empty campaign | Enabled for at least 14 days, under 30 impressions and no clicks in that time | One finding for the whole store, listing every such campaign biggest budget first: starting from the top, merge their keywords into an L2 cluster group (5–8 words sharing a budget) or retire them |
 | Under 15 reviews | The listing has fewer than 15 reviews | Hold off on top-of-search rank pushes; put about 35% of budget on L2/L3 long tail and grow reviews compliantly |
 | Star rating dropped | Down 0.5+ stars within 7 days | Pause scaling and rank pushes; fix the listing from review pain points |
 | Out of stock but selling | Fulfillable 0 with sales or ads | Pause or check the SKU's live ads, restock |
