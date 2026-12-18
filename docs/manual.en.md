@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.15 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.16 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -173,6 +173,8 @@ Open from **Overview › Operations settings**. Checks and patrols judge the sto
 | Head freight per unit | Used for profit; without it gate G5 fails. |
 | Lingxing profile ID / SID | Matches the store in Lingxing. |
 | Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only bleed stops (Tier 1/Tier 2, off-Amazon and product-page leaks), negatives and stock-out pauses are proposed. |
+| Daily clicks minimum | Below this many ad clicks a day for the store, the checks raise a click-starvation alarm. Empty: off. |
+| Forbidden listing words | Words your category bans, comma-separated; a title that uses one (as a whole word) is flagged. |
 
 **Pre-ad margin per unit (M)**: in **Products**, fill in each product's pre-ad margin (net price less cost, head freight, referral and FBA fees, storage and returns). The checks judge bleed spend lines against the store's tightest M; without it they use click lines only and show "Pre-ad margin not set".
 
@@ -272,6 +274,9 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | Unproven campaign with a high budget | No orders in 14 days, daily budget over $12 | Cap the daily budget at $12 until it orders |
 | Bargain and indexing over 10% of budget | Campaigns named Bargain, Leak, 捡漏 or 收录 take over 10% of the store's daily budget | Bring them back under 10%; review weekly |
 | Empty campaign | Enabled for at least 14 days, under 30 impressions and no clicks in that time | One finding for the whole store, listing every such campaign biggest budget first: starting from the top, merge their keywords into an L2 cluster group (5–8 words sharing a budget) or retire them |
+| Cold campaigns on down-only bidding | Enabled campaigns under 15 clicks with no orders, bidding down only | One finding listing them all: switch to fixed bids starting at or above the market CPC; go back to down-only after 15 clicks if needed |
+| Too few clicks a day | A daily clicks minimum is set and the store's average over the last 3 days is below it | Before any other change: put the listed targets under 15 clicks (exact and phrase first) on fixed bids at or above the market CPC, capped at 1.0×M per order |
+| Title uses a forbidden word | A title uses one of the store's forbidden listing words | Remove it, and check the bullets, highlights, backend search terms and attributes too |
 | Under 15 reviews | The listing has fewer than 15 reviews | Hold off on top-of-search rank pushes; put about 35% of budget on L2/L3 long tail and grow reviews compliantly |
 | Star rating dropped | Down 0.5+ stars within 7 days | Pause scaling and rank pushes; fix the listing from review pain points |
 | Out of stock but selling | Fulfillable 0 with sales or ads | Pause or check the SKU's live ads, restock |
