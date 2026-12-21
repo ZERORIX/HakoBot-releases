@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.16 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.17 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -431,8 +431,9 @@ Canvas in the sidebar is an infinite board for planning listing images, mapping 
 - **By use** picks the model for each use. The default can come from any channel, so images can come from one aggregator and video from another. Picking a model turns it on; In generation nodes adds more models, from any channel, that nodes can switch to. The default has its Test menu and settings (size, count, seconds, voice and others).
 - Speech voices follow the model: OpenAI models start with alloy, ElevenLabs models with its built-in Rachel; a voice you set yourself is kept.
 - Export without keys saves the setup for another computer, where only the keys need entering again. A busy service (429) is reported as such, with a suggestion to try later or another model.
-- Generate on the tool strip adds a generation node: choose a model, write the prompt and press Generate. Images connected into the node are used as references; a transcription node needs a node with audio connected into it. Put on the canvas as an image places a result on the board.
-- Bots can list the model names you set up and ask for a generation, but each request waits on its node until you press Generate there; rejecting costs nothing. There is no spending limit: the service charges per call.
+- Generate on the tool strip adds a generation node: choose a model, write the prompt and press Generate. Images connected into the node are used as references, and a video node opens on the first one; text and notes connected into it are put before the prompt (one brief can feed many nodes); a transcription node needs a node with audio connected into it. Put on the canvas as an image places a result on the board.
+- Bots can list the model names you set up, ask for a generation with its size, count, video length or voice, and run a generation node again. By default each request waits on its node until you confirm it there; rejecting costs nothing.
+- Under Bots on canvases › When a bot makes images or video you can let bots run up to a number of generations a day without asking (0, the default, asks every time). Within it a bot's generation runs at once; after that each waits for you again. The service charges per call.
 - If the app closes while a video is generating, it checks the same task again when reopened instead of submitting it twice; an interrupted image or speech request is marked failed and not resent.
 
 **With bots**
