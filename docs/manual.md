@@ -2,7 +2,7 @@
 
 适用版本：0.4.18（Windows 10/11 x64）　[English](manual.en.md)
 
-HakoBot 是面向亚马逊跨境卖家的 Windows 桌面 AI 工作台。它把 AI 代理（Claude Code、Codex 等）、Bot 与自动化、店铺数据和运营规则放在同一个本机应用里：**Bot 巡检、提建议，你来批准**。所有业务数据只保存在你的电脑上。
+HakoBot 是 AI 原生的亚马逊运营底座，以 Windows 桌面应用交付。它把 AI 代理（Claude Code、Codex 等）、Bot 与自动化、店铺数据和运营规则放在同一个本机应用里：**Bot 巡检、提建议，你来批准**。所有业务数据只保存在你的电脑上。
 
 ---
 
