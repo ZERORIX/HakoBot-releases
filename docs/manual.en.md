@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.17 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.18 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is a Windows desktop AI workbench for Amazon sellers. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -116,6 +116,9 @@ Right-click an item and choose **Hide from sidebar** to hide what you don't use.
 
 ### Bottom-left corner
 
+- **Reveal current** (crosshair): scrolls the workspace list to the open workspace or bot chat; says so when nothing is open.
+- **Workspace board**: your workspaces by status (To do, In progress, In review, Done), to view and drag between columns.
+- Both show whenever the workspace list does, including on Home, Amazon business and Canvas.
 - **Avatar / Settings**: open Settings and your profile.
 - **Help menu** (question-mark icon):
 
