@@ -1,5 +1,6 @@
-// Connects the tour's stand-in image service (mock-image-service.mjs, running) as a model channel and
-// makes its model the default for images. Run after seed-demo-store.mjs, against the hidden dev app.
+// Connects the tour's stand-in material service (mock-material-service.mjs, running) as a model channel and
+// makes its models the defaults for images, image edits and video. Bot generations start at 0 a day (ask
+// every time); the tour raises the allowance itself for the material segment. Run after seed-demo-store.mjs, against the hidden dev app.
 // From D:\DownLoad\HakoBot: node ../HakoBot-releases/video/seed-demo-canvas.mjs
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -20,7 +21,12 @@ const m = async (fn, ...args) => {
 for (const channel of (await m('view')).channels) await m('removeChannel', channel.id)
 const channelId = await m('saveChannel', { name: '示例聚合 API', baseUrl: 'http://127.0.0.1:8899/v1', key: 'demo-key' })
 console.log('model list:', (await m('fetchModels', channelId)).message)
-await m('setModel', channelId, 'demo-image-model', { enabled: true })
+for (const [model, purpose] of [['demo-image-model', 'image'], ['demo-image-edit', 'image-edit'], ['demo-video-model', 'video']]) {
+  await m('setModel', channelId, model, { enabled: true, purpose })
+}
 await m('setPurpose', 'image', { channelId, model: 'demo-image-model', params: { size: '1024x1024', n: 1 } })
-console.log('image default set')
+await m('setPurpose', 'image-edit', { channelId, model: 'demo-image-edit', params: { size: '1024x1024', n: 1 } })
+await m('setPurpose', 'video', { channelId, model: 'demo-video-model', params: { seconds: 6, size: '1280x720' } })
+await page.evaluate(() => window.api.hakobotCanvas.setGenerationsPerDay(0))
+console.log('image, image edit and video defaults set')
 await browser.close()
