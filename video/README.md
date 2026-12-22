@@ -8,11 +8,14 @@ From `D:\DownLoad\HakoBot` (source `.hakobot-dev/env.sh` first):
    `ORCA_BACKGROUND_LAUNCH=1 ORCA_FRESH_PROFILE_DIR=<empty dir> pnpm dev:fresh`
 2. Choose "稍后设置" on onboarding, then seed: `node ../HakoBot-releases/video/seed-demo-store.mjs`
    and `node ../HakoBot-releases/video/seed-demo-patrol.mjs`
-3. For the canvas segment, start the stand-in image service in another terminal,
-   `node ../HakoBot-releases/video/mock-image-service.mjs` (it answers with `demo-stand.jpg`, so no paid
-   call), then connect it: `node ../HakoBot-releases/video/seed-demo-canvas.mjs`. Set
-   `HAKOBOT_VIDEO_PROFILE=<the profile dir>` for the steps below: the tour plays the canvas assistant through
-   `hakobot canvas mcp`, so no AI account is used.
+3. For the canvas segment, start the stand-in material service in another terminal,
+   `node ../HakoBot-releases/video/mock-material-service.mjs` (needs ffmpeg; it makes images, image edits and
+   short zoom videos from `demo-stand.jpg`, so no paid call), then connect it:
+   `node ../HakoBot-releases/video/seed-demo-canvas.mjs`. The seed turns on its image, image-edit and video
+   models as the defaults; the tour then gives the canvas bot a daily allowance, so the scene images and the
+   video generate without a confirmation. Set `HAKOBOT_VIDEO_PROFILE=<the profile dir>` for the steps below:
+   the tour plays the canvas assistant through `hakobot canvas mcp`, so no AI account is used.
+   If the sidebar has no "自动化" entry, turn the app rail off (`experimentalAppRail: false`) and reload.
 4. Check the targets: `DRY=1 node ../HakoBot-releases/video/tour.mjs <frames dir>`; `TOUR_FROM=canvas` records
    only the canvas segment, into `<frames dir>/partial.mp4`.
 5. Record (about 15 min): `node ../HakoBot-releases/video/tour.mjs <frames dir>`

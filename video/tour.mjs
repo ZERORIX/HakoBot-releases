@@ -3,7 +3,7 @@
 // only. A hidden window renders about one frame a second, so the tour runs on a virtual clock: every
 // cursor or fade step is one captured frame at FPS, and holds repeat the last frame.
 // From D:\DownLoad\HakoBot: node ../HakoBot-releases/video/tour.mjs <frames dir>
-// The canvas segment needs mock-image-service.mjs running, seed-demo-canvas.mjs run, and
+// The canvas segment needs mock-material-service.mjs running, seed-demo-canvas.mjs run, and
 // HAKOBOT_VIDEO_PROFILE set to the dev app's profile folder (its scripted assistant uses the CLI).
 // TOUR_FROM=canvas records only that segment, into <frames dir>/partial.mp4, for checking it.
 import { createRequire } from 'node:module'
@@ -115,6 +115,8 @@ const frames = []
 const DRY = Boolean(process.env.DRY)
 async function shoot() {
   if (DRY) return void frames.push({ file: '', n: 1 })
+  // The hidden window can change size or scale mid-run; keep every frame at 1440x900.
+  if (await page.evaluate(() => innerWidth !== 1440 || innerHeight !== 900)) await page.setViewportSize({ width: 1440, height: 900 })
   const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 90 })
   const file = join(framesDir, `f${String(frames.length).padStart(5, '0')}.jpg`)
   writeFileSync(file, Buffer.from(data, 'base64'))
@@ -262,6 +264,72 @@ async function assistantDrafts() {
   await client.close()
   await settle(1500)
 }
+// The canvas assistant's material flow, through the same canvas tool: a brief and three scene edits of
+// the product image, then a storyboard and a 6-second video opening on the first scene.
+async function canvasTool() {
+  const { Client } = require('@modelcontextprotocol/sdk/client/index.js')
+  const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js')
+  const client = new Client({ name: '画布助手', version: '1.0.0' })
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [join(process.cwd(), 'out/cli/index.js'), 'canvas', 'mcp'],
+      env: { ...process.env, HAKOBOT_PROCESS_TREE: '1', ORCA_USER_DATA_PATH: PROFILE }
+    })
+  )
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: args })
+    if (result.isError) throw new Error(`${name}: ${result.content[0].text}`)
+    return JSON.parse(result.content[0].text)
+  }
+  return { call, close: () => client.close() }
+}
+async function assistantScenes() {
+  const tool = await canvasTool()
+  const [{ id }] = await tool.call('canvas_list', {})
+  const state = await tool.call('canvas_get_state', { canvasId: id })
+  const image = state.nodes.find((node) => node.type === 'image')
+  const [brief] = (
+    await tool.call('canvas_create_text_nodes', {
+      canvasId: id,
+      items: [{ kind: 'note', color: '1', text: '需求：铝合金手机支架，温暖安静的居家办公氛围；支架的形状和颜色保持不变' }],
+      near: image.id
+    })
+  ).createdIds
+  const scenes = []
+  for (const prompt of [
+    '同一个支架放在浅色木桌上，旁边是笔记本电脑，清晨窗光',
+    '支架竖放手机进行视频通话，双手空出来，柔和的室内光',
+    '底座和转轴特写，深灰背景，质感光'
+  ]) {
+    scenes.push(
+      await tool.call('canvas_generate', { canvasId: id, purpose: 'image-edit', prompt, inputs: [image.id, brief], near: image.id })
+    )
+  }
+  await tool.close()
+  return { canvasId: id, scenes }
+}
+async function assistantVideo(canvasId, scene) {
+  const tool = await canvasTool()
+  const [board] = (
+    await tool.call('canvas_create_text_nodes', {
+      canvasId,
+      items: [{ kind: 'note', color: '3', text: '分镜 6 秒：0–2 秒缓慢推近桌面；2–4 秒光线扫过支架；4–6 秒停在支架上，留出文案位置' }],
+      near: scene.nodeId
+    })
+  ).createdIds
+  const video = await tool.call('canvas_generate', {
+    canvasId,
+    purpose: 'video',
+    prompt: '支架放在桌面上的产品短片，镜头缓慢推近，不加文字',
+    inputs: [scene.nodeId, board],
+    params: { seconds: 6, size: '1280x720' },
+    near: board
+  })
+  await tool.close()
+  return video
+}
+const nodeById = (id) => page.locator(`.react-flow__node[data-id="${id}"]`)
 const boardZoom = () =>
   page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)
 // Zooms the board in small wheel steps around an element until it reaches `zoom`.
@@ -304,6 +372,7 @@ await page.evaluate(() => {
 })
 // Unrecorded pre-roll: clear first-visit hints so they don't cover the tour.
 for (const old of (await canvasApi('list')).value) await canvasApi('remove', old.id)
+await canvasApi('setGenerationsPerDay', 0)
 await page.getByRole('button', { name: 'Got it' }).click({ timeout: 1500 }).catch(() => {})
 await page.keyboard.press('Escape')
 await settle(500)
@@ -317,7 +386,7 @@ await settle(1200)
 await tour(([a, b]) => window.__tour.cursor(a, b), cur.x, cur.y)
 await settle(600)
 if (!FROM) {
-await card('HakoBot', '把亚马逊运营交给 AI 起草，由你来拍板', 'Let AI draft your Amazon operations. You make the call.', 2600)
+await card('HakoBot', 'AI 不是插件，是亚马逊运营的底座', 'AI isn’t a plug-in. It’s the foundation of your Amazon operations.', 2600)
 
 // Home
 await hover(await area('Demo Home US', '待审批'),
@@ -330,7 +399,7 @@ await hover(await area('广告花费', 'TACOS'),
 await hover(await area('推广阶段', '广告第'),
   '推广阶段按广告首单日自动计算，规则随阶段收紧', 'Launch stage comes from the first ad order; rules tighten by stage', { where: 'right' })
 await wheel(560)
-await hover(await area('投放达到否定线', '参考售价'),
+await hover(await area('搜索词达到否定线', '参考售价'),
   '程序体检：14 条运营规则全量跑一遍，每条发现附数字和规则', 'App checks: 14 playbook rules on everything, each finding with its numbers', { ms: 3200 })
 await wheel(-900)
 await hover(page.getByRole('button', { name: '立即检查' }),
@@ -371,7 +440,7 @@ await hover(page.getByText('claude mcp add hakobot-business -- hakobot business 
   '一条命令，让 Claude Code、Codex 读你的店铺数据：只读、看不到成本、每次查询都审计', 'One command lets Claude Code and Codex read your store: read-only, no costs, every query audited', { ms: 3400 })
 
 // Bot templates
-await click(page.getByRole('button', { name: '新建 bot 或群组' }), 900)
+await click(page.getByRole('button', { name: '新建 bot、群聊或文件夹' }), 900)
 await hover(page.getByRole('menuitem', { name: /新建 bot/ }).first(),
   '新建 Bot：从模板、空白或 .hakobot 文件开始', 'New bot: from a template, blank, or a .hakobot file', { ms: 1600, where: 'right' })
 await unfocus()
@@ -379,7 +448,7 @@ await page.keyboard.press('ArrowRight')
 await settle(700)
 await shoot()
 await click(page.getByRole('menuitem', { name: /浏览模板/ }), 1600)
-await click(page.getByRole('radio', { name: /亚马逊运营/ }), 1100)
+await click(page.getByRole('dialog').getByText('亚马逊运营', { exact: true }), 1100)
 await hover(await area('巡检主控', '每天早上巡检'),
   '6 个亚马逊运营 Bot：巡检主控每天早上巡检所有店铺', 'Six Amazon bots: the patrol lead checks every store each morning', { ms: 2800 })
 await hover(await area('广告优化师', '利润核算员'),
@@ -446,6 +515,46 @@ for (let i = 0; i < 4; i++) {
 }
 await hover(page.locator('.react-flow__node-image').first(),
   '一键放到画布上，和主图规划、商品数据放在一起', 'One click puts it on the board, next to the plan and the product data', { ms: 2800, where: 'above' })
+
+// Canvas: material and video
+await canvasApi('setGenerationsPerDay', 200)
+await hover(page.locator('.react-flow__node-image').first(),
+  '在“Bot 接入”里给 Bot 每天几次免确认额度，它就能直接做素材', 'Give bots a daily allowance under Bots on canvases, and they make material on their own', { ms: 2800, where: 'above' })
+const made = await assistantScenes()
+await fitBoard()
+for (let i = 0; i < 10; i++) {
+  await settle(400)
+  await shoot()
+}
+for (const scene of made.scenes) await nodeById(scene.nodeId).locator('img').first().waitFor({ timeout: 30000 })
+await settle(500)
+await fitBoard()
+await centerOn(nodeById(made.scenes[1].nodeId))
+await zoomAt(nodeById(made.scenes[1].nodeId), 0.6)
+await hover(nodeById(made.scenes[0].nodeId),
+  'Bot 把商品图和需求便签连进图片编辑：三张场景图，额度内直接生成', 'The bot wires the product image and a brief into image edits: three scenes, made at once within the allowance', { ms: 3400, where: 'right' })
+const clip = await assistantVideo(made.canvasId, made.scenes[0])
+await fitBoard()
+await centerOn(nodeById(clip.nodeId))
+await zoomAt(nodeById(clip.nodeId), 0.8)
+await hover(nodeById(clip.nodeId),
+  '分镜写进便签，第一张场景图作开头帧：发起 6 秒短视频', 'A storyboard note and the first scene as the opening frame: a 6-second video', { ms: 2600, where: 'left' })
+for (let i = 0; i < 60; i++) {
+  if (await nodeById(clip.nodeId).locator('video').count()) break
+  await settle(500)
+  await shoot()
+}
+await nodeById(clip.nodeId).locator('video').first().waitFor({ timeout: 60000 })
+await settle(800)
+await tour(([id]) => {
+  const video = document.querySelector(`.react-flow__node[data-id="${id}"] video`)
+  video.muted = true
+  video.loop = true
+  video.currentTime = 0
+  void video.play()
+}, clip.nodeId)
+await hover(nodeById(clip.nodeId),
+  '视频生成后直接在画布上播放，和场景图、分镜放在一起', 'The finished video plays right on the canvas, beside its scenes and storyboard', { ms: 4200, where: 'left' })
 
 // Automations
 if (!FROM) {

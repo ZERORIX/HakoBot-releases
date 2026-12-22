@@ -86,9 +86,9 @@ HakoBot is a modified version of the open-source Orca. Both can be installed tog
 
 1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
 2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
-3. **Add stores**: once any bot has the Lingxing MCP tool under **Connectors**, click **Sync from Lingxing** in **Amazon business › Stores** and your stores come in with Seller ID, Lingxing SID and ad profile. Without Lingxing, use **Add store** with a name and marketplace.
+3. **Connect Lingxing**: paste your Lingxing MCP key into the **Lingxing data** card at the top of **Amazon business › Overview** and click **Connect**. Stores (with Seller ID, Lingxing SID and ad profile) and products are set up and synced for you (steps in 10.1). Without Lingxing, use **Add store** under **Stores** with a name and marketplace.
 4. **Operations settings**: in the store's **Overview › Operations settings**, fill in at least *First ad order date* and *Head freight per unit*, or patrols fail their gates.
-5. **Data**: with Lingxing, **Sync from Lingxing** pulls the last 30 days (see section 10); otherwise upload Seller Central reports in **Report imports**.
+5. **Data**: with Lingxing, the last 30 days are synced when you connect and refreshed every day at 08:00 (see section 10); otherwise upload Seller Central reports in **Report imports**.
 6. **Create a patrol bot**: **Patrol bot** on Home, or **Bots › Templates › Amazon operations › Patrol lead**.
 7. Each day, work through the proposals on **Home** or in the **Action pool**.
 
@@ -157,6 +157,7 @@ Sidebar **Amazon business** opens the business page. Pick a store (or *All store
 
 A store is one seller account in one marketplace. Reports and products belong to a store.
 
+- **Connect Lingxing**: paste your Lingxing MCP key into the **Lingxing data** card at the top of **Overview**; every Lingxing store is set up (Seller ID, SID, ad profile) and synced (see section 10).
 - **Add store**: name, marketplace, seller ID (optional, for your reference; HakoBot never signs in to Amazon).
 - **Edit / Delete**: only a store with no products or reports can be deleted, and it can't be undone.
 
@@ -213,6 +214,7 @@ The store check reruns by itself after an import, a rollback or a settings chang
 
 ### 6.4 Products
 
+- With Lingxing connected, products come in from your listings (see 10.2); the list shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, and **Reviews** (star rating and count).
 - Search by SKU, ASIN, title or brand.
 - **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
 - **Cost and supplier are never shown to agents.**
@@ -344,23 +346,79 @@ The pool has an **optimize** pool (existing campaigns) and an **incubate** pool 
 
 ## 10. Lingxing
 
-With Lingxing connected, bots pull fresh data and, once you authorize, apply changes through Lingxing.
+Once Lingxing is connected, HakoBot sets up every Amazon store you have in Lingxing, pulls their sales, stock, ads and listings every day, and puts the products in your catalog. It is **read-only**: HakoBot never changes anything in your Lingxing account.
 
-**Amazon business reads Lingxing itself (recommended)**: add the Lingxing MCP address and your `X-Mcp-Key` to any bot under **Connectors › Add › Add by URL**, then click **Sync from Lingxing** in **Amazon business › Stores**. HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days: daily sales, units, orders and ad totals, FBA stock, orders, ad search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements (by day, last 7), each enabled ad campaign's daily budget, state, bidding strategy and start date, each target's current bid and state (paused targets get no bleed findings), listings' review counts and star ratings, and returns. Each sync's ad reports replace the last, so nothing counts twice; a store with no ads or no sales shows “No ads running” or “No sales” in the overview instead of a missing report. Give the key read permission only in Lingxing.
+### 10.1 Connect in three minutes
 
-**Daily sync**: once Lingxing is connected, turn on **Sync every day at** in the Lingxing card under **Amazon business › Stores** and pick a time. HakoBot then syncs every Lingxing store and runs the checks on its own, with no bot and no model quota; a run missed while the computer was off runs when the app next opens.
+1. **Create an MCP key in Lingxing**: sign in to Lingxing ERP, open Lingxing's **MCP service management** page, and create (or copy) an MCP key. **Give the key read permission only.** Treat it like a password.
+2. **Open the Lingxing card in HakoBot**: **Amazon business › Overview** in the sidebar; the **Lingxing data** card is at the top (it is also on **Dashboard**).
+3. **Paste and connect**: paste the key into the card and click **Connect**. Any of these works; HakoBot finds the key:
+   - the key on its own;
+   - the line with the key, such as `X-Mcp-Key: your-key`;
+   - the whole MCP config (JSON), for example:
+     ```json
+     {
+       "mcpServers": {
+         "lingxing": {
+           "url": "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+           "headers": { "X-Mcp-Key": "your-key" }
+         }
+       }
+     }
+     ```
+4. **Let it finish**: HakoBot checks the key with Lingxing first (about 2 seconds) and says "Lingxing connected: N stores found. They sync every day at 08:00." Then it:
+   - sets up every Amazon store in Lingxing (Seller ID, Lingxing SID, ad profile);
+   - syncs each store's last 30 days (seconds for a small store, about 3 minutes for a big one) and runs the store checks;
+   - adds the listings, on sale or not, to **Products**.
 
-**Manage the data by talking to a bot**: a bot can run HakoBot's own sync, such as "sync all my stores from Lingxing" or "sync DeskLogics-US", and tell you what each store got. It can also turn the daily sync on or change its time. For store operating settings (target ACoS, stage ACoS caps, bid steps, big-sale freezes and so on) a bot can only **propose**: the proposal appears at the top of **Amazon business › Overview** with each value from and to, and the reason. It takes effect only when you click **Apply**; **Decline** leaves everything as it was. The Lingxing SID and ad profile come from the Lingxing sync only; bots can't change them.
+No bot is needed, and nothing goes under a bot's Connectors. The key is kept only after the check passes, sealed by Windows on this computer; it never appears on a page, in a log or in the installer.
 
-**Dashboard**: **Amazon business › Dashboard** sums every store (or one) over 7, 14 or 30 days in US dollars: sales, units, orders, ad order share, returns, ad spend, ad sales, ACoS, TACoS and ad clicks against the days before, a daily trend of sales and ad spend, each store side by side, and the top ASINs by units.
+### 10.2 What is synced
 
-**Letting bots apply changes**:
+HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 days:
 
-1. In **Operations settings**, check each store's **Lingxing profile ID / SID** (a sync fills them in).
-2. Create a *Patrol lead* (or *Ads optimizer*, *Profit analyst*) bot. The template already carries Lingxing's official MCP tool (`https://openmcp.lingxing.com/mcp-servers/lingxing-mcp`).
-3. **Sign in to Lingxing** in the bot's tools. You sign in on Lingxing's own page; HakoBot never stores your Lingxing password.
-4. Data the bot pulls is saved with `save_report_rows` and is checked just like imported reports.
-5. In the action pool, **Authorize bot to apply** on approved actions. The Patrol lead applies them daily at 10:00 and 16:00: it checks the current state, writes once, reads back, and reports with `record_execution`.
+| Data | What |
+| --- | --- |
+| Daily totals | Sales, units, orders and ad totals |
+| Stock | FBA fulfillable, reserved, unfulfillable, inbound |
+| Orders and returns | Order lines, returns |
+| Ads | Search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements (by day, last 7), each campaign's daily budget, state, bidding strategy and start date, each target's current bid and state |
+| Listings | SKU, ASIN, title, on-sale state, price, review count and star rating |
+
+Each sync's ad reports replace the last, so nothing counts twice. A store with no ads or no sales shows "No ads running" or "No sales" in the overview instead of a missing report.
+
+**Product catalog**: every sync adds the listings to **Amazon business › Products**. A new SKU is added; an existing product only gets its on-sale state and any empty ASIN, title or price filled in. Your cost, supplier, brand, notes and draft status are never changed. The product list also shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, and **Reviews** (star rating and count).
+
+### 10.3 Daily sync
+
+Connecting Lingxing for the first time turns on **Sync every day at 08:00**. HakoBot then syncs every Lingxing store and runs the checks on its own, with no bot and no model quota; a run missed while the computer was off runs when the app next opens. Change the time or turn it off in the Lingxing card. **Sync from Lingxing** syncs at any time.
+
+### 10.4 Change or disconnect
+
+- **Disconnect**: click **Disconnect** in the Lingxing card. The saved key is deleted; synced data stays.
+- **New key**: disconnect, then paste the new key.
+- **Set up through a bot's Connectors before**: still works. The card says "Connected through <tool> on <bot>"; click **Connect directly** to paste the key and stop depending on that bot.
+
+### 10.5 Manage the data by talking to a bot
+
+Bots use Lingxing data through HakoBot's business tools and need no Lingxing key of their own. Say "sync all my stores from Lingxing" or "sync DeskLogics-US" and the bot runs the sync and reports what each store got; it can also turn the daily sync on or change its time. For store operating settings (target ACoS, stage ACoS caps, bid steps, big-sale freezes and so on) a bot can only **propose**: the proposal appears at the top of **Amazon business › Overview** with each value from and to, and the reason. It takes effect only when you click **Apply**; **Decline** leaves everything as it was. The Lingxing SID and ad profile come from the Lingxing sync only; bots can't change them.
+
+While HakoBot is connected to Lingxing, new *Patrol lead*, *Ads optimizer* and *Profit analyst* bots no longer ask you to sign in to Lingxing separately.
+
+### 10.6 Messages when connecting
+
+| Message | What to do |
+| --- | --- |
+| MCP Key无效或已失效 (key invalid or expired) | Lingxing's own answer. Create a new key on Lingxing's MCP service management page and paste it |
+| No Lingxing key found | The pasted text has no key. Paste the key, the `X-Mcp-Key` line or the whole config |
+| That address is not Lingxing's | The config points somewhere else; for safety the key was not used. The address must be `openmcp.lingxing.com` |
+| 0 stores found | The key can see no Amazon store. Give it access to your stores in Lingxing |
+| Lingxing is busy; sync again in a minute | Lingxing limits how often it can be called and HakoBot already retried; click **Sync from Lingxing** a minute later |
+| This computer cannot seal secrets | Windows' encrypted storage is unavailable, so the key is not saved in plain text; try another Windows account or contact us |
+
+### 10.7 Letting bots apply changes
+
+A bot applies changes through Lingxing only when your Lingxing key has write permission and you click **Authorize the bot** on an approved action in the action pool: it checks the current state, writes once, reads back and reports with `record_execution`. **The recommended read-only key cannot apply changes**; export the approved actions as a DRAFT and upload it in Seller Central yourself.
 
 Without Lingxing everything else still works: import reports by hand and upload the exported DRAFT yourself.
 
@@ -679,7 +737,7 @@ The same file never imports twice. To replace it, roll back the old one first.
 Add it to PATH in **Settings › Command line** and reopen the terminal. HakoBot must be running.
 
 **Authorized actions never get applied.**
-Check the Patrol lead bot is signed in to Lingxing and the store has its Lingxing profile ID / SID. It applies at 10:00 and 16:00; failures come back to you with the reason.
+Check the Lingxing key has write permission (a read-only key cannot apply changes, see 10.7) and the store has its Lingxing profile ID / SID. It applies at 10:00 and 16:00; failures come back to you with the reason.
 
 **A local trigger says "Stopped by an error".**
 Read the last error. If the token was refused, save a new one; if secure storage failed, check your Windows user profile.
