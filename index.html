@@ -857,6 +857,7 @@
         <nav class="nav-links" aria-label="Sections">
           <a href="#amazon"><span class="zh">运营功能</span><span class="en">Amazon</span></a>
           <a href="#flow"><span class="zh">协同方式</span><span class="en">How it fits</span></a>
+          <a href="#ads-loop"><span class="zh">广告闭环</span><span class="en">Ads loop</span></a>
           <a href="#ai"><span class="zh">AI 能力</span><span class="en">AI</span></a>
           <a href="#rules"><span class="zh">运营规则</span><span class="en">Rules</span></a>
           <a href="#security"><span class="zh">安全</span><span class="en">Security</span></a>
@@ -1044,17 +1045,17 @@
               <p class="en">The app checks every store against the operating playbook for you.</p>
               <ul class="zh">
                 <li>总览面板：近 7 天广告与销售、对照目标 ACoS/TACOS、推广阶段、各报表数据新鲜度</li>
-                <li>广告规则：站外零单花费、零单阶梯与否定线、按阶段的 ACoS 上限、搜索词否定与收割（近 30 天出单词永不否定）</li>
+                <li>广告规则：站外与商品页漏血、按单件毛利 M 的三层止血、按阶段的 ACoS 上限、冷启动固定竞价与日点击饥饿、搜索词否定与收割（近 30 天出单词永不否定）</li>
                 <li>库存规则：断货仍有销售、可售天数不足</li>
                 <li>每条问题附数字和规则说明，按“需要处理 / 需要复核 / 继续观察 / 数据缺口”分组；导入或改配置后自动重查</li>
-                <li>运营配置：广告首单日期、目标与警告 ACoS、新品容忍期、阶梯、调价步长等</li>
+                <li>运营配置：广告首单日期、目标与警告 ACoS、各阶段 ACoS 上限、调价步长、日点击底线、大促冻结等</li>
               </ul>
               <ul class="en">
                 <li>Overview: last 7 days of ads and sales, against target ACoS/TACOS, launch stage, and how fresh each report is</li>
-                <li>Ad rules: off-Amazon spend without orders, zero-order ladder and negate line, ACoS cap by stage, search terms to negate or harvest (terms that sold in 30 days are never negated)</li>
+                <li>Ad rules: off-Amazon and product-page leaks, three-tier bleed stops by unit margin M, ACoS cap by stage, cold-start fixed bids and click starvation, search terms to negate or harvest (terms that sold in 30 days are never negated)</li>
                 <li>Stock rules: out of stock while still selling, too few days of cover</li>
                 <li>Each finding shows its numbers and rule, grouped as act now / review / watch / data gap; checks rerun after every import or settings change</li>
-                <li>Store settings: first ad order date, target and warning ACoS, new-product grace period, ladder, bid steps and more</li>
+                <li>Store settings: first ad order date, target and warning ACoS, ACoS caps by stage, bid steps, daily click line, big-sale freeze and more</li>
               </ul>
             </div>
             <div class="card">
@@ -1143,12 +1144,12 @@
               <span class="num"><span class="zh">程序体检</span><span class="en">App checks</span></span>
               <h3><span class="zh">店铺体检</span><span class="en">Store checks</span></h3>
               <ul class="zh">
-                <li>14 条运营规则全量跑一遍</li>
+                <li>30 条运营规则全量跑一遍</li>
                 <li>按广告首单日算推广阶段</li>
                 <li>报表缺失或过旧单独提醒</li>
               </ul>
               <ul class="en">
-                <li>14 playbook rules over every object</li>
+                <li>30 playbook rules over every object</li>
                 <li>Launch stage from the first ad order</li>
                 <li>Missing or stale reports flagged</li>
               </ul>
@@ -1158,12 +1159,12 @@
               <span class="num"><span class="zh">Bot 巡检</span><span class="en">Bots patrol</span></span>
               <h3><span class="zh">运营 Bot</span><span class="en">Operations bots</span></h3>
               <ul class="zh">
-                <li>巡检主控等 6 个角色，12 个运营技能</li>
+                <li>巡检主控等 6 个角色，15 个运营技能</li>
                 <li>每条发现都要给结论</li>
                 <li>6 道门禁由程序判定，不靠 AI 自述</li>
               </ul>
               <ul class="en">
-                <li>6 roles such as Patrol lead, 12 playbook skills</li>
+                <li>6 roles such as Patrol lead, 15 playbook skills</li>
                 <li>Every finding gets a decision</li>
                 <li>Six gates judged by the app, not the AI</li>
               </ul>
@@ -1210,6 +1211,100 @@
         </div>
       </section>
 
+
+      <section id="ads-loop">
+        <div class="wrap">
+          <div class="section-head center">
+            <div class="kicker"><span class="zh">广告攻守裁决与卡位</span><span class="en">Ad decisions and rank holds</span></div>
+            <h2><span class="zh">别让 AI 瞎调你的广告</span><span class="en">Don’t let AI guess with your ads</span></h2>
+            <p class="zh">AI 不做“拍脑袋算术”。单品财务底线、止血线和风控纪律写成程序里的门禁，AI 在门禁里做全量扫描和组装，每轮都走完这五步。</p>
+            <p class="en">The AI doesn’t do back-of-the-envelope maths. Unit margins, bleed lines and risk rules are gates in the app; the AI scans and assembles inside them, through these five steps every round.</p>
+          </div>
+          <div class="flow">
+            <div class="stage">
+              <span class="num"><span class="zh">第一步</span><span class="en">Step 1</span></span>
+              <h3><span class="zh">先核真实状态，再定 CPC 铁顶</span><span class="en">Real state first, then the CPC ceiling</span></h3>
+              <ul class="zh">
+                <li>先复查已执行动作、同步最新数据和库存，方案不当成已执行</li>
+                <li>每个 SKU 算广告前单件净毛利 M，倒推有效 CPC 上限</li>
+                <li>成本缺失标为数据缺口，绝不按 0 算出虚高毛利</li>
+              </ul>
+              <ul class="en">
+                <li>Review what was applied, sync fresh data and stock; a plan is never taken as done</li>
+                <li>Unit margin before ads, M, per SKU sets each one’s effective CPC ceiling</li>
+                <li>Missing costs are marked as gaps, never counted as 0</li>
+              </ul>
+              <div class="out"><span class="zh">→ 每个品不能越界的出价底线</span><span class="en">→ A bid ceiling no product can cross</span></div>
+            </div>
+            <div class="stage">
+              <span class="num"><span class="zh">第二步</span><span class="en">Step 2</span></span>
+              <h3><span class="zh">形态核对，切掉伪相关词</span><span class="en">Check the product form, cut false matches</span></h3>
+              <ul class="zh">
+                <li>按产品边界卡（形态、规格、场景）核对搜索结果前排，形态不符的词判为错配</li>
+                <li>同形态、只因底价太低没曝光的词才唤醒</li>
+                <li>不满 15 次点击用固定竞价，按市场 CPC 中位以上起拍，上限 1.0×M</li>
+              </ul>
+              <ul class="en">
+                <li>Search results are checked against the product’s form, size and use; mismatched terms are cut</li>
+                <li>Only same-form terms starved by low bids are woken up</li>
+                <li>Under 15 clicks: fixed bids from the market CPC, capped at 1.0×M</li>
+              </ul>
+              <div class="out"><span class="zh">→ 钱只花在对的流量上</span><span class="en">→ Spend only on the right traffic</span></div>
+            </div>
+            <div class="stage">
+              <span class="num"><span class="zh">第三步</span><span class="en">Step 3</span></span>
+              <h3><span class="zh">三层止血，零误杀</span><span class="en">Three-tier bleed stops, no false kills</span></h3>
+              <ul class="zh">
+                <li>探索层：12 次点击或 0.5×M 0 单直接停，单词花费封顶</li>
+                <li>核心词：15 次或 0.6×M 先降档保住收录，25 次或 1.0×M 才停</li>
+                <li>近 30 天出过单的搜索词，永远不会被建议否定</li>
+              </ul>
+              <ul class="en">
+                <li>Exploration: stop at 12 clicks or 0.5×M with no orders, spend capped</li>
+                <li>Core terms: step down at 15 or 0.6×M to keep indexing, stop at 25 or 1.0×M</li>
+                <li>Search terms that sold in the last 30 days are never proposed for negation</li>
+              </ul>
+              <div class="out"><span class="zh">→ 快刀止损，不断核心流量</span><span class="en">→ Fast stops that keep core traffic</span></div>
+            </div>
+            <div class="stage">
+              <span class="num"><span class="zh">第四步</span><span class="en">Step 4</span></span>
+              <h3><span class="zh">防自噬与单杠杆</span><span class="en">No self-cannibalizing, one lever</span></h3>
+              <ul class="zh">
+                <li>自然位已稳的词不一刀切关停，先降 20% 测 7 天，省下的钱给冲榜词</li>
+                <li>预算吃满的赢家只加预算，花不完的只拉竞价，同批绝不双加</li>
+                <li>改过的对象 168 小时冷却，止血和断货可 0h 破锁</li>
+              </ul>
+              <ul class="en">
+                <li>Terms already ranking organically aren’t cut off: −20% for a 7-day test, savings go to climbers</li>
+                <li>Winners that use their budget get budget only; under-spenders get bid only — never both</li>
+                <li>Changed objects lock for 168 hours; bleed stops and stock-outs may break it</li>
+              </ul>
+              <div class="out"><span class="zh">→ 次日花费不会失控</span><span class="en">→ No runaway spend the next day</span></div>
+            </div>
+            <div class="stage you">
+              <span class="num"><span class="zh">第五步</span><span class="en">Step 5</span></span>
+              <h3><span class="zh">你握方向盘，卡位进铁笼</span><span class="en">You steer; rank holds stay caged</span></h3>
+              <ul class="zh">
+                <li>默认零外部写入：领星只读，建议进动作池由你批准，导出草稿表上传后台</li>
+                <li>冲排名只选 2–3 个靶心词，建独立活动（商品页溢价 0%）不连累全组</li>
+                <li>领星【广告抢位】按施工卡填 [最低价, 1.0×M 上限]、美西高峰时段和邮编，48h/72h 伺服熔断</li>
+              </ul>
+              <ul class="en">
+                <li>No outside writes by default: Lingxing is read-only, you approve proposals and upload the draft sheet</li>
+                <li>Rank pushes on 2–3 target terms only, each in its own campaign (product pages at 0%)</li>
+                <li>Lingxing’s rank-hold tool gets a filled card: [floor, 1.0×M cap], US-West peak hours and ZIPs, with 48h/72h circuit breakers</li>
+              </ul>
+              <div class="out"><span class="zh">→ 人花 5 分钟审结论即可</span><span class="en">→ Five minutes for you to review</span></div>
+            </div>
+          </div>
+          <div class="loop">
+            <span class="zh">一句话：</span><span class="en">In short:</span>
+            <span class="chip"><svg><use href="#i-shield" /></svg><span class="zh">底线写成门禁，AI 绕不过去</span><span class="en">Limits are gates the AI can’t skip</span></span>
+            <span class="chip"><svg><use href="#i-chart" /></svg><span class="zh">全量扫描，不漏尾部和隐蔽漏血</span><span class="en">Every term scanned, tail included</span></span>
+            <span class="chip"><svg><use href="#i-check" /></svg><span class="zh">最终决定永远在你手里</span><span class="en">The final call is always yours</span></span>
+          </div>
+        </div>
+      </section>
 
       <section id="ai">
         <div class="wrap">
@@ -1412,13 +1507,15 @@
               <h3><svg width="20" height="20"><use href="#i-chart" /></svg><span class="zh">广告投放</span><span class="en">Ads</span></h3>
               <dl class="zh">
                 <dt>站外漏血</dt><dd>站外广告位有花费但 <b>0 单</b>，先剔除再判断其他规则</dd>
-                <dt>12/8/5 零单阶梯</dt><dd>点击 <b>≥12</b> 降价 20% 一次，<b>8–11</b> 只审不动，<b>5–7</b> 观察</dd>
+                <dt>三层止血</dt><dd>探索层（自动/广泛/商品定向）<b>12 次点击</b>或 <b>0.5×M</b> 0 单即停；核心词（精准/词组）<b>15 次</b>或 <b>0.6×M</b> 先降档保火，<b>25 次</b>或 <b>1.0×M</b> 才停</dd>
+                <dt>冷启动</dt><dd>不满 <b>15 次点击</b>的词用固定竞价、按市场 CPC 中位以上起拍，上限 <b>1.0×M</b></dd>
                 <dt>否定线</dt><dd>点击 <b>≥20</b> 或花费 <b>≥2×</b> 售价且 0 单，建议否定</dd>
                 <dt>按阶段的 ACoS 上限</dt><dd>新品期按容忍线，过渡期按警告线，之后按目标 ACoS</dd>
               </dl>
               <dl class="en">
                 <dt>Off-Amazon leaks</dt><dd>Off-Amazon spend with <b>0 orders</b>, taken out before other rules</dd>
-                <dt>12/8/5 zero-order ladder</dt><dd><b>12+</b> clicks: bid −20% once; <b>8–11</b>: review only; <b>5–7</b>: watch</dd>
+                <dt>Three-tier bleed stops</dt><dd>Exploration (auto, broad, product targets): stop at <b>12 clicks</b> or <b>0.5×M</b> with 0 orders; core exact and phrase: step down at <b>15</b> or <b>0.6×M</b>, stop at <b>25</b> or <b>1.0×M</b></dd>
+                <dt>Cold start</dt><dd>Under <b>15 clicks</b>: fixed bids at or above the market CPC, capped at <b>1.0×M</b></dd>
                 <dt>Negate line</dt><dd><b>20+</b> clicks or spend <b>≥2×</b> price with 0 orders</dd>
                 <dt>ACoS cap by stage</dt><dd>Launch tolerance, then the warning line, then target ACoS</dd>
               </dl>
@@ -1456,12 +1553,14 @@
             <div class="card rule-group">
               <h3><svg width="20" height="20"><use href="#i-lock" /></svg><span class="zh">执行安全</span><span class="en">Safe execution</span></h3>
               <dl class="zh">
-                <dt>冷却锁</dt><dd>改过的对象 <b>7 天</b>内不再被建议（可按店调整）</dd>
+                <dt>冷却锁</dt><dd>改过的对象 <b>168 小时</b>内不再被建议（可按店调整），止血和断货可 0h 破锁</dd>
+                <dt>单杠杆</dt><dd>同一活动同一批只动一根杠杆：加预算就不提竞价</dd>
                 <dt>先查后写再回读</dt><dd>已是目标状态的不重复写，写后必须回读核对</dd>
                 <dt>大促冻结</dt><dd>冻结期内只允许否定和断货暂停</dd>
               </dl>
               <dl class="en">
-                <dt>Cooldown lock</dt><dd>Changed objects aren’t proposed again for <b>7 days</b> (per store)</dd>
+                <dt>Cooldown lock</dt><dd>Changed objects aren’t proposed again for <b>168 hours</b> (per store); bleed stops and stock-outs may break it</dd>
+                <dt>One lever</dt><dd>One change per campaign per batch: a budget raise never comes with a bid raise</dd>
                 <dt>Check, write, read back</dt><dd>No repeat writes; every change is read back</dd>
                 <dt>Big-sale freeze</dt><dd>Only negates and stock-out pauses during the freeze</dd>
               </dl>
@@ -1469,12 +1568,12 @@
             <div class="card rule-group">
               <h3><svg width="20" height="20"><use href="#i-check" /></svg><span class="zh">巡检门禁</span><span class="en">Patrol gates</span></h3>
               <dl class="zh">
-                <dt>必调技能与顺序</dt><dd>广告位必须在阶梯、否定之前处理</dd>
+                <dt>必调技能与顺序</dt><dd>利润标尺第一，广告位先于搜索词和预算，审计最后</dd>
                 <dt>100% 覆盖</dt><dd>每条需要处理和复核的发现都要有结论</dd>
                 <dt>五要素</dt><dd>对象、动作、依据、阈值、预期影响，缺一项不进动作池</dd>
               </dl>
               <dl class="en">
-                <dt>Skills in order</dt><dd>Placements before the ladder and negates</dd>
+                <dt>Skills in order</dt><dd>Profit yardstick first, placements before search terms and budgets, audit last</dd>
                 <dt>100% coverage</dt><dd>Every act and review finding is decided</dd>
                 <dt>Five parts</dt><dd>Object, action, evidence, threshold, impact — or it doesn’t enter the pool</dd>
               </dl>
