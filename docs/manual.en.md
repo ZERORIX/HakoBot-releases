@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.19 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.4.20 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -163,24 +163,26 @@ A store is one seller account in one marketplace. Reports and products belong to
 
 ### 6.2 Operations settings
 
-Open from **Overview › Operations settings**. Checks and patrols judge the store by these. Enter percentages as plain numbers (20 means 20%).
+Open from **Overview › Operations settings**. Checks and patrols judge the store by these. The window follows the v6.2.1 store template: launch and costs, ACoS and bids, compliance and positioning, big-sale freeze. Enter percentages as plain numbers (20 means 20%). The overview says when a patrol still lacks a setting, and Fill in opens it.
 
 | Setting | Meaning |
 | --- | --- |
-| First ad order date | The launch clock starts here, not at the listing date. Without it the store is judged as mature and gate G1 fails. |
+| First ad order date | The launch clock starts here, not at the listing date. Left empty, the Lingxing sync fills it from your oldest campaign; a date you set is never changed. Still empty, the store is judged as mature and gate G1 fails. |
 | Inventory mode | **Steady supply**: pull back before a stock-out. **Maximum turnover**: sell while in stock, accept stock-outs. |
 | Target / warning ACoS | ACoS target and warning line for a mature product. |
 | Stage ACoS caps | By ad days from the first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
 | TACOS target | Leave empty if you don't track TACOS. |
 | Cooldown after a change (days) | How long a changed object stays locked. |
 | Bid raise / cut per step | Step size for bid proposals. |
-| Head freight per unit | Used for profit; without it gate G5 fails. |
-| Lingxing profile ID / SID | Matches the store in Lingxing. |
+| Head freight per unit | Used for profit; Lingxing does not have it, so you enter it. Without it gate G5 fails. |
+| Lingxing profile ID / SID | Set by the Lingxing connection and shown read-only; enter them only without the app connection. |
 | Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only bleed stops (Tier 1/Tier 2, off-Amazon and product-page leaks), negatives and stock-out pauses are proposed. |
-| Daily clicks minimum | Below this many ad clicks a day for the store, the checks raise a click-starvation alarm. Empty: off. |
 | Forbidden listing words | Words your category bans, comma-separated; a title that uses one (as a whole word) is flagged. |
+| Coupons allowed | Off means the positioning rules out coupons; a patrol proposal adding one is refused. |
+| Competitor ASINs to keep out | Mismatched cheap rivals. Live targets or search terms pointing at them are flagged; proposals may only negate or pause them. |
+| Product positioning | Who it is for and its price tier, in a line or two; bots keep their proposals within it. |
 
-**Pre-ad margin per unit (M)**: in **Products**, fill in each product's pre-ad margin (net price less cost, head freight, referral and FBA fees, storage and returns). The checks judge bleed spend lines against the store's tightest M; without it they use click lines only and show "Pre-ad margin not set".
+**Pre-ad margin per unit (M)**: in **Products**, fill in each product's pre-ad margin (net price less cost, head freight, referral and FBA fees, storage and returns). Each target's bleed spend lines use the M of the SKU its ad group advertises (matched automatically with Lingxing), or the store's tightest M when that is unknown; with none set they use click lines only and show "Pre-ad margin not set".
 
 ### 6.3 Report imports
 
@@ -214,7 +216,8 @@ The store check reruns by itself after an import, a rollback or a settings chang
 
 ### 6.4 Products
 
-- With Lingxing connected, products come in from your listings (see 10.2); the list shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, and **Reviews** (star rating and count).
+- With Lingxing connected, products come in from your listings, and advertised SKUs missing from that list are added too (see 10.2); the list shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, **Reviews** (star rating and count) and **Operators**.
+- **Filter by operator**: the Lingxing sync brings each listing's operator (负责人); without Lingxing, enter operators when editing a product, comma-separated. Choose an operator at the top right of Amazon business and products, the Data tab's orders, returns and stock, and the dashboard's top ASINs show only their products; search terms, settlements, checks and patrols have no product and stay store-wide. The choice is kept on this computer.
 - Search by SKU, ASIN, title or brand.
 - **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
 - **Cost and supplier are never shown to agents.**
@@ -246,7 +249,7 @@ Every change and every agent query: time, who (you or an agent), action, object 
 
 ### 6.10 Agent access
 
-Copy-ready commands to connect your business data to agents. See [section 15](#15-giving-agents-your-business-data-mcp).
+Copy-ready commands to connect your business data to agents. With an operator chosen at the top right, the commands add `--operator`, so that operator's agent sees only their products. See [section 15](#15-giving-agents-your-business-data-mcp).
 
 ---
 
@@ -280,7 +283,11 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | Bargain and indexing over 10% of budget | Campaigns named Bargain, Leak, 捡漏 or 收录 take over 10% of the store's daily budget | Bring them back under 10%; review weekly |
 | Empty campaign | Enabled for at least 14 days, under 30 impressions and no clicks in that time | One finding for the whole store, listing every such campaign biggest budget first: starting from the top, merge their keywords into an L2 cluster group (5–8 words sharing a budget) or retire them |
 | Cold campaigns on down-only bidding | Enabled campaigns under 15 clicks with no orders, bidding down only | One finding listing them all: switch to fixed bids starting at or above the market CPC; go back to down-only after 15 clicks if needed |
-| Too few clicks a day | A daily clicks minimum is set and the store's average over the last 3 days is below it | Before any other change: put the listed targets under 15 clicks (exact and phrase first) on fixed bids at or above the market CPC, capped at 1.0×M per order |
+| A proven keyword stopped getting clicks | An exact or phrase keyword that ordered (in 14 days, or its search term twice in 30) had 5+ clicks over 14 days and none in the last 3; long-tail terms never count | Rule out stock-outs, a suppressed listing and a spent budget; otherwise switch to a fixed bid at or above the market CPC (within the cold-start cap) and check clicks in 48 hours |
+| Placement boost lets clicks cost more than the SKU earns | Bid × largest placement boost (×2 more at the top, ×1.5 elsewhere on up-and-down bidding) above the SKU's per-click cap: M × conversion rate; cold targets 1.0×M at a 10% floor | One finding per campaign: cut the boost first, then the base bid |
+| Zero-order word root across search terms | A 1–3 word root shared by several zero-order search terms that together reach the negate line and $5; roots in any ordering term are left out | Negate the listed search terms exactly, one by one, not the root |
+| Budget too small to warm up | No orders, under 15 clicks, a daily budget of $6.50 or less nearly used up over 3 days | Raise the budget to the $12 unproven cap |
+| Ads target a ruled-out competitor | A live target or a search term with spend points at a competitor ASIN to keep out | Pause the ASIN target, or negate it exactly in auto and category ad groups |
 | Title uses a forbidden word | A title uses one of the store's forbidden listing words | Remove it, and check the bullets, highlights, backend search terms and attributes too |
 | Under 15 reviews | The listing has fewer than 15 reviews | Hold off on top-of-search rank pushes; put about 35% of budget on L2/L3 long tail and grow reviews compliantly |
 | Star rating dropped | Down 0.5+ stars within 7 days | Pause scaling and rank pushes; fix the listing from review pain points |
@@ -493,15 +500,15 @@ Canvas in the sidebar is an infinite board for planning listing images, mapping 
 - Speech voices follow the model: OpenAI models start with alloy, ElevenLabs models with its built-in Rachel; a voice you set yourself is kept.
 - Export without keys saves the setup for another computer, where only the keys need entering again. A busy service (429) is reported as such, with a suggestion to try later or another model.
 - Generate on the tool strip adds a generation node: choose a model, write the prompt and press Generate. Images connected into the node are used as references, and a video node opens on the first one; text and notes connected into it are put before the prompt (one brief can feed many nodes); a transcription node needs a node with audio connected into it. Put on the canvas as an image places a result on the board.
-- Bots can list the model names you set up, ask for a generation with its size, count, video length or voice, and run a generation node again. By default each request waits on its node until you confirm it there; rejecting costs nothing.
-- Under Bots on canvases › When a bot makes images or video you can let bots run up to a number of generations a day without asking (0, the default, asks every time). Within it a bot's generation runs at once; after that each waits for you again. The service charges per call.
+- Bots build the flow and run nothing: they place generation nodes with their prompts and settings (size, count, video length, voice) and wire them; you press Generate on each node, which calls the model service you connected. A node fed by another generation node starts only once that one has a result (generate the scene first, then the video that opens on it).
+- Only when you tell a bot to generate now does it start one: by default it waits on its node until you confirm it there, and rejecting costs nothing; under Bots on canvases › When a bot makes images or video you can let bots run a number of generations a day without asking (0 by default). The service charges per call.
 - If the app closes while a video is generating, it checks the same task again when reopened instead of submitting it twice; an interrupted image or speech request is marked failed and not resent.
 
 **With bots**
 
 - Bots (top right of the editor) opens the Bots panel: pick a bot, write what it should do and send; what you selected goes with it, and the bot answers in its own chat.
 - A bot needs the canvas tool to read and edit canvases. Add it from the panel or from Bots on the list page; bots made from the Canvas assistant template (Bots › New bot › Browse templates › Amazon operations) have it already.
-- **How a bot's edits land** is your choice. **Apply at once**: each batch is listed under Bot changes and can be undone on its own. **Preview first**: edits wait under Waiting for you; Preview shows them on the board (added: dashed outline, changed: solid outline, removed: faded), then accept or reject. Set the default under Bots on the list page; each canvas can choose its own in its Bots panel.
+- **How a bot's edits land** is your choice. **Apply at once**: each batch (including the generation nodes and arrows it places) is listed under Bot changes and can be undone on its own. **Preview first**: edits wait under Waiting for you; Preview shows them on the board (added: dashed outline, changed: solid outline, removed: faded), then accept or reject. Set the default under Bots on the list page; each canvas can choose its own in its Bots panel.
 - Bots can only read and edit canvases: they cannot approve actions or change store data.
 - Canvases are kept on this computer, so only bots on this computer can use the canvas tool; bots running on an SSH host or a remote HakoBot server cannot yet, and the Bots panel says so.
 - Other agents (Claude Code, Codex, Cursor and others) add `hakobot canvas mcp` with the commands under Bots; HakoBot must be running.
@@ -699,7 +706,7 @@ After adding `hakobot` to PATH in **Settings › Command line**:
 | `hakobot` | Open HakoBot |
 | `hakobot pair` | Make an access link for the running HakoBot (`pair devices` lists, `pair revoke` removes) |
 | `hakobot serve` | Run only HakoBot's server, without a window, for other computers to connect to |
-| `hakobot business mcp` | Start the business-data MCP server for agents |
+| `hakobot business mcp [--operator <name>]` | Start the business-data MCP server for agents; with `--operator` the agent sees only that operator's products |
 | `hakobot --help` | List all commands: workspaces, terminals, browser, automations and more |
 
 ---
