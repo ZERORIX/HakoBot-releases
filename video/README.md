@@ -12,15 +12,16 @@ From `D:\DownLoad\HakoBot` (source `.hakobot-dev/env.sh` first):
    `node ../HakoBot-releases/video/mock-material-service.mjs` (needs ffmpeg; it makes images, image edits and
    short zoom videos from `demo-stand.jpg`, so no paid call), then connect it:
    `node ../HakoBot-releases/video/seed-demo-canvas.mjs`. The seed turns on its image, image-edit and video
-   models as the defaults; the tour then gives the canvas bot a daily allowance, so the scene images and the
-   video generate without a confirmation. Set `HAKOBOT_VIDEO_PROFILE=<the profile dir>` for the steps below.
-   The first canvas drafts are scripted through `hakobot canvas mcp`; the material part is the real Canvas
-   assistant at work, so it uses the AI account (Claude Code):
+   models as the defaults. Set `HAKOBOT_VIDEO_PROFILE=<the profile dir>` for the steps below. The first canvas
+   drafts are scripted through `hakobot canvas mcp`; in the material part the real Canvas assistant builds the
+   flow (nodes, prompts, arrows) from one command, so it uses the AI account (Claude Code), and the tour then
+   presses each node's 生成, which calls the model service:
    - Create the bot once: Bots › 新建 bot › 浏览模板 › 亚马逊运营 › 画布助手 › 使用 (Sonnet is enough).
    - A source run starts the canvas tool as `hakobot-dev`, which must be on the app's PATH. Without changing
      the system PATH, put a `hakobot-dev.cmd` in a folder that runs `node <repo>/out/cli/index.js %*` with
      `ORCA_USER_DATA_PATH=<the profile dir>`, and start step 1 with that folder first on `PATH`.
-   - The assistant takes about 5–10 minutes; the tour records it as a time-lapse.
+   - The CLI the canvas tool runs must be current: `pnpm build:cli` after canvas tool changes.
+   - The assistant builds in about a minute; the tour records it as a time-lapse.
    If the sidebar has no "自动化" entry, turn the app rail off (`experimentalAppRail: false`) and reload.
 4. Check the targets: `DRY=1 node ../HakoBot-releases/video/tour.mjs <frames dir>`; `TOUR_FROM=canvas` records
    only the canvas segment, into `<frames dir>/partial.mp4`.
