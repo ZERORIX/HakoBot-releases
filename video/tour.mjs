@@ -118,7 +118,13 @@ async function shoot() {
   if (DRY) return void frames.push({ file: '', n: 1 })
   // The hidden window can change size or scale mid-run; keep every frame at 1440x900.
   if (await page.evaluate(() => innerWidth !== 1440 || innerHeight !== 900)) await page.setViewportSize({ width: 1440, height: 900 })
-  const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 90 })
+  // An explicit clip keeps every frame 1440x900 (2160x1350 at the window's 1.5x) even when the hidden
+  // window drops the emulation.
+  const { data } = await cdp.send('Page.captureScreenshot', {
+    format: 'jpeg',
+    quality: 90,
+    clip: { x: 0, y: 0, width: 1440, height: 900, scale: 1 }
+  })
   const file = join(framesDir, `f${String(frames.length).padStart(5, '0')}.jpg`)
   writeFileSync(file, Buffer.from(data, 'base64'))
   frames.push({ file, n: 1 })
@@ -454,16 +460,14 @@ for (let i = 0; i < 4; i++) {
 await hover(page.locator('.react-flow__node-image').first(),
   '一键放到画布上，和主图规划、商品数据放在一起', 'One click puts it on the board, next to the plan and the product data', { ms: 2800, where: 'above' })
 
-// Canvas: material and video, by the real Canvas assistant: one command, then it works on its own.
-await canvasApi('setGenerationsPerDay', 200)
-await hover(page.locator('.react-flow__node-image').first(),
-  '在“Bot 接入”里给 Bot 每天几次免确认额度，它就能直接做素材', 'Give bots a daily allowance under Bots on canvases, and they make material on their own', { ms: 2600, where: 'above' })
+// Canvas: material and video. The Canvas assistant builds the flow from one command; the person starts
+// each node, which calls the model service they set up.
 const askBox = page.getByPlaceholder(/想让 Bot 在这块画布上做什么/)
 if (!(await askBox.count())) await click(page.getByRole('button', { name: 'Bot', exact: true }), 900)
 await hover(askBox,
-  '把活交给画布助手：一句话说清要什么', 'Hand the job to the Canvas assistant in one sentence', { ms: 2200 })
+  '把活交给画布助手：一句话说清要什么素材', 'Hand the job to the Canvas assistant in one sentence', { ms: 2200 })
 await click(askBox, 300)
-const ASK = '用画布上的主图做三张场景图：浅色木桌配笔记本电脑的清晨窗光、竖放手机视频通话、底座转轴特写，支架形状和颜色不变；再用第一张场景图做一段 6 秒短视频，镜头缓慢推近，不加文字。'
+const ASK = '用画布上的主图搭一个素材流程：三张场景图（浅色木桌配笔记本电脑的清晨窗光、竖放手机视频通话、底座转轴特写），支架形状和颜色不变；再用第一张场景图做一段 6 秒短视频，镜头缓慢推近，不加文字。'
 for (let i = 3; i < ASK.length + 3; i += 3) {
   await askBox.fill(ASK.slice(0, i))
   await shoot()
@@ -474,42 +478,69 @@ const before = new Set((await canvasApi('get', boardId)).value.nodes.map((node) 
 await click(page.getByRole('button', { name: '发送', exact: true }), 700)
 await fitBoard()
 await hover(page.locator('.react-flow'),
-  '画布助手接手：读画布、建节点、连线、发起生成（以下快进）', 'The Canvas assistant takes over: it reads the board, adds and wires nodes, starts generations (sped up)', { ms: 2400, at: [60, 60] })
+  '画布助手动手搭流程：建节点、写提示词、连线（以下快进）', 'The Canvas assistant builds the flow: nodes, prompts and arrows (sped up)', { ms: 2200, at: [60, 60] })
 await unfocus()
-// The board takes the whole width while the assistant works.
-const leftBar = page.getByRole('button', { name: '切换侧边栏', exact: true }).first()
-await leftBar.click({ timeout: 3000 }).catch(() => {})
-await settle(600)
-// Time-lapse: a frame whenever the board changes, a short one while it waits.
+// Time-lapse of the build: a frame whenever the board changes, a short one while it thinks.
 const purposeOf = (node) => node.data?.purpose ?? ''
 let lastSign = ''
+let stableSince = Date.now()
+let edits = []
 let clip = null
 const startedAt = Date.now()
-while (Date.now() - startedAt < 20 * 60 * 1000) {
-  await settle(4000)
-  const fresh = (await canvasApi('get', boardId)).value.nodes.filter((node) => !before.has(node.id))
-  const edits = fresh.filter((node) => purposeOf(node) === 'image-edit')
+while (Date.now() - startedAt < 10 * 60 * 1000) {
+  await settle(3000)
+  const doc = (await canvasApi('get', boardId)).value
+  const fresh = doc.nodes.filter((node) => !before.has(node.id))
+  edits = fresh.filter((node) => purposeOf(node) === 'image-edit')
   clip = fresh.find((node) => purposeOf(node) === 'video') ?? null
-  const shown = async (node, tag) => (await nodeById(node.id).locator(tag).count()) > 0
-  const editsDone = edits.length >= 3 && (await Promise.all(edits.map((node) => shown(node, 'img')))).every(Boolean)
-  const clipDone = clip ? await shown(clip, 'video') : false
-  const sign = `${fresh.length}|${edits.length}|${editsDone}|${clip?.id ?? ''}|${clipDone}`
+  const sign = `${fresh.length}|${doc.edges.length}`
   if (sign !== lastSign) {
     lastSign = sign
+    stableSince = Date.now()
     await fitBoard()
-    hold(900)
+    hold(700)
   } else {
     await shoot()
-    hold(150)
+    hold(120)
   }
-  if (editsDone && clipDone) break
+  if (edits.length >= 3 && clip && Date.now() - stableSince > 15000) break
 }
-if (!clip) throw new Error('The Canvas assistant made no video')
-await leftBar.click({ timeout: 3000 }).catch(() => {})
+if (!clip || edits.length < 3) throw new Error('The Canvas assistant did not build three scenes and a video')
 await settle(600)
-await settle(800)
 await fitBoard()
+await hover(nodeById(clip.id),
+  '流程搭好了，但一个都没运行：生成由你来点', 'The flow is built and nothing has run: you start each node', { ms: 2800, where: 'left' })
+// The person starts each scene, then the video.
+const generateOn = (node) => nodeById(node.id).getByRole('button', { name: '生成', exact: true })
+let told = false
+for (const edit of edits) {
+  await centerOn(nodeById(edit.id))
+  await click(generateOn(edit), 500)
+  if (!told) {
+    told = true
+    await hover(nodeById(edit.id),
+      '点“生成”才会调用你自己接入的模型服务', 'Generate calls the model service you connected, nothing else', { ms: 2600, where: 'right' })
+  }
+}
+await fitBoard()
+for (let i = 0; i < 40; i++) {
+  const shown = await Promise.all(edits.map(async (edit) => (await nodeById(edit.id).locator('img').count()) > 0))
+  if (shown.every(Boolean)) break
+  await settle(700)
+  await shoot()
+}
+await settle(600)
+await fitBoard()
+hold(900)
 await centerOn(nodeById(clip.id))
+await click(generateOn(clip), 500)
+for (let i = 0; i < 80; i++) {
+  if (await nodeById(clip.id).locator('video').count()) break
+  await settle(700)
+  await shoot()
+}
+await nodeById(clip.id).locator('video').first().waitFor({ timeout: 60000 })
+await settle(800)
 await zoomAt(nodeById(clip.id), 0.8)
 await tour(([id]) => {
   const video = document.querySelector(`.react-flow__node[data-id="${id}"] video`)
@@ -519,7 +550,7 @@ await tour(([id]) => {
   void video.play()
 }, clip.id)
 await hover(nodeById(clip.id),
-  '一句话：三张场景图和 6 秒短视频都由画布助手做好，直接在画布上播放', 'One sentence: the Canvas assistant made three scenes and a 6-second video, playing right on the board', { ms: 4200, where: 'left' })
+  '画布助手搭流程，你来点生成：三张场景图和 6 秒短视频，直接在画布上播放', 'The assistant builds, you press Generate: three scenes and a 6-second video, playing on the board', { ms: 4200, where: 'left' })
 
 // Automations
 if (!FROM) {
