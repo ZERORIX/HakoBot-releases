@@ -39,13 +39,13 @@ HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Win
 
 | Principle | What it means |
 | --- | --- |
-| Runs on your computer | No app account, sign-up or sign-in. Stores, products, reports, patrols and approvals live in a database on your computer. |
+| Runs on your computer | Signing in only checks your access. Stores, products, reports, patrols and approvals live in a database on your computer and are never uploaded. |
 | Agents draft, you decide | Bots and agents read data and propose. Only you approve, reject or authorize changes. |
 | Your own agent accounts | Claude Code, Codex and the rest sign in with their own accounts; HakoBot never handles your model usage. |
 | "Not configured" until you set it up | Features that need a third-party token (Slack, Discord, Lingxing…) stay off until you add it. |
 | Simplified Chinese by default | Switch to English in **Settings › Appearance**. |
 
-HakoBot leaves out: app accounts and teams, the phone app, cloud relay and push, cloud VMs, share-link uploads and telemetry.
+HakoBot leaves out: team accounts, the phone app, cloud relay and push, cloud VMs, share-link uploads and telemetry.
 
 ---
 
@@ -84,6 +84,7 @@ HakoBot is a modified version of the open-source Orca. Both can be installed tog
 
 ## 3. Getting started
 
+0. **Sign in or sign up**: the first time you open HakoBot, enter your email, click **Send code** and type the 6-digit code from the email. A new address signs up automatically: add a phone number to start a free 3-day trial (one trial per phone number and per computer). Each account works on 2 computers by default; HakoBot checks your access online from time to time and keeps working for at least 3 days without a connection. When a trial or access ends, the app tells you and returns to the sign-in window; contact us for the full version (contact@hako.bot, WeChat CaptainZeqi). **Settings › General** shows the signed-in email and end date and lets you sign out. The licence server keeps only your email, phone number and signed-in devices (name, system, version, IP).
 1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
 2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
 3. **Connect Lingxing**: paste your Lingxing MCP key into the **Lingxing data** card at the top of **Amazon business › Overview** and click **Connect**. Stores (with Seller ID, Lingxing SID and ad profile) and products are set up and synced for you (steps in 10.1). Without Lingxing, use **Add store** under **Stores** with a name and marketplace.
