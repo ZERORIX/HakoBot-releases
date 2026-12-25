@@ -252,6 +252,36 @@ Every change and every agent query: time, who (you or an agent), action, object 
 
 Copy-ready commands to connect your business data to agents. With an operator chosen at the top right, the commands add `--operator`, so that operator's agent sees only their products. See [section 15](#15-giving-agents-your-business-data-mcp).
 
+### 6.11 Data integrations (MCP)
+
+Connect your ERP and seller tools once, for every bot to use. Six come ready, at each vendor's published address, which you can change:
+
+| Service | Kind | How to connect |
+|---|---|---|
+| Lingxing ERP | ERP | Paste the X-Mcp-Key (Lingxing OpenMCP page) |
+| Sellfox ERP | ERP | Paste the X-MCP-Key (Sellfox AI > MCP), or leave it empty to sign in in the browser |
+| SellerSprite | Data tool | Paste the secret-key (SellerSprite open platform) |
+| Sorftime | Data tool | Paste the key (Sorftime enterprise centre) |
+| Helium 10 | Data tool | Sign in in the browser (Diamond plan) |
+| Xiyou Insight | Data tool | Sign in in the browser |
+
+**Add your own MCP** connects any HTTP(S) MCP server.
+
+- **Test connection** shows how long it took and the server's name.
+- **Data types it offers** lists its tools, reads and writes apart; for services like Lingxing it lists every business tool (1,800+) with the vendor's own read/write type, searchable.
+- **Let every bot use these integrations**: every bot, including ones you make later, can call them. Only you can change this, here; a bot can't turn it on.
+- **Writing** (ERPs and your own servers) is off by default, i.e. read only; while it is off HakoBot stops a bot's write calls before they reach the vendor and tells the bot why. Turn it on when bots should change prices or ads or export data to the ERP; you confirm once more. Data tools such as SellerSprite only read.
+- Integrations stay on this computer, keys sealed by the system, and survive app updates; **Settings › MCP servers** shows the same list. A key pasted earlier on the Lingxing card moves here after the update.
+
+### 6.12 Filter by Listing operator
+
+**Listing operator** at the top right works like Lingxing's filter of the same name: search, select all, select several (Shift selects a run), **(None)** for listings no one runs, and **Only this** on each row.
+
+- On your own row choose **This is me** (once, kept on this computer); then **Show only my listings** is at the top, and **All operators** brings everything back.
+- It narrows the overview (findings of the latest check), the dashboard (top ASINs), patrols (decisions and undecided findings), the action pool, Data (orders, returns, inventory) and Products.
+- A finding in patrols and the action pool belongs to whoever runs a product it touches: its own SKU, the SKUs in its details, or the SKUs advertised in its campaign. Store-wide findings, such as a missing report, touch no product and always show.
+- Operators come from Lingxing's listing operators and update with every sync.
+
 ---
 
 ## 7. Store check rules
