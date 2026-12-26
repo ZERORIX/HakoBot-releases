@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.20 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.6.0 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -88,7 +88,7 @@ HakoBot is a modified version of the open-source Orca. Both can be installed tog
 1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
 2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
 3. **Connect Lingxing**: paste your Lingxing MCP key into the **Lingxing data** card at the top of **Amazon business › Overview** and click **Connect**. Stores (with Seller ID, Lingxing SID and ad profile) and products are set up and synced for you (steps in 10.1). Without Lingxing, use **Add store** under **Stores** with a name and marketplace.
-4. **Operations settings**: in the store's **Overview › Operations settings**, fill in at least *First ad order date* and *Head freight per unit*, or patrols fail their gates.
+4. **Operations settings**: in the store's **Overview › Operations settings**, check the target ACoS and other settings. With Lingxing, each product's first ad order and head freight are read for you; where Lingxing has no head freight, enter a *Head freight per kg* to price it by gross weight, or set it per product in **Products**. The overview says what a patrol still lacks.
 5. **Data**: with Lingxing, the last 30 days are synced when you connect and refreshed every day at 08:00 (see section 10); otherwise upload Seller Central reports in **Report imports**.
 6. **Create a patrol bot**: **Patrol bot** on Home, or **Bots › Templates › Amazon operations › Patrol lead**.
 7. Each day, work through the proposals on **Home** or in the **Action pool**.
@@ -168,14 +168,15 @@ Open from **Overview › Operations settings**. Checks and patrols judge the sto
 
 | Setting | Meaning |
 | --- | --- |
-| First ad order date | The launch clock starts here, not at the listing date. Left empty, the Lingxing sync fills it from your oldest campaign; a date you set is never changed. Still empty, the store is judged as mature and gate G1 fails. |
+| Default first ad order date | A fallback you can leave empty. The launch clock starts at the first ad order, not the listing date; with Lingxing each product's first ad order is read for you and sets its own stage (see 6.4), and this date is used only without Lingxing. With neither, the store is judged as mature and gate G1 fails. |
 | Inventory mode | **Steady supply**: pull back before a stock-out. **Maximum turnover**: sell while in stock, accept stock-outs. |
 | Target / warning ACoS | ACoS target and warning line for a mature product. |
-| Stage ACoS caps | By ad days from the first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
+| Stage ACoS caps | By ad days from the product's first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
 | TACOS target | Leave empty if you don't track TACOS. |
 | Cooldown after a change (days) | How long a changed object stays locked. |
 | Bid raise / cut per step | Step size for bid proposals. |
-| Head freight per unit | Used for profit; Lingxing does not have it, so you enter it. Without it gate G5 fails. |
+| Head freight per kg | When set, a product without its own head freight is priced at gross weight × this rate (the weight comes from Lingxing's product record). |
+| Default head freight per unit | A fallback, used only when a product has neither its own head freight (from Lingxing or entered by hand) nor a weight-based price. Gate G5 passes once every active product has head freight. |
 | Lingxing profile ID / SID | Set by the Lingxing connection and shown read-only; enter them only without the app connection. |
 | Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only bleed stops (Tier 1/Tier 2, off-Amazon and product-page leaks), negatives and stock-out pauses are proposed. |
 | Forbidden listing words | Words your category bans, comma-separated; a title that uses one (as a whole word) is flagged. |
@@ -221,6 +222,7 @@ The store check reruns by itself after an import, a rollback or a settings chang
 - **Filter by operator**: the Lingxing sync brings each listing's operator (负责人); without Lingxing, enter operators when editing a product, comma-separated. Choose an operator at the top right of Amazon business and products, the Data tab's orders, returns and stock, and the dashboard's top ASINs show only their products; search terms, settlements, checks and patrols have no product and stay store-wide. The choice is kept on this computer.
 - Search by SKU, ASIN, title or brand.
 - **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
+- **First ad order and head freight**: the list shows each product's first ad order and head freight per unit, and where each came from (Lingxing, set by hand, by weight, store default). With Lingxing both are read for you: the first ad order from the ad product report, never before the product's first order; head freight from Lingxing's product record for the marketplace, or by gross weight. Change either in **Edit product**; your value wins and a sync never overwrites it, and clearing it brings Lingxing's value back.
 - **Cost and supplier are never shown to agents.**
 - Deleting a product keeps its imported report data.
 
@@ -231,10 +233,11 @@ Imported data by period: orders and sales, ads search terms (sort by spend, clic
 ### 6.6 Overview
 
 - **Last 7 days**: sales, orders, ad spend, ad sales, ACoS and TACOS against target.
-- **Launch stage**: "Ad day N" from the first ad order date and the stage (launch days 1–60, transition 61–90, growth 91–180, mature from 181).
+- **Launch stage**: each product's stage from its own first ad order (launch days 1–60, transition 61–90, growth 91–180, mature from 181), with the number of products in each stage and those with no ad order yet; with no product dates, "Ad day N" from the default date.
 - **Data freshness**: the latest date of each report type; "Not imported" where missing.
 - **Latest check**: findings grouped as act now / review / watch / data gap / info, each with the rule, what to do and the numbers behind it.
 - **Check now**: rerun the check.
+- After a bot patrols, decides, or an action is approved or applied, the overview, patrols and action pool refresh on their own.
 
 ### 6.7 Patrols
 
@@ -292,8 +295,8 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | --- | --- | --- |
 | Missing report | A required report type was never imported | Import it and check again; checks that need it didn't run |
 | Stale report | Latest data is more than 7 days old | Import the new period and check again |
-| Launch stage | Counted from the first ad order date | In the launch window, judge by 50% ACoS |
-| No first ad order date | Missing from operations settings | Fill it in; until then the store is judged as mature |
+| Launch stage | Each target, search term and campaign counts from the first ad order of the products it advertises (the newest product when there are several) | In the launch window, judge by 50% ACoS |
+| No first ad order date | No product has one and there is no default date | Sync with Lingxing, set it in Products, or enter the default date; until then the store is judged as mature |
 | Pre-ad margin not set | Targeting data, but no product has M | Fill in each product's pre-ad margin; until then bleed checks use click lines only |
 | Off-Amazon spend with no orders | Off-Amazon spend ≥ $5 with no orders over the last 3 days (Lingxing's SP placement report has no off-Amazon placement, so this comes only from imported reports) | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
 | Product pages taking the spend | Over the last 3 days, product pages ≥75% of a campaign's spend, ≥ $20, no orders | Set the product-page boost to 0%, lower the base bid, boost search placements instead |
@@ -354,11 +357,11 @@ A patrol passes only when every gate passes; only then do its proposals enter th
 
 | Gate | Requirement |
 | --- | --- |
-| G1 | First ad order clock is set |
+| G1 | First ad order clock is set (products were looked up, or a default date is set) |
 | G2 | Required skills recorded: profit first, placement before terms and budget, audit last |
 | G3 | 100% of act-now and review findings decided |
 | G4 | Based on the latest check |
-| G5 | Head freight per unit is set |
+| G5 | Every active product has head freight (Lingxing, by hand, by weight or store default) |
 | G6 | Every proposal has all five parts (object, action, evidence, threshold, expected impact); every dismissal says why |
 
 A failed patrol shows which gate failed and how many findings are undecided.
@@ -422,8 +425,9 @@ HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 
 | Orders and returns | Order lines, returns |
 | Ads | Search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements (by day, last 7), each campaign's daily budget, state, bidding strategy and start date, each target's current bid and state |
 | Listings | SKU, ASIN, title, on-sale state, price, review count and star rating |
+| Product records | Each product's first order, first ad order (from the ad product report, kept once found), head freight for the marketplace and gross weight (Lingxing's product record, refreshed weekly) |
 
-Each sync's ad reports replace the last, so nothing counts twice. A store with no ads or no sales shows "No ads running" or "No sales" in the overview instead of a missing report.
+The first lookup of first ad orders can take a few minutes for a store with many products and resumes on the next sync if unfinished; after that only new products are looked up. Each sync's ad reports replace the last, so nothing counts twice. A store with no ads or no sales shows "No ads running" or "No sales" in the overview instead of a missing report.
 
 **Product catalog**: every sync adds the listings to **Amazon business › Products**. A new SKU is added; an existing product only gets its on-sale state and any empty ASIN, title or price filled in. Your cost, supplier, brand, notes and draft status are never changed. The product list also shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, and **Reviews** (star rating and count).
 
@@ -763,7 +767,7 @@ Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may
 The installer isn't signed yet. Check the SHA-256, then choose **More info → Run anyway**.
 
 **Patrols keep failing.**
-Open **Patrols** to see which gate failed. Usually the first ad order date (G1) or head freight (G5) is missing, or a finding has no decision (G3).
+Open **Patrols** to see which gate failed. Usually there is no first ad order date (G1) or an active product lacks head freight (G5; the overview says how many), or a finding has no decision (G3).
 
 **Overview says "Not checked yet" or shows data gaps.**
 Import the missing reports or click **Check now**. Reports older than 7 days are flagged as stale.
