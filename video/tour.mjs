@@ -6,7 +6,8 @@
 // The canvas segment needs mock-material-service.mjs running, seed-demo-canvas.mjs run, a Canvas
 // assistant bot (its material part is the real bot at work, so it uses the AI account), and
 // HAKOBOT_VIDEO_PROFILE set to the dev app's profile folder (the scripted drafts use the CLI).
-// TOUR_FROM=canvas records only that segment, into <frames dir>/partial.mp4, for checking it.
+// TOUR_FROM=canvas records only that segment, into <frames dir>/partial.mp4, for checking it;
+// TOUR_UNTIL=canvas stops before it (with DRY=1, a check of the business part that uses no AI account).
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -224,6 +225,17 @@ async function area(a, b, i = 0) {
   if (!ok) throw new Error(`No area with ${a} + ${b}`)
   return page.locator(`[data-tour=${tag}]`)
 }
+// A transparent box over a screen region, so hover() can ring several cells at once.
+async function region({ x, y, right, bottom }) {
+  const tag = `t${tagN++}`
+  await page.evaluate(([t, b]) => {
+    const el = document.createElement('div')
+    el.dataset.tour = t
+    Object.assign(el.style, { position: 'fixed', pointerEvents: 'none', left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` })
+    document.body.appendChild(el)
+  }, [tag, { x, y, w: right - x, h: bottom - y }])
+  return page.locator(`[data-tour=${tag}]`)
+}
 const tab = (t) => page.getByRole('tab', { name: t, exact: true })
 const canvasApi = (fn, ...args) => page.evaluate(([f, a]) => window.api.hakobotCanvas[f](...a), [fn, args])
 // The canvas assistant's part, scripted through the canvas tool so the tour needs no AI account:
@@ -308,10 +320,19 @@ async function fitBoard() {
   await shoot()
 }
 
-await page.evaluate(() => {
-  const files = [...document.querySelectorAll('*')].some((el) => el.childElementCount === 0 && el.textContent === '选择一个工作区来浏览文件' && el.getBoundingClientRect().width > 0)
-  if (files) document.querySelector('[aria-label="切换右侧边栏"]')?.click()
-})
+// Close the right panel: it is open when a tall box starting in the window's right half covers its edge.
+async function closeRightPanel() {
+  const open = await page.evaluate(() => {
+    for (let el = document.elementFromPoint(innerWidth - 40, innerHeight / 2); el && el !== document.body; el = el.parentElement) {
+      const r = el.getBoundingClientRect()
+      if (r.height > innerHeight * 0.7 && r.left > innerWidth * 0.5) return true
+    }
+    return false
+  })
+  if (open) await page.locator('[aria-label="切换右侧边栏"]').first().click()
+  await settle(600)
+}
+
 // Unrecorded pre-roll: clear first-visit hints so they don't cover the tour.
 for (const old of (await canvasApi('list')).value) await canvasApi('remove', old.id)
 await canvasApi('setGenerationsPerDay', 0)
@@ -327,6 +348,7 @@ await settle(1200)
 await page.getByRole('button', { name: '跳过导览' }).first().click({ timeout: 1500 }).catch(() => {})
 await text('首页').first().click()
 await settle(1200)
+await closeRightPanel()
 await tour(([a, b]) => window.__tour.cursor(a, b), cur.x, cur.y)
 await settle(600)
 if (!FROM) {
@@ -340,14 +362,35 @@ await hover(await area('Demo Home US', '待审批'),
 await click(text('亚马逊业务').first(), 1500)
 await hover(await area('广告花费', 'TACOS'),
   '总览：近 7 天广告与销售，对照目标 ACoS / TACOS', 'Overview: last 7 days of ads and sales against your targets', { ms: 3000 })
-await hover(await area('推广阶段', '广告第'),
-  '推广阶段按广告首单日自动计算，规则随阶段收紧', 'Launch stage comes from the first ad order; rules tighten by stage', { where: 'right' })
+await hover(await area('推广阶段', '按产品'),
+  '推广阶段按每个产品自己的广告首单日计算，每个阶段有自己的 ACoS 上限', 'Each product’s stage counts from its own first ad order, with its own ACoS cap', { ms: 3000 })
+
+// Listing operator filter
+const operatorButton = page.getByRole('button', { name: /Listing负责人|小周/ }).first()
+await click(operatorButton, 900)
+const operatorRow = (name) => page.locator('div.group').filter({ hasText: name }).first()
+await hover(operatorRow('小周'),
+  '按 Listing 负责人筛选：只看自己负责的产品', 'Filter by Listing operator: see only the products you run', { ms: 2000, where: 'right' })
+await click(operatorRow('小周').getByRole('button', { name: '仅筛选此项' }), 500)
+await click(page.getByRole('button', { name: '确定', exact: true }), 1500)
+await hover(await area('广告花费', 'TACOS'),
+  '总览、看板、发现、动作池和商品都跟着筛选变化', 'Overview, dashboard, findings, actions and products all follow the filter', { ms: 2800 })
+await click(operatorButton, 900)
+await click(page.getByRole('button', { name: '全部负责人', exact: true }), 1200)
+
 await wheel(560)
 await hover(await area('搜索词达到否定线', '参考售价'),
-  '程序体检：14 条运营规则全量跑一遍，每条发现附数字和规则', 'App checks: 14 playbook rules on everything, each finding with its numbers', { ms: 3200 })
+  '程序体检：运营规则全量跑一遍，每条发现附数字和规则', 'App checks: every playbook rule on everything, each finding with its numbers', { ms: 3200 })
 await wheel(-900)
 await hover(page.getByRole('button', { name: '立即检查' }),
-  '导入新数据或修改运营配置后自动重查', 'Checks rerun after every import or settings change', { ms: 2200 })
+  '导入新数据、修改运营配置或巡检后自动重查，面板自动刷新', 'Checks rerun and panels refresh after imports, setting changes and patrols', { ms: 2600 })
+
+// Dashboard
+await click(tab('数据看板'), 1500)
+await hover(await area('销售额', '广告点击'),
+  '数据看板：销售、订单、广告和退货，每项都和上一周期对比', 'Dashboard: sales, orders, ads and returns, each against the previous period', { ms: 3000 })
+await hover(page.locator('svg').filter({ has: page.locator('polyline') }).first(),
+  '每日销售额与广告花费走势，再按店铺和 Top ASIN 拆开看', 'Daily sales and ad spend, then split by store and top ASIN', { ms: 2800, where: 'above' })
 
 // Patrols
 await click(tab('巡检'))
@@ -378,6 +421,30 @@ await hover(await area('业务报告', '广告搜索'),
   '8 类 Amazon 报表：手动导入，或由 Bot 从领星拉取；重复周期只算一次', 'Eight Amazon report types, imported or pulled from Lingxing; overlaps count once', { ms: 3000, where: 'above' })
 await hover(text('回滚').first(), '每次导入都能一键回滚', 'Every import can be rolled back', { ms: 2000 })
 
+// Data integrations (MCP)
+await click(tab('数据接入'), 1200)
+await hover(await area('领星 ERP', 'Helium 10'),
+  '数据接入（MCP）：领星、赛狐、卖家精灵、Sorftime、Helium 10、西柚洞察，或你自己的 MCP', 'Data integrations (MCP): Lingxing, Saihu, SellerSprite, Sorftime, Helium 10, Xiyou, or your own', { ms: 3400, where: 'above' })
+await hover(await area('让所有 Bot 使用这些数据接入', '只有你能在这里更改'),
+  '一个开关，让所有 Bot 都能用；只读，密钥加密保存在本机', 'One switch shares them with every bot; read-only, keys encrypted on this computer', { ms: 2800 })
+
+// Products: each one's own first ad order and head freight
+await click(tab('商品'), 1200)
+const productTable = page.getByRole('table').first().locator('xpath=..')
+await hover(productTable,
+  '商品：每个产品的负责人、库存、近 30 天销量和成本', 'Products: operators, stock, 30-day sales and cost for each one', { ms: 2400 })
+await unfocus()
+for (let i = 0; i < 8; i++) {
+  await page.mouse.wheel(120, 0)
+  await settle(60)
+  await shoot()
+}
+const firstAd = await boxOf(page.getByRole('columnheader', { name: '广告首单' }))
+const freight = await boxOf(page.getByRole('columnheader', { name: '单件头程' }))
+const tableBox = await boxOf(productTable)
+await hover(await region({ x: firstAd.x, y: firstAd.y, right: freight.x + freight.width, bottom: tableBox.y + tableBox.height - 14 }),
+  '每个产品自己的广告首单日和单件头程：领星自动获取，也可以手动改', 'Each product’s own first ad order and head freight: from Lingxing or set by hand', { ms: 3400 })
+
 // Agent access
 await click(tab('代理接入'), 1100)
 await hover(page.getByText('claude mcp add hakobot-business -- hakobot business mcp').first(),
@@ -392,16 +459,21 @@ await page.keyboard.press('ArrowRight')
 await settle(700)
 await shoot()
 await click(page.getByRole('menuitem', { name: /浏览模板/ }), 1600)
-await click(page.getByRole('dialog').getByText('亚马逊运营', { exact: true }), 1100)
-await hover(await area('巡检主控', '每天早上巡检'),
-  '6 个亚马逊运营 Bot：巡检主控每天早上巡检所有店铺', 'Six Amazon bots: the patrol lead checks every store each morning', { ms: 2800 })
+await hover(await area('画布助手', '利润核算员'),
+  '7 个亚马逊运营 Bot 模板：巡检主控每天早上巡检所有店铺', 'Seven Amazon bot templates: the patrol lead checks every store each morning', { ms: 2800, where: 'right' })
 await hover(await area('广告优化师', '利润核算员'),
-  '还有广告优化师、关键词研究员、Listing 文案师、合规审核员、利润核算员', 'Plus an ads optimizer, keyword researcher, listing copywriter, compliance reviewer and profit analyst', { ms: 3200 })
+  '还有广告优化师、关键词研究员、Listing 文案师、合规审核员、利润核算员和画布助手', 'Plus ads, keywords, listing copy, compliance, profit and canvas bots', { ms: 3200, where: 'right' })
 await unfocus()
 await page.keyboard.press('Escape')
 await settle(800)
 await shoot()
 
+}
+
+if (process.env.TOUR_UNTIL === 'canvas') {
+  console.log('stopped before canvas', frames.length, 'frames')
+  await browser.close()
+  process.exit(0)
 }
 
 // Canvas
@@ -554,6 +626,16 @@ await hover(nodeById(clip.id),
 
 // Automations
 if (!FROM) {
+// The page's host status line names this computer's own SSH hosts, which are not demo data.
+await page.evaluate(() => {
+  const hide = () => {
+    for (const el of document.querySelectorAll('main *, [role=main] *, body > div *')) {
+      if (el.childElementCount <= 3 && /^无法检查 \S/.test(el.textContent ?? '') && !el.closest('#tour-layer')) el.style.visibility = 'hidden'
+    }
+  }
+  window.__tourHostHider = new MutationObserver(hide)
+  window.__tourHostHider.observe(document.body, { childList: true, subtree: true })
+})
 await click(text('自动化').first(), 1500)
 await hover(await area('每日店铺巡检', '每周广告周报'),
   '自动化：每日巡检、到期复查、每周广告周报，一键创建', 'Automations: daily patrol, due reviews and a weekly ad report in one click', { ms: 3200, where: 'right' })

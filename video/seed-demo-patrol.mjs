@@ -21,18 +21,18 @@ const agent = '巡检主控'
 const [store] = await rpc('hakobot.business.stores', { agent })
 const patrol = await rpc('hakobot.business.startPatrol', { agent, storeId: store.id })
 const patrolId = patrol.id ?? patrol.patrol?.id
+const { findings } = await rpc('hakobot.business.findings', { agent, storeId: store.id })
+const todo = findings.filter((x) => x.severity === 'action' || x.severity === 'review')
 const notes = {
-  'profit-and-economics-core': '读取总览与发现：7 条需要处理；按售价与成本核对盈亏线。',
+  'profit-and-economics-core': `读取总览与发现：${todo.length} 条需要处理；按售价、成本和每个产品的头程核对盈亏线。`,
   'sp-placement-and-bleed-guard': '零单阶梯：3 个投放超过最终线，建议暂停。',
   'sp-search-term-and-harvest': '3 个搜索词 30 天 0 单，建议精准否定；暂无可收割的出单词。',
   'budget-and-scaling-engine': 'DH-LAMP-02 断货仍在出单，在途 200，先停广告不加预算。',
-  'execution-audit-and-ledger': '7 条建议写入动作池，等你审批。'
+  'execution-audit-and-ledger': `${todo.length} 条建议写入动作池，等你审批。`
 }
-const { findings } = await rpc('hakobot.business.findings', { agent, storeId: store.id })
-
 for (const [skill, conclusion] of Object.entries(notes))
   await rpc('hakobot.business.recordSkillCall', { agent, patrolId, skill, conclusion })
-for (const f of findings.filter((x) => x.severity === 'action' || x.severity === 'review')) {
+for (const f of todo) {
   const fx = f.facts
   let proposal
   if (f.rule === 'search_term_negate')
@@ -43,6 +43,6 @@ for (const f of findings.filter((x) => x.severity === 'action' || x.severity ===
     proposal = { object: f.object, action: '暂停该 SKU 的广告，到货后恢复', evidence: `近 ${fx.windowDays} 天售出 ${fx.unitsSold}，可售 0，在途 ${fx.inbound}`, threshold: '断货仍有销售', impact: '避免断货期间的无效花费' }
   await rpc('hakobot.business.decideFinding', { agent, patrolId, findingId: f.id, decision: 'propose', proposal })
 }
-const done = await rpc('hakobot.business.finishPatrol', { agent, patrolId, summary: 'Demo Home US 巡检通过：7 条建议等你审批。' })
+const done = await rpc('hakobot.business.finishPatrol', { agent, patrolId, summary: `Demo Home US 巡检通过：${todo.length} 条建议等你审批。` })
 console.log(JSON.stringify(done).slice(0, 600))
 await browser.close()

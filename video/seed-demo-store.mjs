@@ -1,4 +1,5 @@
-// Seeds a fictional demo store into the demo profile: store, products, settings, 30 days of reports, checks.
+// Seeds a fictional demo store into the demo profile: store, products (each with its own Listing operators,
+// first ad order and head freight), settings, 30 days of reports, checks. All names and numbers are made up.
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 const require = createRequire(join(process.cwd(), 'package.json'))
@@ -28,7 +29,7 @@ const rpc = (method, params) =>
     [method, params]
   )
 
-const today = new Date('2026-12-11T00:00:00Z')
+const today = new Date(process.env.DEMO_TODAY ?? '2026-12-27T00:00:00Z')
 const day = (back) => new Date(today.getTime() - back * 86400000).toISOString().slice(0, 10)
 let seed = 7
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
@@ -37,19 +38,23 @@ const existing = await biz('listStores')
 let store = existing.find((s) => s.name === 'Demo Home US')
 if (!store) {
   store = await biz('createStore', { name: 'Demo Home US', marketplace: 'US', sellerId: '', note: '演示店铺 · Demo store' })
+  // sku, asin, title, price, cost, operators, own first ad order (days back), own head freight
   const products = [
-    ['DH-STAND-01', 'B0DEMO0001', 'Adjustable Phone Stand, Aluminum', 19.99, 6.2],
-    ['DH-LAMP-02', 'B0DEMO0002', 'LED Desk Lamp with USB Charger', 32.99, 11.5],
-    ['DH-MAT-03', 'B0DEMO0003', 'Large Desk Mat, Vegan Leather', 24.99, 7.8]
+    ['DH-STAND-01', 'B0DEMO0001', 'Adjustable Phone Stand, Aluminum', 19.99, 6.2, ['小林'], 40, 1.2],
+    ['DH-LAMP-02', 'B0DEMO0002', 'LED Desk Lamp with USB Charger', 32.99, 11.5, ['小周'], 75, 2.4],
+    ['DH-MAT-03', 'B0DEMO0003', 'Large Desk Mat, Vegan Leather', 24.99, 7.8, ['小林', '阿杰'], 150, null]
   ]
-  for (const [sku, asin, title, price, cost] of products)
-    await biz('createProduct', { storeId: store.id, sku, asin, title, brand: 'DemoHome', status: 'active', price, currency: 'USD', cost, supplier: 'Demo supplier' })
+  for (const [sku, asin, title, price, cost, operators, adDays, headFreight] of products)
+    await biz('createProduct', { storeId: store.id, sku, asin, title, brand: 'DemoHome', status: 'active', price, currency: 'USD', cost, supplier: 'Demo supplier', operators, firstAdOrderDate: day(adDays), headFreight, headFreightCurrency: 'USD' })
 }
 const ops = await biz('getStoreOps', store.id)
-await biz('setStoreOps', store.id, { ...ops, firstAdOrderDate: day(40), headFreightPerUnit: 1.2, targetAcos: 0.25, warningAcos: 0.35 })
+await biz('setStoreOps', store.id, { ...ops, firstAdOrderDate: day(200), headFreightPerUnit: 1.5, targetAcos: 0.25, warningAcos: 0.35 })
 
+// A rerun skips the reports it already saved.
 const save = (kind, rows, extra = {}) =>
-  rpc('hakobot.business.saveReportRows', { agent: '巡检主控', storeId: store.id, kind, source: 'demo', rows, ...extra })
+  rpc('hakobot.business.saveReportRows', { agent: '巡检主控', storeId: store.id, kind, source: 'demo', rows, ...extra }).catch(
+    (error) => { if (!String(error).includes('already imported')) throw error }
+  )
 
 const orders = []
 const terms = [
@@ -63,6 +68,8 @@ const terms = [
   ['cute desk pad', 'DH-MAT-03', 0.6, 0.008, 0]
 ]
 const price = { 'DH-STAND-01': 19.99, 'DH-LAMP-02': 32.99, 'DH-MAT-03': 24.99 }
+const asinOf = { 'DH-STAND-01': 'B0DEMO0001', 'DH-LAMP-02': 'B0DEMO0002', 'DH-MAT-03': 'B0DEMO0003' }
+const titleOf = { 'DH-STAND-01': 'Adjustable Phone Stand, Aluminum', 'DH-LAMP-02': 'LED Desk Lamp with USB Charger', 'DH-MAT-03': 'Large Desk Mat, Vegan Leather' }
 const st = [], tg = [], pl = []
 for (let back = 30; back >= 1; back--) {
   const date = day(back)
@@ -84,7 +91,7 @@ for (let back = 30; back >= 1; back--) {
   for (const sku of Object.keys(price)) {
     const n = sku === 'DH-LAMP-02' ? 3 : 6
     for (let i = 0; i < n; i++)
-      orders.push({ orderId: `111-${date.replaceAll('-', '')}-${sku.slice(3, 6)}${i}`, date, status: 'Shipped', channel: 'Amazon', sku, asin: '', title: '', quantity: 1, itemPrice: price[sku], currency: 'USD' })
+      orders.push({ orderId: `111-${date.replaceAll('-', '')}-${sku.slice(3, 6)}${i}`, date, status: 'Shipped', channel: 'Amazon', sku, asin: asinOf[sku], title: titleOf[sku], quantity: 1, itemPrice: price[sku], currency: 'USD' })
   }
 }
 await save('ads_search_terms', st)
@@ -101,6 +108,31 @@ await save('business', [
   { asin: 'B0DEMO0002', sku: 'DH-LAMP-02', sessions: 2400, pageViews: 3300, buyBoxPercent: 95, unitsOrdered: 90, sales: 2969.1, orderItems: 88 },
   { asin: 'B0DEMO0003', sku: 'DH-MAT-03', sessions: 3900, pageViews: 5000, buyBoxPercent: 99, unitsOrdered: 180, sales: 4498.2, orderItems: 177 }
 ], { periodStart: day(30), periodEnd: day(1) })
+// Store daily totals for the dashboard (Lingxing sends these): ads from the search terms above, 60 days.
+const adsByDate = new Map()
+for (const r of st) {
+  const d = adsByDate.get(r.date) ?? { adSpend: 0, adSales: 0, adOrders: 0, adClicks: 0, adImpressions: 0 }
+  d.adSpend += r.spend
+  d.adSales += r.sales
+  d.adOrders += r.orders
+  d.adClicks += r.clicks
+  d.adImpressions += r.impressions
+  adsByDate.set(r.date, d)
+}
+const daily = []
+for (let back = 60; back >= 1; back--) {
+  const date = day(back)
+  const lift = 1 + (60 - back) * 0.006
+  const units = Math.round((13 + rand() * 5) * lift)
+  const ads = adsByDate.get(date) ?? {
+    adSpend: 70 + rand() * 20, adSales: 130 + rand() * 40, adOrders: 5 + Math.round(rand() * 3),
+    adClicks: 80 + Math.round(rand() * 20), adImpressions: 8000 + Math.round(rand() * 2000)
+  }
+  daily.push({ date, sales: +(units * 24.6).toFixed(2), units, orders: units - Math.round(rand() * 2),
+    adSpend: +ads.adSpend.toFixed(2), adSales: +ads.adSales.toFixed(2), adOrders: ads.adOrders,
+    adClicks: ads.adClicks, adImpressions: ads.adImpressions, currency: 'USD' })
+}
+await save('store_daily', daily)
 await biz('runChecks', store.id)
 const findings = await biz('findings', store.id)
 console.log('store', store.id)

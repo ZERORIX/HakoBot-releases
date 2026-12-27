@@ -1,40 +1,46 @@
-// Composes the tour's background music: an original, calm product-intro piece (96 BPM, D major)
-// synthesized from scratch, so it carries no licence. Soft pads, a piano-like arpeggio with a
-// ping-pong echo, warm bass, light kick and hats, and a bell motif in the middle; it fades in and out.
-// node video/make-music.mjs <out.wav> [seconds]   (then add-music.sh-style ffmpeg muxing; see README)
+// Composes the tour's background music: an original, upbeat tech piece (118 BPM, A minor) synthesized
+// from scratch, so it carries no licence. Supersaw pads pumped by the kick, a sixteenth-note pluck
+// arpeggio with a stereo echo, a punchy sub bass, light four-on-the-floor kick, off-beat hats, a soft
+// clap, a glassy lead motif in the middle and white-noise risers into each section; fades in and out.
+// node video/make-music.mjs <out.wav> [seconds]   (then mux with ffmpeg; see README)
 import { writeFileSync } from 'node:fs'
 
 const out = process.argv[2] ?? 'music.wav'
-const LENGTH = Number(process.argv[3] ?? 141)
+const LENGTH = Number(process.argv[3] ?? 180)
 const RATE = 44100
 const N = Math.ceil(LENGTH * RATE)
 const L = new Float32Array(N)
 const R = new Float32Array(N)
 
-const BPM = 96
+const BPM = 118
 const BEAT = 60 / BPM
 const BAR = BEAT * 4
 const BARS = Math.ceil(LENGTH / BAR)
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
 
-// Dmaj9 – Bm9 – Gmaj7(#11 colour) – A6sus: one chord a bar.
+// Am9 – Fmaj7 – C(add9) – G6: one chord a bar, bright minor.
 const CHORDS = [
-  { root: 38, pad: [62, 66, 69, 73, 76] },
-  { root: 35, pad: [62, 66, 69, 71, 73] },
-  { root: 31, pad: [59, 62, 66, 67, 71] },
-  { root: 33, pad: [61, 64, 66, 69, 71] }
+  { root: 33, pad: [57, 60, 64, 67, 71] },
+  { root: 29, pad: [57, 60, 64, 65, 69] },
+  { root: 36, pad: [55, 60, 62, 64, 67] },
+  { root: 31, pad: [55, 59, 62, 64, 67] }
 ]
 const chordAt = (bar) => CHORDS[bar % CHORDS.length]
 
-// Section levels by bar: pads throughout; arpeggio from bar 2; bass and kick from 6; hats from 8;
-// bell from 16 to 40; a lighter breakdown at 40–44; drums leave for the last 4 bars.
+// Sections (bars): intro 0–7 pads and arp; build 8–15 adds bass and hats; drop 16–47 full with lead;
+// break 48–55 pads, arp and lead only; second drop 56 to the last 8; outro drops the drums.
+const outro = BARS - 8
+const inBreak = (b) => b >= 48 && b < 56
 const has = {
   arp: (b) => b >= 2,
-  bass: (b) => b >= 6,
-  kick: (b) => b >= 6 && b < BARS - 4 && !(b >= 40 && b < 44),
-  hat: (b) => b >= 8 && b < BARS - 4,
-  bell: (b) => b >= 16 && b < 40
+  bass: (b) => b >= 8 && !inBreak(b) && b < outro + 4,
+  kick: (b) => b >= 8 && !inBreak(b) && b < outro,
+  hat: (b) => b >= 12 && !inBreak(b) && b < outro,
+  clap: (b) => b >= 16 && !inBreak(b) && b < outro,
+  lead: (b) => (b >= 24 && b < 48) || (b >= 64 && b < outro),
+  riser: (b) => b === 14 || b === 54 || b === 62
 }
+const sectionStarts = [16, 56]
 
 function add(buffer, start, samples, gain) {
   const s = Math.floor(start * RATE)
@@ -45,147 +51,222 @@ function addStereo(start, samples, gain, pan = 0) {
   add(R, start, samples, gain * Math.sin(((pan + 1) * Math.PI) / 4))
 }
 
-// A warm pad voice: a few soft harmonics, slightly detuned, slow attack and release.
-function padVoice(freq, seconds, detune) {
-  const len = Math.floor((seconds + 1.6) * RATE)
+let seed = 11
+const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1
+
+// A band-limited saw from a few harmonics, softened with a one-pole low-pass.
+function saw(freq, t, harmonics = 9) {
+  let x = 0
+  for (let k = 1; k <= harmonics; k++) x += Math.sin(2 * Math.PI * freq * k * t) / k
+  return x
+}
+
+function supersaw(freq, seconds) {
+  const len = Math.floor((seconds + 0.5) * RATE)
   const v = new Float32Array(len)
-  const f = freq * 2 ** (detune / 1200)
-  const amps = [1, 0.45, 0.22, 0.12, 0.06]
+  const detunes = [-14, -6, 0, 6, 14]
+  let lp = 0
   for (let i = 0; i < len; i++) {
     const t = i / RATE
-    const env = Math.min(1, t / 1.1) * (t > seconds ? Math.exp(-(t - seconds) / 0.55) : 1)
+    const env = Math.min(1, t / 0.25) * (t > seconds ? Math.exp(-(t - seconds) / 0.18) : 1)
     let x = 0
-    for (let k = 0; k < amps.length; k++) x += amps[k] * Math.sin(2 * Math.PI * f * (k + 1) * t + k)
-    v[i] = x * env * (1 + 0.08 * Math.sin(2 * Math.PI * 0.2 * t))
+    for (const d of detunes) x += saw(freq * 2 ** (d / 1200), t + d * 0.001, 12)
+    lp += 0.32 * (x - lp)
+    v[i] = lp * env * 0.16
   }
   return v
 }
 
-// A piano-like pluck: bright attack, fast-then-slow decay.
-function pluck(freq, decay = 0.9) {
-  const len = Math.floor(decay * 2.6 * RATE)
+function pluck(freq) {
+  const len = Math.floor(0.6 * RATE)
+  const v = new Float32Array(len)
+  let lp = 0
+  for (let i = 0; i < len; i++) {
+    const t = i / RATE
+    const cutoff = 0.12 + 0.6 * Math.exp(-t / 0.06)
+    const raw = saw(freq, t, 10) + 0.5 * Math.sin(2 * Math.PI * freq * 2 * t)
+    lp += cutoff * (raw - lp)
+    v[i] = lp * Math.min(1, t / 0.002) * Math.exp(-t / 0.16)
+  }
+  return v
+}
+
+function lead(freq, seconds) {
+  const len = Math.floor((seconds + 0.6) * RATE)
   const v = new Float32Array(len)
   for (let i = 0; i < len; i++) {
     const t = i / RATE
-    const env = Math.min(1, t / 0.004) * (0.6 * Math.exp(-t / (decay * 0.18)) + 0.4 * Math.exp(-t / decay))
+    const env = Math.min(1, t / 0.01) * (t > seconds ? Math.exp(-(t - seconds) / 0.25) : Math.exp(-t / 1.4))
+    const vib = 1 + 0.004 * Math.sin(2 * Math.PI * 5.5 * t) * Math.min(1, t / 0.3)
     v[i] =
       env *
-      (Math.sin(2 * Math.PI * freq * t) +
-        0.35 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t / 0.25) +
-        0.12 * Math.sin(2 * Math.PI * freq * 3 * t) * Math.exp(-t / 0.12))
-  }
-  return v
-}
-
-function bell(freq) {
-  const len = Math.floor(3.2 * RATE)
-  const v = new Float32Array(len)
-  for (let i = 0; i < len; i++) {
-    const t = i / RATE
-    const env = Math.min(1, t / 0.006) * Math.exp(-t / 1.1)
-    v[i] = env * (Math.sin(2 * Math.PI * freq * t) + 0.3 * Math.sin(2 * Math.PI * freq * 2.76 * t) * Math.exp(-t / 0.4))
+      (Math.sin(2 * Math.PI * freq * vib * t) +
+        0.5 * Math.sin(2 * Math.PI * freq * 2 * vib * t) +
+        0.25 * Math.sin(2 * Math.PI * freq * 3.01 * t) * Math.exp(-t / 0.3))
   }
   return v
 }
 
 function bassNote(freq, seconds) {
-  const len = Math.floor((seconds + 0.3) * RATE)
+  const len = Math.floor((seconds + 0.05) * RATE)
   const v = new Float32Array(len)
+  let lp = 0
   for (let i = 0; i < len; i++) {
     const t = i / RATE
-    const env = Math.min(1, t / 0.012) * (t > seconds ? Math.exp(-(t - seconds) / 0.08) : Math.exp(-t / 2.2))
-    v[i] = env * (Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(2 * Math.PI * freq * 2 * t))
+    const env = Math.min(1, t / 0.006) * (t > seconds ? Math.exp(-(t - seconds) / 0.02) : 1)
+    const raw = Math.sin(2 * Math.PI * freq * t) + 0.35 * saw(freq * 2, t, 4)
+    lp += 0.08 * (raw - lp)
+    v[i] = (0.75 * Math.sin(2 * Math.PI * freq * t) + 0.6 * lp) * env
   }
   return v
 }
 
 function kick() {
-  const len = Math.floor(0.45 * RATE)
+  const len = Math.floor(0.35 * RATE)
   const v = new Float32Array(len)
   let phase = 0
   for (let i = 0; i < len; i++) {
     const t = i / RATE
-    phase += (2 * Math.PI * (55 + 70 * Math.exp(-t / 0.035))) / RATE
-    v[i] = Math.sin(phase) * Math.exp(-t / 0.16)
+    phase += (2 * Math.PI * (50 + 110 * Math.exp(-t / 0.03))) / RATE
+    v[i] = Math.tanh(1.6 * Math.sin(phase) * Math.exp(-t / 0.12)) + 0.3 * noise() * Math.exp(-t / 0.003)
   }
   return v
 }
 
-let seed = 7
-const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1
 function hat(open) {
-  const len = Math.floor((open ? 0.22 : 0.07) * RATE)
+  const len = Math.floor((open ? 0.18 : 0.05) * RATE)
   const v = new Float32Array(len)
   let prev = 0
   for (let i = 0; i < len; i++) {
     const n = noise()
-    const high = n - prev // a simple high-pass: only the fizz of the noise
+    v[i] = (n - prev) * 1.4 * Math.exp(-(i / RATE) / (open ? 0.06 : 0.014))
     prev = n
-    v[i] = high * Math.exp(-(i / RATE) / (open ? 0.07 : 0.018))
   }
   return v
 }
 
-// Arrangement.
-const kickSample = kick()
+function clap() {
+  const len = Math.floor(0.25 * RATE)
+  const v = new Float32Array(len)
+  let bp = 0
+  let prev = 0
+  for (let i = 0; i < len; i++) {
+    const t = i / RATE
+    const bursts = [0, 0.01, 0.02].reduce((a, o) => a + (t >= o ? Math.exp(-(t - o) / 0.008) : 0), 0)
+    const n = noise()
+    bp += 0.35 * (n - prev - bp)
+    prev = n
+    v[i] = bp * (0.6 * bursts + Math.exp(-t / 0.07))
+  }
+  return v
+}
+
+function riser(seconds) {
+  const len = Math.floor(seconds * RATE)
+  const v = new Float32Array(len)
+  let lp = 0
+  for (let i = 0; i < len; i++) {
+    const k = i / len
+    lp += (0.02 + 0.5 * k * k) * (noise() - lp)
+    v[i] = lp * k * k
+  }
+  return v
+}
+
+// The kick ducks everything else: a gain curve per beat.
+const duck = new Float32Array(N).fill(1)
 for (let b = 0; b < BARS; b++) {
-  const start = b * BAR
-  const chord = chordAt(b)
-  chord.pad.forEach((note, i) => {
-    addStereo(start, padVoice(hz(note), BAR, -6), 0.018, -0.5 + i * 0.05)
-    addStereo(start, padVoice(hz(note), BAR, 6), 0.018, 0.5 - i * 0.05)
-  })
-  if (has.arp(b)) {
-    // Up through the chord over two octaves, eighth notes, gently accented on beats.
-    const tones = [...chord.pad.slice(0, 4), ...chord.pad.slice(0, 4).map((n) => n + 12)]
-    const pattern = [0, 2, 4, 6, 7, 5, 3, 1]
-    pattern.forEach((idx, step) => {
-      const at = start + (step * BEAT) / 2
-      const gain = (step % 2 === 0 ? 0.07 : 0.05) * Math.min(1, (b - 1) / 3)
-      const note = pluck(hz(tones[idx]))
-      addStereo(at, note, gain, step % 2 === 0 ? -0.25 : 0.25)
-      // Ping-pong echo, three-sixteenths later.
-      addStereo(at + BEAT * 0.75, note, gain * 0.32, step % 2 === 0 ? 0.7 : -0.7)
-      addStereo(at + BEAT * 1.5, note, gain * 0.12, step % 2 === 0 ? -0.7 : 0.7)
-    })
-  }
-  if (has.bass(b)) {
-    addStereo(start, bassNote(hz(chord.root), BEAT * 1.8), 0.085, 0)
-    addStereo(start + BEAT * 2.5, bassNote(hz(chord.root + 12), BEAT * 0.4), 0.06, 0)
-    addStereo(start + BEAT * 3, bassNote(hz(chord.root + 7), BEAT * 0.9), 0.065, 0)
-  }
-  if (has.kick(b)) {
-    addStereo(start, kickSample, 0.2, 0)
-    addStereo(start + BEAT * 2, kickSample, 0.16, 0)
-    if (b % 4 === 3) addStereo(start + BEAT * 3.5, kickSample, 0.16, 0)
-  }
-  if (has.hat(b)) {
-    for (let step = 0; step < 8; step++) {
-      const open = step === 7 && b % 2 === 1
-      addStereo(start + (step * BEAT) / 2, hat(open), step % 2 ? 0.05 : 0.025, 0.35)
-    }
-  }
-  if (has.bell(b) && b % 2 === 0) {
-    // A slow four-note motif over every other bar.
-    const motif = b % 8 < 4 ? [81, 78, 76, 78] : [81, 83, 81, 76]
-    motif.forEach((note, i) => addStereo(start + i * BEAT * 1.5, bell(hz(note)), 0.045, i % 2 ? 0.3 : -0.3))
+  if (!has.kick(b)) continue
+  for (let beat = 0; beat < 4; beat++) {
+    const s = Math.floor((b * BAR + beat * BEAT) * RATE)
+    const len = Math.floor(BEAT * RATE)
+    for (let i = 0; i < len && s + i < N; i++) duck[s + i] = Math.min(duck[s + i], 1 - 0.55 * Math.exp(-(i / RATE) / 0.11))
   }
 }
 
-// Master: fade in over 3 s and out over the last 6 s, gentle saturation, peak at -1 dBFS.
-let peak = 0
-for (let i = 0; i < N; i++) {
-  const t = i / RATE
-  const fade = Math.min(1, t / 3) * Math.min(1, (LENGTH - t) / 6)
-  L[i] = Math.tanh(L[i] * fade * 1.4)
-  R[i] = Math.tanh(R[i] * fade * 1.4)
-  peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]))
+const music = { L: new Float32Array(N), R: new Float32Array(N) }
+const drums = { L, R }
+function addMusic(start, samples, gain, pan = 0) {
+  add(music.L, start, samples, gain * Math.cos(((pan + 1) * Math.PI) / 4))
+  add(music.R, start, samples, gain * Math.sin(((pan + 1) * Math.PI) / 4))
 }
-const scale = (10 ** (-1 / 20)) / (peak || 1)
+
+// A rising motif over two bars, answered a step lower.
+const MOTIF = [
+  [0, 76, 0.5], [0.5, 79, 0.5], [1, 81, 1], [2.5, 79, 0.5], [3, 76, 1],
+  [4, 74, 0.5], [4.5, 76, 0.5], [5, 79, 1.5], [7, 72, 1]
+]
+
+const kickSample = kick()
+const clapSample = clap()
+const hatClosed = hat(false)
+const hatOpen = hat(true)
+for (let b = 0; b < BARS; b++) {
+  const start = b * BAR
+  const chord = chordAt(b)
+  chord.pad.forEach((note, i) => addMusic(start, supersaw(hz(note), BAR), 0.05, -0.6 + i * 0.3))
+  if (has.arp(b)) {
+    const tones = [...chord.pad.slice(0, 4), ...chord.pad.slice(0, 4).map((n) => n + 12)]
+    const pattern = [0, 2, 4, 6, 7, 6, 4, 2, 1, 3, 5, 7, 6, 4, 3, 1]
+    pattern.forEach((idx, step) => {
+      const at = start + (step * BEAT) / 4
+      const gain = (step % 4 === 0 ? 0.11 : 0.075) * Math.min(1, (b - 1) / 4)
+      const note = pluck(hz(tones[idx]))
+      addMusic(at, note, gain, step % 2 === 0 ? -0.35 : 0.35)
+      addMusic(at + BEAT * 0.75, note, gain * 0.3, step % 2 === 0 ? 0.7 : -0.7)
+    })
+  }
+  if (has.bass(b)) {
+    // Off-beat octave bass: rests on the kick, plays the eighths between.
+    for (let e = 0; e < 8; e++) {
+      if (e % 2 === 0) continue
+      const midi = chord.root + 12 + (e === 7 ? 12 : 0)
+      addMusic(start + (e * BEAT) / 2, bassNote(hz(midi), BEAT / 2 - 0.02), 0.32, 0)
+    }
+  }
+  if (has.lead(b) && b % 2 === 0) {
+    for (const [at, midi, len] of MOTIF) {
+      const n = lead(hz(midi), len * BEAT * 0.9)
+      addMusic(start + at * BEAT, n, 0.07, 0.1)
+      addMusic(start + at * BEAT + BEAT * 0.75, n, 0.025, -0.6)
+    }
+  }
+  if (has.riser(b)) addMusic(start, riser(BAR * 2), 0.1, 0)
+  for (let beat = 0; beat < 4; beat++) {
+    const at = start + beat * BEAT
+    if (has.kick(b)) addStereo(at, kickSample, 0.55, 0)
+    if (has.hat(b)) {
+      addStereo(at + BEAT / 2, hatOpen, 0.15, 0.3)
+      addStereo(at + BEAT / 4, hatClosed, 0.08, -0.3)
+      addStereo(at + (3 * BEAT) / 4, hatClosed, 0.08, -0.3)
+    }
+    if (has.clap(b) && beat % 2 === 1) addStereo(at, clapSample, 0.22, 0)
+  }
+}
+for (const s of sectionStarts) addStereo(s * BAR, hat(true), 0.2, 0)
+
+// Mix: pumped music plus drums, a short stereo room, fades, a soft limiter.
+const fadeIn = 2.5 * RATE
+const fadeOut = 5 * RATE
+const D1 = Math.floor(0.031 * RATE)
+const D2 = Math.floor(0.047 * RATE)
+const outL = new Float32Array(N)
+const outR = new Float32Array(N)
+for (let i = 0; i < N; i++) {
+  let l = music.L[i] * duck[i] + drums.L[i]
+  let r = music.R[i] * duck[i] + drums.R[i]
+  if (i >= D1) r += 0.12 * (music.L[i - D1] * duck[i - D1])
+  if (i >= D2) l += 0.12 * (music.R[i - D2] * duck[i - D2])
+  const g = Math.min(1, i / fadeIn, (N - i) / fadeOut)
+  outL[i] = Math.tanh(l * g * 1.1) * 0.85
+  outR[i] = Math.tanh(r * g * 1.1) * 0.85
+}
+
+// 16-bit stereo WAV.
 const data = Buffer.alloc(N * 4)
 for (let i = 0; i < N; i++) {
-  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i] * scale)) * 32767), i * 4)
-  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[i] * scale)) * 32767), i * 4 + 2)
+  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, outL[i])) * 32767), i * 4)
+  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, outR[i])) * 32767), i * 4 + 2)
 }
 const header = Buffer.alloc(44)
 header.write('RIFF', 0)
@@ -198,8 +279,7 @@ header.writeUInt32LE(RATE, 24)
 header.writeUInt32LE(RATE * 4, 28)
 header.writeUInt16LE(4, 32)
 header.writeUInt16LE(16, 34)
-header.writeUInt32LE(36, 36)
 header.write('data', 36)
 header.writeUInt32LE(data.length, 40)
 writeFileSync(out, Buffer.concat([header, data]))
-console.log(`wrote ${out}: ${LENGTH}s, ${BARS} bars at ${BPM} BPM`)
+console.log(`wrote ${out}: ${LENGTH}s, ${BPM} BPM, ${BARS} bars`)
