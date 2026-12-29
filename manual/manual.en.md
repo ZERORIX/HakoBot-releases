@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.4.20 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.0 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -56,21 +56,23 @@ HakoBot leaves out: team accounts, the phone app, cloud relay and push, cloud VM
 1. Download `hakobot-windows-setup.exe` from [Releases](https://github.com/ZERORIX/HakoBot-releases/releases/latest).
 2. (Optional) Check it: in PowerShell run `certutil -hashfile hakobot-windows-setup.exe SHA256` and compare with the SHA-256 in the release notes.
 3. Run it. The installer is not signed yet; if Windows SmartScreen stops it, choose **More info → Run anyway**.
+4. Check the install folder in the wizard and click **Install**. The default is fine; if the folder you pick already holds other files, HakoBot makes its own `HakoBot` folder inside it.
 
 It installs for the current user and needs no administrator rights:
 
 | Item | Location |
 | --- | --- |
-| Program | `%LOCALAPPDATA%\Programs\hakobot` |
+| Program | `%LOCALAPPDATA%\Programs\hakobot` by default; you can change it when installing |
 | User data | `%APPDATA%\HakoBot` |
 | Business database | `%APPDATA%\HakoBot\hakobot\hakobot.sqlite` |
 | Agent hooks and global skills | `%USERPROFILE%\.hakobot` |
+| Default place for new projects | `%USERPROFILE%\hakobot\projects` (from 0.7.0; earlier projects stay where they are) |
 | Command | `hakobot` |
 | Link protocol | `hakobot://` |
 
 ### Update
 
-Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. HakoBot reads updates only from the public `ZERORIX/HakoBot-releases` repository and says "no update" when there is none.
+Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. Updates go to the folder HakoBot is already in, without asking again. HakoBot reads updates only from the public `ZERORIX/HakoBot-releases` repository and says "no update" when there is none.
 
 ### Uninstall
 
@@ -88,7 +90,7 @@ HakoBot is a modified version of the open-source Orca. Both can be installed tog
 1. **Profile**: **Settings › Profile** for your name and picture (kept on this computer).
 2. **Connect agents**: sign in to Claude, Codex and others in **Settings › AI Provider Accounts**, or with their own commands in a terminal. **Settings › Agents** sets the default agent and launch options.
 3. **Connect Lingxing**: paste your Lingxing MCP key into the **Lingxing data** card at the top of **Amazon business › Overview** and click **Connect**. Stores (with Seller ID, Lingxing SID and ad profile) and products are set up and synced for you (steps in 10.1). Without Lingxing, use **Add store** under **Stores** with a name and marketplace.
-4. **Operations settings**: in the store's **Overview › Operations settings**, fill in at least *First ad order date* and *Head freight per unit*, or patrols fail their gates.
+4. **Operations settings**: in the store's **Overview › Operations settings**, check the target ACoS and other settings. With Lingxing, each product's first ad order and head freight are read for you; where Lingxing has no head freight, enter a *Head freight per kg* to price it by gross weight, or set it per product in **Products**. The overview says what a patrol still lacks.
 5. **Data**: with Lingxing, the last 30 days are synced when you connect and refreshed every day at 08:00 (see section 10); otherwise upload Seller Central reports in **Report imports**.
 6. **Create a patrol bot**: **Patrol bot** on Home, or **Bots › Templates › Amazon operations › Patrol lead**.
 7. Each day, work through the proposals on **Home** or in the **Action pool**.
@@ -112,6 +114,8 @@ To see the getting-started steps again, open **Onboarding** or **Milestones** fr
 | Automations | Agent tasks on a schedule or on events |
 | Tasks | Issues from GitHub, GitLab, Linear, Jira and more |
 | Workspaces | Your projects, worktrees and folders, each running any number of agent sessions |
+| Bots | Your bots and groups, plus the Amazon templates you haven't made yet; click one to create it |
+| Stores | The bots and groups that look after each store; hover and click **+** to make one for that store |
 
 Right-click an item and choose **Hide from sidebar** to hide what you don't use.
 
@@ -168,14 +172,15 @@ Open from **Overview › Operations settings**. Checks and patrols judge the sto
 
 | Setting | Meaning |
 | --- | --- |
-| First ad order date | The launch clock starts here, not at the listing date. Left empty, the Lingxing sync fills it from your oldest campaign; a date you set is never changed. Still empty, the store is judged as mature and gate G1 fails. |
+| Default first ad order date | A fallback you can leave empty. The launch clock starts at the first ad order, not the listing date; with Lingxing each product's first ad order is read for you and sets its own stage (see 6.4), and this date is used only without Lingxing. With neither, the store is judged as mature and gate G1 fails. |
 | Inventory mode | **Steady supply**: pull back before a stock-out. **Maximum turnover**: sell while in stock, accept stock-outs. |
 | Target / warning ACoS | ACoS target and warning line for a mature product. |
-| Stage ACoS caps | By ad days from the first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
+| Stage ACoS caps | By ad days from the product's first ad order: days 1–60 (50% by default), 61–90 (35%), 91–180 (25%), then the target ACoS. |
 | TACOS target | Leave empty if you don't track TACOS. |
 | Cooldown after a change (days) | How long a changed object stays locked. |
 | Bid raise / cut per step | Step size for bid proposals. |
-| Head freight per unit | Used for profit; Lingxing does not have it, so you enter it. Without it gate G5 fails. |
+| Head freight per kg | When set, a product without its own head freight is priced at gross weight × this rate (the weight comes from Lingxing's product record). |
+| Default head freight per unit | A fallback, used only when a product has neither its own head freight (from Lingxing or entered by hand) nor a weight-based price. Gate G5 passes once every active product has head freight. |
 | Lingxing profile ID / SID | Set by the Lingxing connection and shown read-only; enter them only without the app connection. |
 | Promotion freeze | Date ranges such as `2026-11-25~2026-12-02`, comma-separated. During a freeze only bleed stops (Tier 1/Tier 2, off-Amazon and product-page leaks), negatives and stock-out pauses are proposed. |
 | Forbidden listing words | Words your category bans, comma-separated; a title that uses one (as a whole word) is flagged. |
@@ -221,6 +226,7 @@ The store check reruns by itself after an import, a rollback or a settings chang
 - **Filter by operator**: the Lingxing sync brings each listing's operator (负责人); without Lingxing, enter operators when editing a product, comma-separated. Choose an operator at the top right of Amazon business and products, the Data tab's orders, returns and stock, and the dashboard's top ASINs show only their products; search terms, settlements, checks and patrols have no product and stay store-wide. The choice is kept on this computer.
 - Search by SKU, ASIN, title or brand.
 - **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
+- **First ad order and head freight**: the list shows each product's first ad order and head freight per unit, and where each came from (Lingxing, set by hand, by weight, store default). With Lingxing both are read for you: the first ad order from the ad product report, never before the product's first order; head freight from Lingxing's product record for the marketplace, or by gross weight. Change either in **Edit product**; your value wins and a sync never overwrites it, and clearing it brings Lingxing's value back.
 - **Cost and supplier are never shown to agents.**
 - Deleting a product keeps its imported report data.
 
@@ -231,10 +237,11 @@ Imported data by period: orders and sales, ads search terms (sort by spend, clic
 ### 6.6 Overview
 
 - **Last 7 days**: sales, orders, ad spend, ad sales, ACoS and TACOS against target.
-- **Launch stage**: "Ad day N" from the first ad order date and the stage (launch days 1–60, transition 61–90, growth 91–180, mature from 181).
+- **Launch stage**: each product's stage from its own first ad order (launch days 1–60, transition 61–90, growth 91–180, mature from 181), with the number of products in each stage and those with no ad order yet; with no product dates, "Ad day N" from the default date.
 - **Data freshness**: the latest date of each report type; "Not imported" where missing.
 - **Latest check**: findings grouped as act now / review / watch / data gap / info, each with the rule, what to do and the numbers behind it.
 - **Check now**: rerun the check.
+- After a bot patrols, decides, or an action is approved or applied, the overview, patrols and action pool refresh on their own.
 
 ### 6.7 Patrols
 
@@ -242,7 +249,7 @@ Every patrol a bot or agent ran on the store: status (open, passed, failed, aban
 
 ### 6.8 Action pool
 
-Proposals from passed patrols, for you to approve, export, authorize and review. See [section 9](#9-action-pool-approve-apply-and-review).
+Proposals from passed patrols, for you to approve, export, authorize and review. Each action says in one line what its rule asks for; click its object or **Details** for the full proposal, the numbers behind it, the patrol that raised it, its history and what comes next. See [section 9](#9-action-pool-approve-apply-and-review).
 
 ### 6.9 Audit
 
@@ -266,6 +273,13 @@ Connect your ERP and seller tools once, for every bot to use. Six come ready, at
 | Xiyou Insight | Data tool | Sign in in the browser |
 
 **Add your own MCP** connects any HTTP(S) MCP server.
+
+**Several accounts on one platform**: choose **Add account** on the platform's card and give each account its own name.
+
+- **ERPs (Lingxing, Sellfox)**: each store remembers the account it came from, and syncs and bots use that one. When a store's account is no longer connected, the store stops syncing and keeps its data.
+- **Data tools (SellerSprite and others)**: put the accounts in order and bots use the first one that works. An account that is refused or fails its test is marked as skipped and the next takes over, until it passes a test or gets a new key.
+
+**From a chat**: tell a bot to connect Lingxing and a card appears; choose **Add account** to fill it in. The key goes only into that form, never through the chat or its history. Please don't send keys to a bot.
 
 - **Test connection** shows how long it took and the server's name.
 - **Data types it offers** lists its tools, reads and writes apart; for services like Lingxing it lists every business tool (1,800+) with the vendor's own read/write type, searchable.
@@ -292,8 +306,8 @@ The check reads your imported reports and reports findings by the playbook. Ever
 | --- | --- | --- |
 | Missing report | A required report type was never imported | Import it and check again; checks that need it didn't run |
 | Stale report | Latest data is more than 7 days old | Import the new period and check again |
-| Launch stage | Counted from the first ad order date | In the launch window, judge by 50% ACoS |
-| No first ad order date | Missing from operations settings | Fill it in; until then the store is judged as mature |
+| Launch stage | Each target, search term and campaign counts from the first ad order of the products it advertises (the newest product when there are several) | In the launch window, judge by 50% ACoS |
+| No first ad order date | No product has one and there is no default date | Sync with Lingxing, set it in Products, or enter the default date; until then the store is judged as mature |
 | Pre-ad margin not set | Targeting data, but no product has M | Fill in each product's pre-ad margin; until then bleed checks use click lines only |
 | Off-Amazon spend with no orders | Off-Amazon spend ≥ $5 with no orders over the last 3 days (Lingxing's SP placement report has no off-Amazon placement, so this comes only from imported reports) | Set the campaign's off-Amazon bidding to minimum (MINIMIZE_SPEND) before judging on-Amazon bids |
 | Product pages taking the spend | Over the last 3 days, product pages ≥75% of a campaign's spend, ≥ $20, no orders | Set the product-page boost to 0%, lower the base bid, boost search placements instead |
@@ -354,11 +368,11 @@ A patrol passes only when every gate passes; only then do its proposals enter th
 
 | Gate | Requirement |
 | --- | --- |
-| G1 | First ad order clock is set |
+| G1 | First ad order clock is set (products were looked up, or a default date is set) |
 | G2 | Required skills recorded: profit first, placement before terms and budget, audit last |
 | G3 | 100% of act-now and review findings decided |
 | G4 | Based on the latest check |
-| G5 | Head freight per unit is set |
+| G5 | Every active product has head freight (Lingxing, by hand, by weight or store default) |
 | G6 | Every proposal has all five parts (object, action, evidence, threshold, expected impact); every dismissal says why |
 
 A failed patrol shows which gate failed and how many findings are undecided.
@@ -422,8 +436,9 @@ HakoBot calls only tools Lingxing marks as read, and pulls each store's last 30 
 | Orders and returns | Order lines, returns |
 | Ads | Search terms (top 4,000 by spend), Sponsored Products targeting (keywords, auto and product targets, last 14 days), placements (by day, last 7), each campaign's daily budget, state, bidding strategy and start date, each target's current bid and state |
 | Listings | SKU, ASIN, title, on-sale state, price, review count and star rating |
+| Product records | Each product's first order, first ad order (from the ad product report, kept once found), head freight for the marketplace and gross weight (Lingxing's product record, refreshed weekly) |
 
-Each sync's ad reports replace the last, so nothing counts twice. A store with no ads or no sales shows "No ads running" or "No sales" in the overview instead of a missing report.
+The first lookup of first ad orders can take a few minutes for a store with many products and resumes on the next sync if unfinished; after that only new products are looked up. Each sync's ad reports replace the last, so nothing counts twice. A store with no ads or no sales shows "No ads running" or "No sales" in the overview instead of a missing report.
 
 **Product catalog**: every sync adds the listings to **Amazon business › Products**. A new SKU is added; an existing product only gets its on-sale state and any empty ASIN, title or price filled in. Your cost, supplier, brand, notes and draft status are never changed. The product list also shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, and **Reviews** (star rating and count).
 
@@ -434,7 +449,7 @@ Connecting Lingxing for the first time turns on **Sync every day at 08:00**. Hak
 ### 10.4 Change or disconnect
 
 - **Disconnect**: click **Disconnect** in the Lingxing card. The saved key is deleted; synced data stays.
-- **New key**: disconnect, then paste the new key.
+- **New key**: just paste it. A key for the same seller replaces the old one; any other key is added as a new account.
 - **Set up through a bot's Connectors before**: still works. The card says "Connected through <tool> on <bot>"; click **Connect directly** to paste the key and stop depending on that bot.
 
 ### 10.5 Manage the data by talking to a bot
@@ -468,10 +483,11 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 
 ### Create a bot
 
-**Patrol bot** on Home, or **Bots › Templates**, category **Amazon operations**:
+**Patrol bot** on Home, or **Bots › Templates**, category **Amazon operations**; the sidebar's **Bots** list also shows the templates you haven't made yet, and one click opens New bot already filled in:
 
 | Template | What it does | Schedule | Skills |
 | --- | --- | --- | --- |
+| Canvas assistant | Works with you on listing images, scenes and short videos on the canvas, and helps plan them | On request | Canvas, bullets and A+, listing indexing |
 | Patrol lead | Patrols every store each morning and brings you the actions to approve | Patrol daily 6:00; apply authorized actions 10:00 and 16:00 | Patrol, profit, placement and bleed, search terms, budget and scaling, structure and lifecycle, organic rank, listing indexing, reviews/stock/promotions, execution audit, execute |
 | Ads optimizer | Works through ad findings: placements, the bleed tiers, negatives, harvests and scaling | Mondays 9:00 | Profit, placement and bleed, search terms, budget and scaling, execution audit |
 | Keyword researcher | Finds keywords worth targeting and checks the listing covers them | On request | Listing indexing, search terms, execution audit |
@@ -482,6 +498,16 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 Templates connect the HakoBot business tools and install their skills. A new bot opens with a first chat telling you what it found. For search volume and rank, add a keyword tool (such as Xiyou) to the Keyword researcher.
 
 **Bot pictures**: click the picture when making or editing a bot to pick one of 30 cartoon characters (cat, fox, panda, owl, unicorn, robot and more) and its background color (11 swatches or any color), or upload your own.
+
+### Keep a bot to some stores
+
+In New bot, choose **stores** and **operators** beside the project (all by default). Change them later under **Stores and operators** in the bot's settings; it takes effect at once.
+
+- The bot's business tools then return only those stores and operators, and refuse queries, patrols and actions outside them.
+- With Lingxing writing turned on, every write must name a store the bot looks after, or it is blocked.
+- Such a bot can't call Lingxing's own read tools by default, because they answer for the whole account; **Allow direct Lingxing reads** in the same place turns that on.
+- The sidebar's **Stores** group lists bots and groups by store; a bot made from a store's **+** starts with that store chosen.
+- This guards against mixing up stores. It is not a security boundary: an agent that can run commands on your computer could still get around it.
 
 ### Using bots
 
@@ -763,7 +789,7 @@ Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may
 The installer isn't signed yet. Check the SHA-256, then choose **More info → Run anyway**.
 
 **Patrols keep failing.**
-Open **Patrols** to see which gate failed. Usually the first ad order date (G1) or head freight (G5) is missing, or a finding has no decision (G3).
+Open **Patrols** to see which gate failed. Usually there is no first ad order date (G1) or an active product lacks head freight (G5; the overview says how many), or a finding has no decision (G3).
 
 **Overview says "Not checked yet" or shows data gaps.**
 Import the missing reports or click **Check now**. Reports older than 7 days are flagged as stale.

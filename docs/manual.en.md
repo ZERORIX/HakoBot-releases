@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.6.0 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.0 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -56,21 +56,23 @@ HakoBot leaves out: team accounts, the phone app, cloud relay and push, cloud VM
 1. Download `hakobot-windows-setup.exe` from [Releases](https://github.com/ZERORIX/HakoBot-releases/releases/latest).
 2. (Optional) Check it: in PowerShell run `certutil -hashfile hakobot-windows-setup.exe SHA256` and compare with the SHA-256 in the release notes.
 3. Run it. The installer is not signed yet; if Windows SmartScreen stops it, choose **More info → Run anyway**.
+4. Check the install folder in the wizard and click **Install**. The default is fine; if the folder you pick already holds other files, HakoBot makes its own `HakoBot` folder inside it.
 
 It installs for the current user and needs no administrator rights:
 
 | Item | Location |
 | --- | --- |
-| Program | `%LOCALAPPDATA%\Programs\hakobot` |
+| Program | `%LOCALAPPDATA%\Programs\hakobot` by default; you can change it when installing |
 | User data | `%APPDATA%\HakoBot` |
 | Business database | `%APPDATA%\HakoBot\hakobot\hakobot.sqlite` |
 | Agent hooks and global skills | `%USERPROFILE%\.hakobot` |
+| Default place for new projects | `%USERPROFILE%\hakobot\projects` (from 0.7.0; earlier projects stay where they are) |
 | Command | `hakobot` |
 | Link protocol | `hakobot://` |
 
 ### Update
 
-Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. HakoBot reads updates only from the public `ZERORIX/HakoBot-releases` repository and says "no update" when there is none.
+Bottom-left **Help menu › Check for Updates**. When a new version is out, an update card lists what changed; click it to download and restart. Updates go to the folder HakoBot is already in, without asking again. HakoBot reads updates only from the public `ZERORIX/HakoBot-releases` repository and says "no update" when there is none.
 
 ### Uninstall
 
@@ -112,6 +114,8 @@ To see the getting-started steps again, open **Onboarding** or **Milestones** fr
 | Automations | Agent tasks on a schedule or on events |
 | Tasks | Issues from GitHub, GitLab, Linear, Jira and more |
 | Workspaces | Your projects, worktrees and folders, each running any number of agent sessions |
+| Bots | Your bots and groups, plus the Amazon templates you haven't made yet; click one to create it |
+| Stores | The bots and groups that look after each store; hover and click **+** to make one for that store |
 
 Right-click an item and choose **Hide from sidebar** to hide what you don't use.
 
@@ -245,7 +249,7 @@ Every patrol a bot or agent ran on the store: status (open, passed, failed, aban
 
 ### 6.8 Action pool
 
-Proposals from passed patrols, for you to approve, export, authorize and review. See [section 9](#9-action-pool-approve-apply-and-review).
+Proposals from passed patrols, for you to approve, export, authorize and review. Each action says in one line what its rule asks for; click its object or **Details** for the full proposal, the numbers behind it, the patrol that raised it, its history and what comes next. See [section 9](#9-action-pool-approve-apply-and-review).
 
 ### 6.9 Audit
 
@@ -269,6 +273,13 @@ Connect your ERP and seller tools once, for every bot to use. Six come ready, at
 | Xiyou Insight | Data tool | Sign in in the browser |
 
 **Add your own MCP** connects any HTTP(S) MCP server.
+
+**Several accounts on one platform**: choose **Add account** on the platform's card and give each account its own name.
+
+- **ERPs (Lingxing, Sellfox)**: each store remembers the account it came from, and syncs and bots use that one. When a store's account is no longer connected, the store stops syncing and keeps its data.
+- **Data tools (SellerSprite and others)**: put the accounts in order and bots use the first one that works. An account that is refused or fails its test is marked as skipped and the next takes over, until it passes a test or gets a new key.
+
+**From a chat**: tell a bot to connect Lingxing and a card appears; choose **Add account** to fill it in. The key goes only into that form, never through the chat or its history. Please don't send keys to a bot.
 
 - **Test connection** shows how long it took and the server's name.
 - **Data types it offers** lists its tools, reads and writes apart; for services like Lingxing it lists every business tool (1,800+) with the vendor's own read/write type, searchable.
@@ -438,7 +449,7 @@ Connecting Lingxing for the first time turns on **Sync every day at 08:00**. Hak
 ### 10.4 Change or disconnect
 
 - **Disconnect**: click **Disconnect** in the Lingxing card. The saved key is deleted; synced data stays.
-- **New key**: disconnect, then paste the new key.
+- **New key**: just paste it. A key for the same seller replaces the old one; any other key is added as a new account.
 - **Set up through a bot's Connectors before**: still works. The card says "Connected through <tool> on <bot>"; click **Connect directly** to paste the key and stop depending on that bot.
 
 ### 10.5 Manage the data by talking to a bot
@@ -472,10 +483,11 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 
 ### Create a bot
 
-**Patrol bot** on Home, or **Bots › Templates**, category **Amazon operations**:
+**Patrol bot** on Home, or **Bots › Templates**, category **Amazon operations**; the sidebar's **Bots** list also shows the templates you haven't made yet, and one click opens New bot already filled in:
 
 | Template | What it does | Schedule | Skills |
 | --- | --- | --- | --- |
+| Canvas assistant | Works with you on listing images, scenes and short videos on the canvas, and helps plan them | On request | Canvas, bullets and A+, listing indexing |
 | Patrol lead | Patrols every store each morning and brings you the actions to approve | Patrol daily 6:00; apply authorized actions 10:00 and 16:00 | Patrol, profit, placement and bleed, search terms, budget and scaling, structure and lifecycle, organic rank, listing indexing, reviews/stock/promotions, execution audit, execute |
 | Ads optimizer | Works through ad findings: placements, the bleed tiers, negatives, harvests and scaling | Mondays 9:00 | Profit, placement and bleed, search terms, budget and scaling, execution audit |
 | Keyword researcher | Finds keywords worth targeting and checks the listing covers them | On request | Listing indexing, search terms, execution audit |
@@ -486,6 +498,16 @@ A bot is a standing agent with a name, picture, skills, tools and schedules. Cha
 Templates connect the HakoBot business tools and install their skills. A new bot opens with a first chat telling you what it found. For search volume and rank, add a keyword tool (such as Xiyou) to the Keyword researcher.
 
 **Bot pictures**: click the picture when making or editing a bot to pick one of 30 cartoon characters (cat, fox, panda, owl, unicorn, robot and more) and its background color (11 swatches or any color), or upload your own.
+
+### Keep a bot to some stores
+
+In New bot, choose **stores** and **operators** beside the project (all by default). Change them later under **Stores and operators** in the bot's settings; it takes effect at once.
+
+- The bot's business tools then return only those stores and operators, and refuse queries, patrols and actions outside them.
+- With Lingxing writing turned on, every write must name a store the bot looks after, or it is blocked.
+- Such a bot can't call Lingxing's own read tools by default, because they answer for the whole account; **Allow direct Lingxing reads** in the same place turns that on.
+- The sidebar's **Stores** group lists bots and groups by store; a bot made from a store's **+** starts with that store chosen.
+- This guards against mixing up stores. It is not a security boundary: an agent that can run commands on your computer could still get around it.
 
 ### Using bots
 
