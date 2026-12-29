@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.7.0 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.1 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -784,6 +784,9 @@ Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may
 ---
 
 ## 23. Troubleshooting
+
+**The sidebar has no Bots section, and creating a bot says “Something went wrong. Try again.”**
+Bots are turned off; in 0.7.0, clicking **Skip** on the Bots card does this. Updating to 0.7.1 turns them back on; or open **Settings › Bots** and turn on **Enable bots**. The Bots section comes back and you can create the bot.
 
 **Windows says it protected your PC.**
 The installer isn't signed yet. Check the SHA-256, then choose **More info → Run anyway**.

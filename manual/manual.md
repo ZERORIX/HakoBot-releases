@@ -1,6 +1,6 @@
 # HakoBot 使用手册
 
-适用版本：0.7.0（Windows 10/11 x64）　[English](manual.en.md)
+适用版本：0.7.1（Windows 10/11 x64）　[English](manual.en.md)
 
 HakoBot 是 AI 原生的亚马逊运营底座，以 Windows 桌面应用交付。它把 AI 代理（Claude Code、Codex 等）、Bot 与自动化、店铺数据和运营规则放在同一个本机应用里：**Bot 巡检、提建议，你来批准**。所有业务数据只保存在你的电脑上。
 
@@ -794,6 +794,9 @@ codex mcp add hakobot-business -- hakobot business mcp
 ---
 
 ## 23. 常见问题
+
+**左侧没有 Bots 板块，新建 Bot 时提示“出了点问题，请重试”。**
+Bot 功能被关掉了，0.7.0 里点过 Bots 卡片上的“跳过”就会这样。更新到 0.7.1 后会自动恢复；也可以打开 **设置 › 机器人**，把 **启用 bots** 打开，左侧的 Bots 会回来，再新建即可。
 
 **安装时 Windows 提示“已保护你的电脑”。**
 安装包暂未签名。核对 SHA-256 后点 **更多信息 → 仍要运行**。
