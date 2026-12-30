@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.7.4 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.5 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -107,7 +107,7 @@ To see the getting-started steps again, open **Onboarding** or **Milestones** fr
 | --- | --- |
 | Search | Find bots, workspaces and browser tabs |
 | Home | Amazon operations at a glance: to approve, to apply, reviews due, to act on, latest patrol |
-| Amazon business | Stores, products, reports, checks, patrols, action pool, audit and agent access |
+| Amazon business | Stores, products, reports, checks, patrols, action pool, restock, audit and agent access |
 | Canvas | An infinite board of notes, frames, images, links, arrows, store data cards and generated media that bots can edit with you (section 12) |
 | Skills | View, edit, export and import agent skills |
 | Plugins | Browse and manage plugins |
@@ -295,6 +295,27 @@ Connect your ERP and seller tools once, for every bot to use. Six come ready, at
 - It narrows the overview (findings of the latest check), the dashboard (top ASINs), patrols (decisions and undecided findings), the action pool, Data (orders, returns, inventory) and Products.
 - A finding in patrols and the action pool belongs to whoever runs a product it touches: its own SKU, the SKUs in its details, or the SKUs advertised in its campaign. Store-wide findings, such as a missing report, touch no product and always show.
 - Operators come from Lingxing's listing operators and update with every sync.
+
+### 6.13 Restock
+
+The tab to the right of the action pool. For each product of a store it works out how long FBA stock lasts, how much to ship, how much to order, and the latest day to act. It only suggests: it never places an order or creates a shipment.
+
+**First use**
+
+1. Sync the store from Lingxing, or import its inventory and order reports.
+2. Click **Restock rules** at the top right and enter this store's own **Supplier lead time**, **Shipping to FBA**, **Safety days** and **Restock cycle**. Until you do, example times are used and the page says so.
+3. Open a product, click **Stock and lead times**, and enter **Local stock** and **On order**. The Lingxing sync doesn't bring these two yet; left empty, the order suggestion comes out too high.
+
+**Reading it**
+
+- Products that are out of stock, or about to be, come first. Filter by **To do**, **Out or running out**, **Enough**, or **No sales or not restocked**.
+- Open a row for the full sum:
+  - **Daily sales**: the 7, 14 and 30 day averages at 50%, 30% and 20%, leaving out the last two days; you can change the weights;
+  - **Ship**: (shipping to FBA + safety + restock cycle) × daily sales, less FBA stock and units in transit;
+  - **Order**: the same with planning, supplier lead time and inspection days added, less local stock and units on order.
+- After a sale event, a peak season or a stockout the averages mislead: enter **Fixed daily sales** for the product. For products you are clearing out, turn on **Do not restock**.
+
+When the stock date is old the page says so; sync again before acting on it.
 
 ---
 
@@ -528,11 +549,16 @@ A look only reads and tells; it never changes your stores. Each problem is told 
 
 The numbers come from the latest store check. A look doesn't sync by itself, so keep daily sync on. Each look uses your AI plan like a short chat, and HakoBot has to be open.
 
+### Talk to a bot in Telegram or Feishu
+
+Open the bot's **Connectors**, add **Telegram** or **Feishu / Lark**, and follow the steps to connect your own bot or app. Telegram first shows a scan page that asks for a cloud sign-in; HakoBot has none, so choose the BotFather token option there and paste the token @BotFather gave you in Telegram. You can then reach the bot in groups and direct messages. Your computer sends and receives the messages itself, without a HakoBot server, so HakoBot has to be open.
+
 ### Using bots
 
 - Ask or instruct a bot in its chat.
 - Change its schedules, skills, tools and model in the bot's settings.
 - Group chat: put several bots in a group and @-mention the one you want.
+- Each bot has its own switches for **Use worker agents** (hands coding work to other agents in parallel) and **Track tasks and questions**.
 
 ### Sharing a bot as a file
 
@@ -686,7 +712,8 @@ Limits:
 ### Agent sessions
 
 - A workspace holds any number of sessions, either **chat** (native chat with Claude, Codex and ACP agents) or **terminal** (the agent's own CLI).
-- Split panes, drag tabs, or pop a workspace into its own floating window.
+- Split panes, drag tabs, move tabs and panes to another workspace, or pop a workspace into its own floating window.
+- In the chat box, **Shift+↑/↓** changes the reasoning effort.
 - Terminals run in a separate daemon: close the window and sessions keep going; reopen to pick them up.
 - **Orchestration**: a coordinator agent hands work to worker agents, with an inbox and dependencies.
 
@@ -798,7 +825,7 @@ After adding `hakobot` to PATH in **Settings › Command line**:
 
 ### Backup
 
-Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may upgrade the database, after which older versions can't open it, so back up before upgrading.
+Quit HakoBot and copy the `%APPDATA%\HakoBot\hakobot\` folder. A new version may upgrade the database, after which older versions can't open it, so back up before upgrading. 0.7.5 does this: once upgraded, 0.7.4 can't open the same data.
 
 ---
 
