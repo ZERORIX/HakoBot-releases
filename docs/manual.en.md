@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.7.3 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.4 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -249,7 +249,7 @@ Every patrol a bot or agent ran on the store: status (open, passed, failed, aban
 
 ### 6.8 Action pool
 
-Proposals from passed patrols, for you to approve, export, authorize and review. Each action says in one line what its rule asks for; click its object or **Details** for the full proposal, the numbers behind it, the patrol that raised it, its history and what comes next. See [section 9](#9-action-pool-approve-apply-and-review).
+Proposals from passed patrols, for you to approve, export, authorize and review. Actions are laid out in tables by **campaign › ad group**, each with its clicks, spend, orders and ACoS, a plain reason and a suggestion. Click a row to unfold its evidence in place, then **All details** for the full proposal, the numbers behind it, the patrol that raised it, its history and what comes next. See [section 9](#9-action-pool-approve-apply-and-review).
 
 ### 6.9 Audit
 
@@ -381,7 +381,14 @@ A failed patrol shows which gate failed and how many findings are undecided.
 
 ## 9. Action pool: approve, apply and review
 
-The pool has an **optimize** pool (existing campaigns) and an **incubate** pool (new groups). Actions move through:
+Actions are grouped by **campaign › ad group**, highest spend first, with the first 3 groups open:
+
+- **Campaign heading**: how many of which problems, and the campaign's spend, orders and ACoS over 14 days. Click it to fold or unfold, or use **Open all** / **Fold all**.
+- **Each action**: clicks, spend, orders, ACoS and its limit, then the reason and the suggestion, with **Approve** / **Reject** on the right.
+- **Click a row** to unfold the evidence, threshold, expected impact and rule in place; a search term also lists the campaigns and ad groups it came from.
+- **Actions outside a single campaign** have groups of their own: search terms across campaigns, products and stock, and the whole store.
+
+Actions move through:
 
 | Section | What you do |
 | --- | --- |
@@ -508,6 +515,18 @@ In New bot, choose **stores** and **operators** beside the project (all by defau
 - Such a bot can't call Lingxing's own read tools by default, because they answer for the whole account; **Allow direct Lingxing reads** in the same place turns that on.
 - The sidebar's **Stores** group lists bots and groups by store; a bot made from a store's **+** starts with that store chosen.
 - This guards against mixing up stores. It is not a security boundary: an agent that can run commands on your computer could still get around it.
+
+### Let a bot tell you about store problems
+
+Bots on Claude or Codex have **Look around** on by default: every 4 hours from 8 AM to 8 PM on weekdays, the bot checks for anything waiting on you. Turn it off, change how often it runs or say what to look for under **Look around** in the bot's settings. A bot with the HakoBot business tools also looks at its stores. When it finds one of these new problems it tells you in its main chat and sends a desktop notification:
+
+- out of stock but still selling, or low days of stock;
+- ad spend with no orders;
+- ACoS over target.
+
+A look only reads and tells; it never changes your stores. Each problem is told once, and again only if it goes away and comes back or is still open after 14 days.
+
+The numbers come from the latest store check. A look doesn't sync by itself, so keep daily sync on. Each look uses your AI plan like a short chat, and HakoBot has to be open.
 
 ### Using bots
 
