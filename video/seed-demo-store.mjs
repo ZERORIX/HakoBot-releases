@@ -133,6 +133,10 @@ for (let back = 60; back >= 1; back--) {
     adClicks: ads.adClicks, adImpressions: ads.adImpressions, currency: 'USD' })
 }
 await save('store_daily', daily)
+// Restock: this store's own lead times, and what sits in its warehouse or is on order.
+await biz('setRestockRules', store.id, { planDays: 1, leadDays: 20, qcDays: 2, freightDays: 30, safetyDays: 14, cycleDays: 30, weight7: 50, weight14: 30, weight30: 20, countWorking: false, deductUnavoidable: false })
+for (const [sku, localStock, onOrder] of [['DH-STAND-01', 120, 0], ['DH-LAMP-02', 40, 100], ['DH-MAT-03', 60, 0]])
+  await biz('setRestockProduct', store.id, sku, { leadDays: null, freightDays: null, safetyDays: null, dailySales: null, localStock, onOrder, skip: false })
 await biz('runChecks', store.id)
 const findings = await biz('findings', store.id)
 console.log('store', store.id)

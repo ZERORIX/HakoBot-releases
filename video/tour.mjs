@@ -1,13 +1,14 @@
 // Records the HakoBot feature tour from a running dev app (CDP on 127.0.0.1:9358) seeded with the fictional
 // "Demo Home US" store. Draws a cursor, highlight and bilingual tooltip into the page for the recording
-// only. A hidden window renders about one frame a second, so the tour runs on a virtual clock: every
+// only. A hidden window draws slower than real time, so the tour runs on a virtual clock: every
 // cursor or fade step is one captured frame at FPS, and holds repeat the last frame.
 // From D:\DownLoad\HakoBot: node ../HakoBot-releases/video/tour.mjs <frames dir>
 // The canvas segment needs mock-material-service.mjs running, seed-demo-canvas.mjs run, a Canvas
 // assistant bot (its material part is the real bot at work, so it uses the AI account), and
 // HAKOBOT_VIDEO_PROFILE set to the dev app's profile folder (the scripted drafts use the CLI).
-// TOUR_FROM=canvas records only that segment, into <frames dir>/partial.mp4, for checking it;
-// TOUR_UNTIL=canvas stops before it (with DRY=1, a check of the business part that uses no AI account).
+// TOUR_FROM=canvas records from there to the end, into <frames dir>/partial.mp4; TOUR_UNTIL=material stops before the AI turn;
+// TOUR_UNTIL=canvas records what comes before it, also into partial.mp4 (with DRY=1, a check that uses
+// no AI account). The two halves join with ffmpeg; see README.
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -21,6 +22,7 @@ const framesDir = process.argv[2]
 const FPS = 20
 const FRAME = 1000 / FPS
 const FROM = process.env.TOUR_FROM ?? ''
+const UNTIL = process.env.TOUR_UNTIL ?? ''
 const PROFILE = process.env.HAKOBOT_VIDEO_PROFILE ?? ''
 if (!PROFILE) throw new Error('Set HAKOBOT_VIDEO_PROFILE to the dev app profile folder.')
 rmSync(framesDir, { recursive: true, force: true })
@@ -33,6 +35,10 @@ const page = browser
   .find((p) => p.url().startsWith('http://localhost'))
 await page.setViewportSize({ width: 1440, height: 900 })
 const cdp = await page.context().newCDPSession(page)
+// A running (tiny) screencast keeps the hidden window drawing: a frame takes 0.1 s instead of 2 s.
+await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+cdp.on('Page.screencastFrame', (event) => cdp.send('Page.screencastFrameAck', { sessionId: event.sessionId }).catch(() => {}))
+await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64, maxHeight: 40 })
 
 const LOGO =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#222452" d="M16 1 30 8v16l-14 7-14-7V8z"/><path fill="#50dec1" d="m16 3.5 10.5 5.25L16 14 5.5 8.75zM28 11v11.75l-11 5.5V16.5z"/><path fill="#50dec1" d="m5 14 3 1.5v4L5 18zm5 2.5 3 1.5v4l-3-1.5z"/><path fill="#222452" d="m20 20 5-2.5v2L20 22z"/></svg>'
@@ -42,6 +48,8 @@ await page.evaluate((logo) => {
   layer.id = 'tour-layer'
   layer.innerHTML = `
   <style>
+    /* Toasts are about this computer's own skills and agents, not demo data. */
+    [data-sonner-toaster] { display: none !important; }
     #tour-layer { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;
       font-family: 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif; }
     #tour-ring { position: fixed; border: 2.5px solid #1a9e86; border-radius: 10px; opacity: 0;
@@ -130,6 +138,19 @@ async function shoot() {
   writeFileSync(file, Buffer.from(data, 'base64'))
   frames.push({ file, n: 1 })
 }
+function encode() {
+  const lines = ['ffconcat version 1.0']
+  for (const f of frames) lines.push(`file '${f.file.replaceAll('\\', '/')}'`, `duration ${((f.n * FRAME) / 1000).toFixed(3)}`)
+  lines.push(`file '${frames.at(-1).file.replaceAll('\\', '/')}'`)
+  writeFileSync(join(framesDir, 'list.txt'), lines.join('\n'))
+  const total = frames.reduce((sum, f) => sum + f.n, 0) / FPS
+  console.log(`captured ${frames.length} frames, ${total.toFixed(1)}s of video`)
+  const out = FROM || UNTIL ? join(framesDir, 'partial.mp4') : join(here, 'hakobot-demo.mp4')
+  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(framesDir, 'list.txt'),
+    '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-movflags', '+faststart', out],
+    { stdio: 'inherit' })
+  console.log(ff.status === 0 ? `wrote ${out}` : 'ffmpeg failed')
+}
 const hold = (ms) => {
   frames.at(-1).n += Math.max(0, Math.round(ms / FRAME))
 }
@@ -141,7 +162,7 @@ let focused = false
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 async function moveTo(x, y, ms = 700) {
   const from = cur
-  const steps = Math.max(6, Math.round(ms / FRAME))
+  const steps = DRY ? 1 : Math.max(6, Math.round(ms / FRAME))
   for (let i = 1; i <= steps; i++) {
     const k = ease(i / steps)
     const px = from.x + (x - from.x) * k
@@ -153,6 +174,7 @@ async function moveTo(x, y, ms = 700) {
   cur = { x, y }
 }
 async function fade(ids, from, to, steps = 6) {
+  if (DRY) steps = 1
   for (let i = 1; i <= steps; i++) {
     const k = from + (to - from) * (i / steps)
     await tour(([list, v]) => list.forEach((id) => window.__tour.level(id, v)), ids, k)
@@ -283,6 +305,27 @@ async function assistantDrafts() {
   await client.close()
   await settle(1500)
 }
+// Ends the run at a part's start when TOUR_UNTIL names it.
+async function stopAt(part) {
+  if (UNTIL !== part) return
+  console.log(`stopped before ${part}`, frames.length, 'frames')
+  await page.evaluate(() => document.getElementById('tour-layer')?.remove())
+  await browser.close()
+  if (!DRY) encode()
+  process.exit(0)
+}
+// Rings the first `n` notes on the board (all by default).
+async function notesRegion(n) {
+  const notes = (await page.locator('.react-flow__node-note').all()).slice(0, n)
+  const boxes = await Promise.all(notes.map((note) => note.boundingBox()))
+  const edge = (pick, of) => pick(...boxes.map(of))
+  return region({
+    x: edge(Math.min, (b) => b.x) - 6,
+    y: edge(Math.min, (b) => b.y) - 6,
+    right: edge(Math.max, (b) => b.x + b.width) + 6,
+    bottom: edge(Math.max, (b) => b.y + b.height) + 6
+  })
+}
 const nodeById = (id) => page.locator(`.react-flow__node[data-id="${id}"]`)
 const boardZoom = () =>
   page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a)
@@ -351,6 +394,12 @@ await settle(1200)
 await closeRightPanel()
 await tour(([a, b]) => window.__tour.cursor(a, b), cur.x, cur.y)
 await settle(600)
+if (FROM) {
+  // Start where the first half ends, so the two join without a jump.
+  await text('亚马逊业务').first().click()
+  await tab('代理接入').click()
+  await settle(1500)
+}
 if (!FROM) {
 await card('HakoBot', 'AI 不是插件，是亚马逊运营的底座', 'AI isn’t a plug-in. It’s the foundation of your Amazon operations.', 2600)
 
@@ -373,10 +422,12 @@ await hover(operatorRow('小周'),
   '按 Listing 负责人筛选：只看自己负责的产品', 'Filter by Listing operator: see only the products you run', { ms: 2000, where: 'right' })
 await click(operatorRow('小周').getByRole('button', { name: '仅筛选此项' }), 500)
 await click(page.getByRole('button', { name: '确定', exact: true }), 1500)
-await hover(await area('广告花费', 'TACOS'),
-  '总览、看板、发现、动作池和商品都跟着筛选变化', 'Overview, dashboard, findings, actions and products all follow the filter', { ms: 2800 })
+await click(tab('商品'), 1300)
+await hover(page.locator('tr').filter({ hasText: 'DH-LAMP-02' }).first(),
+  '商品、备货、发现和动作池都跟着筛选变化', 'Products, restock, findings and actions follow the filter', { ms: 2800 })
 await click(operatorButton, 900)
 await click(page.getByRole('button', { name: '全部负责人', exact: true }), 1200)
+await click(tab('总览'), 1300)
 
 await wheel(560)
 await hover(await area('搜索词达到否定线', '参考售价'),
@@ -397,22 +448,50 @@ await click(tab('巡检'))
 await hover(await area('G1 广告首单时钟已设定', 'G6'),
   'Bot 巡检：6 道门禁由程序判定，不靠 AI 自述', 'Bot patrols: six gates judged by the app, not the AI', { ms: 3200 })
 
-// Action pool
-await click(tab('动作池'))
-await hover(await area('暂停该投放', '驳回'),
-  '动作池：每条建议都有对象、依据、阈值、动作和预期影响', 'Action pool: every proposal shows object, evidence, threshold, action and impact', { ms: 3400, where: 'right' })
+// Action pool: grouped by campaign and ad group, one line of reason each, evidence on click
+await click(tab('动作池'), 1300)
+await hover(await area('SP DH-STAND-01 Manual', '活动近 14 天'),
+  '动作池：建议按广告活动和广告组排好，这个活动花了多少、出了几单，一行看清', 'Action pool: proposals grouped by campaign and ad group, with what each campaign spent and sold', { ms: 3200 })
+await hover(await area('近 14 天 ACoS 为 35.4%', '竞价下调'),
+  '每条都用一句话说清：出了什么问题，建议怎么改', 'Each one says in a sentence what is wrong and what to change', { ms: 3000 })
+await click(page.locator('td button[aria-expanded=false]').filter({ hasText: 'phone stand metal' }), 700)
+await hover(await area('依据数据', '对应规则'),
+  '点开看依据：数据、命中的阈值、预期影响和对应规则', 'Open it for the evidence: numbers, threshold, expected impact and the rule', { ms: 3400 })
 await hover(page.getByRole('button', { name: '批准' }).first(),
   'AI 只能提交建议，批准和授权只属于你', 'AI can only propose; approving and authorizing is yours', { ms: 2200 })
 await click(page.getByRole('button', { name: '批准' }).first(), 1500)
-hold(1200)
+await unfocus()
+await page.getByText(/^已批准，待上传/).first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
+await settle(500)
+await shoot()
+hold(300)
+await hover(await area('phone stand metal', '授权 Bot 执行'),
+  '批准后导出表格自己上传，或授权 Bot 执行并回读核对', 'Then export a sheet to upload, or authorize a bot to apply it and read it back', { ms: 3000, where: 'above' })
+
+// Restock
+await click(tab('备货建议'), 1500)
+await hover(await area('DH-LAMP-02', 'DH-MAT-03'),
+  '备货建议：每个商品还能卖几天、该发多少货、采购多少、最晚哪天动手', 'Restock: days left, how much to ship and buy, and the latest day to act', { ms: 3600 })
+await click(page.locator('td button[aria-expanded=false]').filter({ hasText: 'DH-MAT-03' }), 700)
+await hover(await area('日销量', '采购交期'),
+  '点开就是完整算式：日销量、FBA 库存、在途和各段天数，都能核对', 'Open a product for the full sum: daily sales, FBA stock, inbound and every lead time', { ms: 3800, where: 'above' })
+await click(page.getByRole('button', { name: '补货规则' }), 900)
+await hover(page.getByRole('dialog').first(),
+  '头程、交期、安全天数按店铺设置；只给建议，不会下单', 'Lead times and safety days are set per store; it advises and never places an order', { ms: 3000, where: 'right' })
+await unfocus()
+await page.keyboard.press('Escape')
+await settle(700)
+await shoot()
 
 // Data
 await click(tab('数据'), 1300)
 await hover(await area('件数', '销售额'),
   '数据：订单、广告、库存、结算、退货和流量，按店铺和日期查询', 'Data: orders, ads, stock, settlements, returns and traffic by store and date', { ms: 2800 })
 await wheel(420)
-await hover(text('phone stand metal').first().locator('xpath=ancestor::tr[1]'),
-  '花费 $415、0 单的搜索词，一眼就能看到', 'A $415 search term with zero orders stands right out', { ms: 2600 })
+const wasteRow = text('phone stand metal').first().locator('xpath=ancestor::tr[1]')
+const waste = Math.round(Number((await wasteRow.locator('td').nth(2).innerText()).replace(/,/g, '')))
+await hover(wasteRow,
+  `花费 $${waste}、0 单的搜索词，一眼就能看到`, `A $${waste} search term with zero orders stands right out`, { ms: 2600 })
 await wheel(-600)
 
 // Imports
@@ -459,9 +538,11 @@ await page.keyboard.press('ArrowRight')
 await settle(700)
 await shoot()
 await click(page.getByRole('menuitem', { name: /浏览模板/ }), 1600)
-await hover(await area('画布助手', '利润核算员'),
+const templates = page.getByRole('dialog')
+const templateRow = (name) => templates.getByText(name, { exact: true }).first()
+await hover(templateRow('巡检主控'),
   '7 个亚马逊运营 Bot 模板：巡检主控每天早上巡检所有店铺', 'Seven Amazon bot templates: the patrol lead checks every store each morning', { ms: 2800, where: 'right' })
-await hover(await area('广告优化师', '利润核算员'),
+await hover(templateRow('广告优化师'),
   '还有广告优化师、关键词研究员、Listing 文案师、合规审核员、利润核算员和画布助手', 'Plus ads, keywords, listing copy, compliance, profit and canvas bots', { ms: 3200, where: 'right' })
 await unfocus()
 await page.keyboard.press('Escape')
@@ -470,11 +551,7 @@ await shoot()
 
 }
 
-if (process.env.TOUR_UNTIL === 'canvas') {
-  console.log('stopped before canvas', frames.length, 'frames')
-  await browser.close()
-  process.exit(0)
-}
+await stopAt('canvas')
 
 // Canvas
 await click(text('画布').first(), 1300)
@@ -484,13 +561,14 @@ await click(page.getByRole('button', { name: '新建画布' }), 700)
 await hover(page.getByRole('menuitem', { name: '主图规划' }),
   '四个运营模板：主图规划、广告结构、巡检复盘、周会', 'Four templates: listing images, ad structure, patrol review, weekly review', { ms: 2600, where: 'right' })
 await click(page.getByRole('menuitem', { name: '主图规划' }), 1800)
-await hover(await area('图 1 主图', '图 7'),
+await hover(await notesRegion(),
   '主图规划：7 张图逐张写清画面内容和要证明的卖点', 'Listing plan: what each of the 7 images shows and the selling point it proves', { ms: 2800 })
 await click(page.getByRole('button', { name: '店铺数据' }), 1100)
 const productRow = page.getByRole('dialog').getByText('Adjustable Phone Stand, Aluminum').first()
 await hover(productRow,
   '店铺数据：把商品、店铺近一周、体检发现、建议动作加入画布', 'Store data: put products, last week, findings and proposals on the canvas', { ms: 2600 })
 await click(productRow, 1400)
+await fitBoard()
 await hover(page.locator('.react-flow__node-business').first(),
   '卡片显示售价、库存、销量和广告，数据更新卡片也更新', 'The card shows price, stock, sales and ads, and follows the store data', { ms: 2800 })
 await unfocus()
@@ -500,7 +578,7 @@ hold(600)
 await hover(await area('画布助手', '修改 3'),
   'Bot 的每批改动都记在这里，可以单独撤销；也可以设为先预览再确认', 'Every bot batch is listed here and can be undone; or have edits wait for your review', { ms: 3000 })
 await zoomAt(page.locator('.react-flow__node-note').first(), 0.85)
-await hover(await area('图 1 主图：白底', '图 3 场景'),
+await hover(await notesRegion(3),
   'Bot 根据商品起草前三张图：画布助手模板自带画布工具', 'A bot drafts the first three images from the product; the Canvas assistant template has the canvas tool', { ms: 3200 })
 const gen = page.locator('.react-flow__node-generation').first()
 await click(page.locator('button', { hasText: /^Bot$/ }), 700)
@@ -534,6 +612,7 @@ await hover(page.locator('.react-flow__node-image').first(),
 
 // Canvas: material and video. The Canvas assistant builds the flow from one command; the person starts
 // each node, which calls the model service they set up.
+await stopAt('material')
 const askBox = page.getByPlaceholder(/想让 Bot 在这块画布上做什么/)
 if (!(await askBox.count())) await click(page.getByRole('button', { name: 'Bot', exact: true }), 900)
 await hover(askBox,
@@ -625,7 +704,6 @@ await hover(nodeById(clip.id),
   '画布助手搭流程，你来点生成：三张场景图和 6 秒短视频，直接在画布上播放', 'The assistant builds, you press Generate: three scenes and a 6-second video, playing on the board', { ms: 4200, where: 'left' })
 
 // Automations
-if (!FROM) {
 // The page's host status line names this computer's own SSH hosts, which are not demo data.
 await page.evaluate(() => {
   const hide = () => {
@@ -639,7 +717,6 @@ await page.evaluate(() => {
 await click(text('自动化').first(), 1500)
 await hover(await area('每日店铺巡检', '每周广告周报'),
   '自动化：每日巡检、到期复查、每周广告周报，一键创建', 'Automations: daily patrol, due reviews and a weekly ad report in one click', { ms: 3200, where: 'right' })
-}
 await unfocus()
 await card('HakoBot', '数据只在你的电脑上 · 免费下载 Windows 版', 'Your data stays on your computer · Free for Windows · hakobot.pages.dev', 3200)
 
@@ -650,14 +727,4 @@ if (DRY) {
   process.exit(0)
 }
 
-const lines = ['ffconcat version 1.0']
-for (const f of frames) lines.push(`file '${f.file.replaceAll('\\', '/')}'`, `duration ${((f.n * FRAME) / 1000).toFixed(3)}`)
-lines.push(`file '${frames.at(-1).file.replaceAll('\\', '/')}'`)
-writeFileSync(join(framesDir, 'list.txt'), lines.join('\n'))
-const total = frames.reduce((sum, f) => sum + f.n, 0) / FPS
-console.log(`captured ${frames.length} frames, ${total.toFixed(1)}s of video`)
-const out = FROM ? join(framesDir, 'partial.mp4') : join(here, 'hakobot-demo.mp4')
-const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(framesDir, 'list.txt'),
-  '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-movflags', '+faststart', out],
-  { stdio: 'inherit' })
-console.log(ff.status === 0 ? `wrote ${out}` : 'ffmpeg failed')
+encode()

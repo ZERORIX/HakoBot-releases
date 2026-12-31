@@ -7,11 +7,11 @@ From `D:\DownLoad\HakoBot` (source `.hakobot-dev/env.sh` first):
 
 1. Start a hidden dev app on an empty profile, with sign-in off:
    `ORCA_BACKGROUND_LAUNCH=1 HAKOBOT_LICENCE_DEV=off ORCA_FRESH_PROFILE_DIR=<empty dir> pnpm dev:fresh`
-   The first start can time out loading the Chinese catalog and fall back to English; reload the page once.
+   A first start shows English until the Chinese catalog is in; give it about 40 seconds before reloading.
 2. Choose "稍后设置" on onboarding, then seed: `node ../HakoBot-releases/video/seed-demo-store.mjs`
    and `node ../HakoBot-releases/video/seed-demo-patrol.mjs`. The store seed gives each product its own
-   operators, first ad order and head freight, and 60 days of store totals for the dashboard. To start over,
-   run `node ../HakoBot-releases/video/reset-demo-store.mjs` (demo profile only: it removes every store), then
+   operators, first ad order and head freight, restock rules and stock outside Amazon, and 60 days of store
+   totals for the dashboard. To start over, use a new empty profile, or run `node ../HakoBot-releases/video/reset-demo-store.mjs` (demo profile only: it removes every store), then
    seed both again.
 3. For the canvas segment, start the stand-in material service in another terminal,
    `node ../HakoBot-releases/video/mock-material-service.mjs` (needs ffmpeg; it makes images, image edits and
@@ -30,7 +30,12 @@ From `D:\DownLoad\HakoBot` (source `.hakobot-dev/env.sh` first):
 4. Check the targets: `DRY=1 TOUR_UNTIL=canvas node ../HakoBot-releases/video/tour.mjs <frames dir>` walks the
    business part without the AI account (it does approve one action; reset and reseed afterwards). `TOUR_FROM=canvas`
    records only the canvas segment, into `<frames dir>/partial.mp4`.
-5. Record (about 20 min): `node ../HakoBot-releases/video/tour.mjs <frames dir>`
+5. Record in two halves, so a slip in one does not cost the other (about 3 and 6 minutes; each needs a new
+   frames dir, which is emptied first): `TOUR_UNTIL=canvas node ../HakoBot-releases/video/tour.mjs <dir a>`, then
+   `TOUR_FROM=canvas node ../HakoBot-releases/video/tour.mjs <dir b>`. Join their `partial.mp4` files:
+   `ffmpeg -f concat -safe 0 -i list.txt -c copy silent.mp4` (`list.txt`: one `file '<path>'` line each).
+   `TOUR_FROM=canvas TOUR_UNTIL=material` records only the canvas part before the AI turn. Without either
+   variable the whole tour is recorded in one go.
 6. Music (original, composed in code, so no licence; upbeat light electronic, 118 BPM):
    `node ../HakoBot-releases/video/make-music.mjs music-raw.wav <video seconds>`,
    then `ffmpeg -i music-raw.wav -af "highpass=f=35,lowpass=f=16000,loudnorm=I=-16:TP=-1.5:LRA=9" music.wav`

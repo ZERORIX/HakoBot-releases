@@ -4,7 +4,7 @@
 // Run beside the dev app: node ../HakoBot-releases/video/mock-material-service.mjs (needs ffmpeg).
 import { createServer } from 'node:http'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -86,6 +86,8 @@ createServer((req, res) => {
       const path = new URL(req.url, 'http://x').pathname.replace(/^\/v1/, '')
       const body = await fields(req, Buffer.concat(chunks))
       const prompt = String(body.prompt ?? '')
+      // Windows may clean the temp folder away while the service waits.
+      mkdirSync(work, { recursive: true })
       if (req.method === 'GET' && path === '/models') return send(res, 200, { data: MODELS })
       if (req.method === 'POST' && path === '/images/generations') {
         const n = Math.max(1, Math.min(Number(body.n) || 1, 4))
