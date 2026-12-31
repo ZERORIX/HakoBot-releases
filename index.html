@@ -26,95 +26,165 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <style>
       @font-face{font-family:"Hako Head";font-weight:700;font-display:swap;src:url(assets/site-700.woff2) format("woff2");unicode-range:U+20-7E,U+B7,U+D7,U+2013,U+3000-9FFF,U+FF00-FFEF}
-      :root{color-scheme:light dark;--navy:#222452;--mint:#50dec1;--bg:#fff;--soft:#eefbf7;--ink:#171a2e;--mute:#555a75;--line:#d9dcea;--teal:#0d7565;--card:#fff}
+      :root{color-scheme:light dark;--navy:#222452;--mint:#50dec1;--bg:#fff;--soft:#eefbf7;--ink:#171a2e;--mute:#555a75;--line:#d9dcea;--teal:#0d7565;--card:#fff;--r:20px;--head:"Hako Head","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+      :root:lang(en){--head:"Hako Head","Segoe UI",system-ui,sans-serif}
       @media(prefers-color-scheme:dark){:root{--bg:#10122a;--soft:#161a38;--ink:#eef0fb;--mute:#adb2d2;--line:#30345c;--teal:#50dec1;--card:#1c2044}}
       *{box-sizing:border-box;min-width:0}
-      html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-      body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
-      body[data-lang=en] :is(h1,h2,h3){font-family:"Hako Head",system-ui,"Segoe UI",sans-serif}
-      body[data-lang=zh] :is(h1,h2,.pains h3){word-break:keep-all;overflow-wrap:anywhere}
+      html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+      body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
       body[data-lang=zh] .en,body[data-lang=en] .zh{display:none}
-      h1,h2,h3,.brand,.btn,time,dd b,.pains h3,.slips b{font-family:"Hako Head","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:700}
+      body[data-lang=zh] :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
+      h1,h2,h3,.brand,.btn,.head,dd b{font-family:var(--head);font-weight:700}
       h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
       ul,ol{list-style:none}
-      h1{font-size:clamp(34px,4.6vw,60px);line-height:1.18;letter-spacing:-.02em}
-      body[data-lang=en] h1{font-size:clamp(32px,3.9vw,50px)}
-      h2{font-size:clamp(28px,3.3vw,42px);line-height:1.28;letter-spacing:-.01em;text-wrap:balance;max-width:24em}
-      h3{font-size:20px;line-height:1.45}
-      p,li,dd{text-wrap:pretty}
+      h1{font-size:clamp(36px,5.6vw,72px);line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+      body[data-lang=en] h1{font-size:clamp(34px,5vw,64px)}
+      h2{font-size:clamp(28px,3.7vw,46px);line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+      h3{font-size:19px;line-height:1.45}
+      p,li,dd,td{text-wrap:pretty}
       a{color:inherit;text-underline-offset:.2em}
       img,video,svg{max-width:100%;display:block;height:auto}
-      section{padding:clamp(56px,7vw,104px) 0}
-      .wrap{width:min(1200px,100% - 40px);margin-inline:auto}
-      .lead{font-size:18px;color:var(--mute);max-width:44em;margin-top:16px}
-      .note{font-size:15px;color:var(--mute);margin-top:20px}
+      section{padding:clamp(64px,8vw,120px) 0}
+      .wrap{width:min(1200px,100% - 48px);margin-inline:auto}
       .soft{background:var(--soft)}
       .navy{background:#222452;color:#fff}
       .mint{background:#50dec1;color:#222452}
       :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-      .navy :focus-visible{outline-color:#50dec1}.mint :focus-visible,.hero :focus-visible{outline-color:#222452}
-      
-      .nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
-      .nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+      .navy :focus-visible,.team :focus-visible{outline-color:#50dec1}.mint :focus-visible{outline-color:#222452}
+      .link{color:var(--teal);font-weight:700}
+
+      .center{text-align:center}.center h2{margin-inline:auto;max-width:20em}
+      .lead{font-size:clamp(17px,1.5vw,19px);line-height:1.65;color:var(--mute)}
+      .center .lead{max-width:40em;margin:18px auto 0}
+      .pair{display:grid;grid-template-columns:1.15fr 1fr;gap:20px 64px;align-items:end;margin-bottom:48px}
+      .note{font-size:15px;color:var(--mute);margin-top:22px}
+      .note a{color:var(--teal);font-weight:700}
+
+      .nav{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+      .nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
       .brand{display:flex;align-items:center;gap:10px;font-size:19px;text-decoration:none}
-      .links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+      .links{display:flex;gap:24px;font-size:15px}
       .links a{text-decoration:none;color:var(--mute);white-space:nowrap}.links a:hover{color:var(--ink)}
-      .lang{display:flex}
-      .lang button{all:unset;cursor:pointer;font-size:14px;min-height:36px;padding:0 9px;color:var(--mute);border-radius:8px;display:grid;place-items:center}
+      .lang{display:flex;margin-left:auto}
+      .lang button{all:unset;cursor:pointer;font-size:14px;min-height:36px;padding:0 10px;color:var(--mute);border-radius:8px;display:grid;place-items:center}
       .lang button[aria-pressed=true]{color:var(--ink);font-weight:700;background:var(--soft)}
       .lang button:focus-visible{outline:3px solid var(--teal)}
-      .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;text-decoration:none;font-size:17px;white-space:nowrap}
-      .btn.sm{min-height:42px;padding:0 18px;font-size:15px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:12px;text-decoration:none;font-size:17px;white-space:nowrap}
+      .btn.sm{min-height:40px;padding:0 18px;font-size:15px;border-radius:10px}
+      .btn svg{width:19px;height:19px}
       .dark{background:#222452;color:#fff}.dark:hover{background:#33366f}
-      .line{border:2px solid #222452;color:#222452}.line:hover{background:#ffffff59}
-      .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
-      
-      .hero{background:#50dec1;color:#222452;padding:clamp(40px,5vw,72px) 0;overflow:hidden}
-      .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-      .hero .lead{color:#222452;font-size:20px;margin-top:24px;max-width:29em}
+      .line{box-shadow:inset 0 0 0 1.5px #22245273;color:#222452}.line:hover{background:#ffffff59}
+      .cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}
+
+      .hero{padding:clamp(48px,6vw,84px) 0 0;color:#222452;background:linear-gradient(#50dec1 calc(100% - clamp(110px,22vw,330px)),var(--bg) 0)}
+      .hero .mark{width:84px;height:84px;padding:12px;background:#fff;border-radius:22px;margin:0 auto 28px}
+      .hero .lead{color:#222452;max-width:33em;margin-top:22px;font-size:clamp(17px,1.6vw,20px)}
       .hero .meta{font-size:15px;margin-top:18px}
-      .art{background:#fff;color:#171a2e;border-radius:24px;padding:40px 36px 18px}
-      .mark{width:min(320px,64%);margin:0 auto 34px}
-      .slips li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid #d9dcea}
-      .slips b{font-size:18px}
-      .slips p{font-size:15px;line-height:1.5;color:#555a75}
-      .slips i{font-style:normal;font-weight:700;font-size:15px;color:#0d7565;text-align:right}
-      .cap{font-size:14px;color:#555a75;border-top:1px solid #d9dcea;padding-top:12px}
-      
-      .pains{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
-      .pains article{border-top:2px solid var(--ink);padding:26px 0 36px}
-      .pains h3{font-size:clamp(21px,2vw,26px);line-height:1.4;text-wrap:balance}
-      .pains p{color:var(--mute);margin:12px 0}
-      .pains a,.note a,.duo a{color:var(--teal);font-weight:700}
-      
-      .day{margin-top:44px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-      .day li{background:var(--card);border-radius:14px;padding:26px 22px}
-      .day time{font-size:25px;line-height:1.3;color:var(--teal);display:block;margin-bottom:16px}
-      .day p{font-size:16px;color:var(--mute);margin-top:6px}
-      .day .you{background:#222452;color:#fff}.day .you time{color:#50dec1}.day .you p{color:#d4d7f3}
-      
-      @media(prefers-color-scheme:dark){.nav .dark{background:#50dec1;color:#222452}.brand img{background:#fff;border-radius:7px;padding:3px}.day .you{background:#50dec1;color:#222452}.day .you time,.day .you p{color:#222452}}
-      
-      .film{display:grid;grid-template-columns:1fr 2.1fr;gap:48px;align-items:center}
-      .film p{color:#d4d7f3;margin-top:18px}
-      .film video{width:100%;aspect-ratio:8/5;border-radius:14px;background:#0c0d22}
-      
-      .chips{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0 20px}
-      .chips button{font:inherit;font-size:16px;cursor:pointer;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-      .chips button[aria-pressed=true]{background:#50dec1;border-color:#50dec1;color:#222452;font-weight:700}
+
+      .tabs{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto;padding:5px;border-radius:14px;overflow-x:auto;scrollbar-width:none}
+      .tabs::-webkit-scrollbar{display:none}
+      .tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap;position:relative;overflow:hidden}
+      .tabs button:focus-visible{outline:3px solid #222452;outline-offset:-3px}
+      .hero .tabs{margin-top:clamp(40px,5vw,64px);background:#ffffff73}
+      .hero .tabs button:hover{background:#ffffff80}
+      .hero .tabs button[aria-selected=true]{background:#222452;color:#fff}
+      .hero .tabs button i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#50dec1;transform:scaleX(0);transform-origin:0 0}
+      .hero .playing button[aria-selected=true] i{animation:run 7s linear forwards}
+      .hero .playing:hover i{animation-play-state:paused!important}
+      @keyframes run{to{transform:scaleX(1)}}
+      .screen{width:min(1240px,100% - 48px);margin:18px auto 0}
+      .frame{background:#222452;border-radius:clamp(12px,1.6vw,22px);padding:clamp(5px,.7vw,9px);box-shadow:0 30px 70px -24px #22245280}
+      .frame img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:0 0;border-radius:clamp(8px,1.1vw,14px);background:#fff}
+      .screen figcaption{color:var(--mute);text-align:center;font-size:15px;margin-top:18px}
+      .screen figcaption b{color:var(--ink)}
+      [hidden]{display:none!important}
+
+      .pains{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+      .pains article{grid-column:span 4;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+      .pains article p{color:var(--mute);margin:14px 0 22px}
+      .pains .link{margin-top:auto;align-self:start}
+      .pains h3{font-size:21px;line-height:1.42}
+      .pains article:nth-child(1){grid-column:span 7;padding:40px;background:#222452;border-color:#222452;color:#fff}
+      .pains article:nth-child(2){grid-column:span 5;padding:40px}
+      .pains article:nth-child(-n+2) h3{font-size:clamp(23px,2.3vw,30px);line-height:1.36}
+      .pains article:nth-child(1) p{color:#d4d7f3}.pains article:nth-child(1) .link{color:#50dec1}
+      .pains article:nth-child(6){grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr auto;gap:12px 40px;align-items:center;background:var(--soft);border-color:transparent}
+      .pains article:nth-child(6) :is(p,.link){margin:0;align-self:center}
+
+      .team{display:grid;grid-template-columns:1fr 1.08fr;gap:44px;background:#222452;color:#fff;border-radius:28px;padding:clamp(24px,4vw,56px)}
+      .team h2{font-size:clamp(28px,3.3vw,42px)}
+      .team .lead{color:#d4d7f3;margin:16px 0 26px}
+      .roles button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:12px 18px;border-radius:12px;color:#d4d7f3;font-size:15px;line-height:1.55}
+      .roles button b{color:#fff;font-size:16px}.roles button small{font-size:14px}
+      .roles button>span:last-child{grid-column:1/-1}
+      .roles button:hover{background:#2d3064}
+      .roles button[aria-selected=true]{background:#3b3e7c}
+      .roles button:focus-visible{outline:3px solid #50dec1}
+      .team>div:last-child{display:grid}
+      .chat{display:flex;flex-direction:column;background:#fff;color:#171a2e;border-radius:18px;overflow:hidden;min-height:500px}
+      .chat header{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid #d9dcea;font-weight:700}
+      .chat header small{font-weight:400;color:#555a75;margin-left:auto}
+      .chat>div{padding:26px 22px;display:flex;flex-direction:column;gap:18px;flex:1}
+      .chat .me{align-self:flex-end;background:#222452;color:#fff;border-radius:14px 14px 4px 14px;padding:11px 16px;max-width:86%}
+      .chat .it{max-width:94%}
+      .chat .it p+p,.chat .it ul{margin-top:10px}
+      .chat .it li{border:1px solid #d9dcea;border-radius:12px;padding:12px 16px;margin-top:8px;font-size:15px;line-height:1.55}
+      .chat .it li b{display:block}
+      .chat .it li span{color:#555a75}
+      .chat .it em{font-style:normal;display:inline-block;margin-top:14px;background:#eefbf7;color:#0d7565;font-weight:700;font-size:14px;border-radius:8px;padding:5px 12px}
+      .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 40px;margin-top:36px}
+      .trio p{color:var(--mute)}
+      .trio b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+      .day .tabs{margin-top:36px;background:var(--card);border:1px solid var(--line)}
+      .day .tabs button{color:var(--mute)}
+      .day .tabs button:hover{color:var(--ink)}
+      .day .tabs button[aria-selected=true]{background:#222452;color:#fff}
+      @media(prefers-color-scheme:dark){.day .tabs button[aria-selected=true]{background:#50dec1;color:#222452}}
+      .step{display:grid;grid-template-columns:1fr 1.75fr;gap:52px;align-items:center;margin-top:44px}
+      .step time{font-weight:700;color:var(--teal);font-size:16px}
+      .step h3{font-size:clamp(23px,2.2vw,30px);line-height:1.34;margin:8px 0 14px}
+      .step p{color:var(--mute)}
+      .step ul{margin-top:18px}
+      .step li{position:relative;padding:7px 0 7px 26px;font-size:15.5px}
+      .step li::before{content:"";position:absolute;left:3px;top:17px;width:8px;height:8px;border-radius:2px;background:#50dec1}
+      .shot{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+      .shot img{width:100%}
+
+      .film video{width:min(1080px,100%);margin:44px auto 0;aspect-ratio:8/5;border-radius:18px;background:#0c0d22}
+      .film .lead{color:#d4d7f3}
+
+      .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+      .grid article{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+      .grid figure{height:236px;background:#50dec1;padding:22px 0 0 22px;overflow:hidden}
+      .grid figure img{width:100%;height:100%;object-fit:cover;object-position:0 0;border-radius:10px 0 0 0;background:#fff}
+      .grid article>div{padding:24px 26px 28px}
+      .grid article p{color:var(--mute);margin-top:8px;font-size:15.5px}
+
+      .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:920px;margin:36px auto 0}
+      .chips li{border:1px solid var(--line);border-radius:10px;padding:9px 18px;font-size:15.5px;font-weight:600;background:var(--card)}
+      .chips li small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+      .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px;text-align:left}
+      .three div{border-top:2px solid var(--ink);padding-top:18px}
+      .three p{color:var(--mute);margin-top:6px}
+
+      .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+      .filters button{font:inherit;font-size:15px;cursor:pointer;min-height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+      .filters button[aria-pressed=true]{background:#50dec1;border-color:#50dec1;color:#222452;font-weight:700}
+      .sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
       table{width:100%;border-collapse:collapse;text-align:left}
-      th{font-size:15px;color:var(--mute);font-weight:400;padding:12px 24px 12px 0;border-bottom:2px solid var(--ink)}
-      td{padding:16px 24px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px;line-height:1.6}
+      th{font-size:15px;color:var(--mute);font-weight:400;padding:16px 28px;border-bottom:1px solid var(--line)}
+      td{padding:15px 28px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px;line-height:1.6}
+      tbody tr:last-child td{border-bottom:0}
       td:first-child{font-weight:700}
       .checks td{width:33%}.checks td:last-child{color:var(--teal);font-weight:700}
-      .checks tr[hidden]{display:none}
-      
-      .calc{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+
+      .calc{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center;border-radius:28px;padding:clamp(24px,4.4vw,60px)}
+      .calc h2{font-size:clamp(26px,2.9vw,38px)}
       .calc p{margin-top:18px}
       .fields{display:flex;flex-wrap:wrap;gap:20px;margin-top:28px}
       .fields label{font-weight:700}
-      .fields span{align-items:center}
-      .fields label>span:last-child{display:flex;background:#fff;color:#171a2e;border-radius:12px;padding:0 16px;margin-top:6px;gap:6px}
+      .fields label>span:last-child{display:flex;align-items:center;background:#fff;color:#171a2e;border-radius:12px;padding:0 16px;margin-top:6px;gap:6px}
       .fields i{font-style:normal}
       .fields input{font:700 24px/1 "Hako Head",system-ui,sans-serif;width:110px;height:56px;border:0;background:none;color:#171a2e;color-scheme:light}
       .fields input:focus{outline:0}.fields label>span:focus-within{outline:3px solid #222452}
@@ -123,84 +193,75 @@
       .calc dl div:first-child{border:0}
       .calc dd{text-align:right}.calc dd b{display:block;font-size:36px;line-height:1.15;color:#50dec1;font-variant-numeric:tabular-nums}
       .calc small{font-size:14px;color:#c3c7ec}
-      
-      .split{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;align-items:center}
-      .split.rev{grid-template-columns:1fr 1.35fr}
-      .split h2{font-size:clamp(26px,2.7vw,36px)}
-      .split p{margin-top:16px;color:var(--mute)}
-      .split h3{margin-top:28px}
-      .split figure{background:#50dec1;border-radius:18px;padding:26px}
-      .split img{border-radius:8px;width:100%}
-      .steps{counter-reset:s;margin-top:10px}
-      .steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px}
-      .steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:29px;height:29px;border-radius:50%;background:#222452;color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center}
-      @media(prefers-color-scheme:dark){.steps li::before{background:#50dec1;color:#222452}}
-      .facts{margin-top:22px}
-      .facts div{display:grid;grid-template-columns:6.5em 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
-      .facts dt{font-weight:700}.facts dd{color:var(--mute);font-size:16px}
-      
-      .team{margin-top:36px}
-      .team td:nth-child(3){white-space:nowrap;color:var(--mute)}
-      .team td:last-child{padding-right:0}
-      .duo{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:44px}
-      .duo p{color:var(--mute);font-size:16px}
-      .duo b{display:block;color:var(--ink);font-size:19px}
-      
-      .cmp{margin-top:36px;table-layout:fixed}
-      .cmp th:last-child{color:#222452;font-weight:700;font-size:18px;background:#50dec1;border-radius:12px 12px 0 0;padding-left:20px}
-      .cmp td:last-child{background:var(--soft);font-weight:700;padding-left:20px}
+
+      .cmp{table-layout:fixed}
+      .cmp th:last-child{color:#222452;font-weight:700;font-size:17px;background:#50dec1}
+      .cmp td:last-child{background:var(--soft);font-weight:700}
       .cmp td:nth-child(2),.cmp td:nth-child(3){color:var(--mute)}
-      
-      .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:40px 0}
-      .zones div{background:#33366f;border-radius:14px;padding:28px}
+
+      .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:48px 0 16px}
+      .zones div{background:#33366f;border-radius:var(--r);padding:32px}
       .zones div:first-child{background:#50dec1;color:#222452}
-      .zones p{margin-top:10px;font-size:16px}
-      .navy th{color:#c3c7ec;border-color:#fff}.navy td{border-color:#474a86}
-      .who th:not(:first-child){font-size:17px;color:#fff;font-weight:700}
+      .zones p{margin-top:10px}
+      .navy .sheet{background:none;border-color:#474a86}
+      .navy th{color:#fff;font-weight:700;font-size:16px;border-color:#474a86}.navy td{border-color:#474a86}
       .who .no{color:#ffb3a3;font-weight:700}
-      
-      .setup{counter-reset:n;display:grid;grid-template-columns:repeat(5,1fr);gap:26px;margin-top:44px}
-      .setup li{counter-increment:n;border-top:6px solid #50dec1;padding-top:18px}
-      .setup h3::before{content:counter(n) ". "}
-      .setup p{color:var(--mute);font-size:16px;margin-top:6px}
-      
-      .faq{display:grid;grid-template-columns:1fr 2.2fr;gap:48px;align-items:start}
-      details{border-top:1px solid var(--line)}
-      details:last-child{border-bottom:1px solid var(--line)}
-      summary{cursor:pointer;font-weight:700;font-size:18px;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}
+
+      .setup{counter-reset:n;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}
+      .setup li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px}
+      .setup li::before{content:counter(n);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#50dec1;color:#222452;font:700 17px/1 var(--head);margin-bottom:18px}
+      .setup p{color:var(--mute);font-size:15.5px;margin-top:6px}
+
+      .faq{max-width:820px;margin:40px auto 0}
+      details{border-bottom:1px solid var(--line)}
+      summary{cursor:pointer;font-weight:700;font-size:17px;padding:20px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}
       summary::-webkit-details-marker{display:none}
-      summary::after{content:"+";font-size:24px;line-height:1.2;color:var(--teal)}
-      details[open] summary::after{content:"−"}
-      details p{padding-bottom:20px;color:var(--mute);max-width:44em}
-      
-      .last{text-align:center}.last h2{margin-inline:auto;font-size:clamp(32px,4.4vw,56px)}
-      .last .cta{justify-content:center;margin-bottom:26px}
-      .last p{font-size:16px;margin-top:6px}
-      footer{background:#222452;color:#d4d7f3;font-size:15px;padding:28px 0}
-      footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
-      footer span:last-child{display:flex;flex-wrap:wrap;gap:4px 18px}
-      
-      @media(max-width:1080px){.links{display:none}.lang{margin-left:auto}.hero .wrap{grid-template-columns:1fr;gap:24px}
-      .day,.setup{grid-template-columns:1fr 1fr}.film,.calc,.split,.split.rev{grid-template-columns:minmax(0,1fr);gap:32px}.split.rev figure{order:-1}}
+      summary::after{content:"";flex:none;width:9px;height:9px;margin-top:8px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg)}
+      details[open] summary::after{transform:rotate(-135deg);margin-top:13px}
+      details p{padding-bottom:22px;color:var(--mute)}
+
+      .last h2{font-size:clamp(34px,5.4vw,68px);line-height:1.14}
+      .last .cta{margin-bottom:28px}
+      .last p{font-size:15.5px;margin-top:6px}
+      footer{background:#222452;color:#d4d7f3;font-size:15px;padding:64px 0 32px}
+      footer .cols{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:32px 40px}
+      footer .brand{color:#fff;margin-bottom:14px}.brand img{background:#fff;border-radius:7px;padding:3px}
+      footer b{color:#fff;display:block;margin-bottom:10px}
+      footer li{padding:4px 0}
+      footer a{text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
+      footer .copy{border-top:1px solid #474a86;margin-top:44px;padding-top:22px;font-size:14px}
+      @media(prefers-color-scheme:dark){.nav .dark{background:#50dec1;color:#222452}.team,.pains article:nth-child(1){background:#222452}}
+
+      @media(max-width:1080px){.links{display:none}
+      .pair,.team,.step,.calc{grid-template-columns:minmax(0,1fr);gap:28px}.pair{gap:14px;margin-bottom:36px}
+      .pains article,.pains article:nth-child(2){grid-column:span 6}.pains article:nth-child(1){grid-column:1/-1}
+      .pains article:nth-child(2){padding:30px}.pains article:nth-child(2) h3{font-size:21px}
+      .pains article:nth-child(6){grid-column:span 6;display:flex}.pains article:nth-child(6) p{margin:14px 0 22px}.pains article:nth-child(6) .link{margin-top:auto;align-self:start}
+      .grid,.setup{grid-template-columns:1fr 1fr}.step figure{order:-1}.chat{min-height:0}}
       @media(max-width:700px){
-      body{font-size:16px}.nav .wrap{gap:10px}.wrap{width:calc(100% - 36px)}
-      .art{padding:28px 20px 14px;border-radius:18px}.slips li{grid-template-columns:minmax(0,1fr)}.slips i{text-align:left}
-      .hero .lead{font-size:18px}.cta .btn{flex:1 1 auto}
-      .pains,.day,.setup,.duo,.zones,.faq{grid-template-columns:minmax(0,1fr)}.duo{gap:20px}.setup{gap:20px}.faq{gap:20px}
-      .split figure{padding:12px;border-radius:12px}
+      .wrap,.screen{width:calc(100% - 36px)}.nav .wrap{gap:10px}
+      .hero .mark{width:68px;height:68px;border-radius:18px;margin-bottom:22px}
+      .cta .btn{flex:1 1 100%}
+      .tabs{margin-inline:-18px;max-width:none;width:auto;border-radius:0;padding-inline:18px;border-inline:0!important}
+      .frame img{aspect-ratio:4/5;object-fit:cover;object-position:var(--px,24%) 0}
+      .pains{display:flex;flex-direction:column}.pains article,.pains article:nth-child(1){padding:26px 22px}
+      .team{border-radius:22px;margin-inline:-6px}.roles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-24px;padding-inline:24px}
+      .roles button{width:auto;flex:none;padding:10px 16px;background:#2d3064}.roles button small,.roles button>span:last-child{display:none}
+      .trio,.grid,.three,.zones,.setup{grid-template-columns:minmax(0,1fr)}
       .calc dl{padding:6px 20px}.calc dd b{font-size:28px}.fields label{flex:1 1 130px}.fields input{width:100%}
-      .checks thead,.team thead,.cmp thead{display:none}
-      .checks tr,.team tr,.cmp tr{display:block;padding:16px 0;border-bottom:1px solid var(--line)}
-      .checks td,.team td,.cmp td{display:block;width:auto;border:0;padding:3px 0}
-      .checks td:first-child,.team td:first-child,.cmp td:first-child{font-size:18px}
-      .team td:nth-child(3){white-space:normal}
+      .checks thead,.cmp thead{display:none}
+      .checks tr,.cmp tr{display:block;padding:16px 20px;border-bottom:1px solid var(--line)}
+      .checks tr:last-child,.cmp tr:last-child{border:0}
+      .checks td,.cmp td{display:block;width:auto;border:0;padding:3px 0}
+      .checks td:first-child,.cmp td:first-child{font-size:17px}
       .cmp td:last-child{padding:8px 12px;border-radius:8px;margin-top:6px}
       .cmp td:nth-child(2)::before,.cmp td:nth-child(3)::before,.cmp td:nth-child(4)::before{font-weight:400;color:var(--mute)}
       [data-lang=zh] .cmp td:nth-child(2)::before{content:"人工："}[data-lang=zh] .cmp td:nth-child(3)::before{content:"聊天 AI："}
       [data-lang=en] .cmp td:nth-child(2)::before{content:"By hand: "}[data-lang=en] .cmp td:nth-child(3)::before{content:"Chat AI: "}
       .cmp td:nth-child(4)::before{content:"HakoBot: "}
-      .who td{padding-right:10px;font-size:15px}}
-      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+      .who :is(td,th){padding:14px 14px;font-size:15px}
+      footer .cols{grid-template-columns:1fr 1fr}footer .cols>:first-child{grid-column:1/-1}}
+      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .tabs i{display:none}}
     </style>
   </head>
   <body data-lang="zh">
@@ -208,12 +269,11 @@
       <div class="wrap">
         <a class="brand" href="#top"><img src="icon.svg" alt="" width="30" height="30" />HakoBot</a>
         <nav class="links" aria-label="Sections">
-          <a href="#pains"><span class="zh">解决什么</span><span class="en">Problems</span></a>
+          <a href="#ai">AI Bot</a>
+          <a href="#pool"><span class="zh">怎么用</span><span class="en">How it works</span></a>
+          <a href="#features"><span class="zh">功能</span><span class="en">Features</span></a>
           <a href="#rules"><span class="zh">检查规则</span><span class="en">Checks</span></a>
-          <a href="#pool"><span class="zh">功能和用法</span><span class="en">Features</span></a>
           <a href="#security"><span class="zh">数据安全</span><span class="en">Security</span></a>
-          <a href="#start"><span class="zh">怎么开始</span><span class="en">Get started</span></a>
-          <a href="#faq"><span class="zh">常见问题</span><span class="en">FAQ</span></a>
           <a href="manual/"><span class="zh">使用手册</span><span class="en">Manual</span></a>
         </nav>
         <div class="lang" role="group" aria-label="Language">
@@ -225,68 +285,145 @@
     </header>
 
     <main id="top">
-    <section class="hero">
+    <section class="hero center">
       <div class="wrap">
-        <div>
-          <h1><span class="zh">AI 不是插件，<br />是亚马逊运营的底座</span><span class="en">AI isn’t a plug-in. It’s the foundation of your Amazon operations.</span></h1>
-          <p class="lead"><span class="zh">哪个词在白烧钱，哪个产品快断货，哪条广告该加预算：HakoBot 每天把每家店查一遍，带着数字来找你批准。</span><span class="en">Which keyword burns money, which product is about to run out, which campaign deserves more budget: HakoBot checks every store every day and brings you the numbers to approve.</span></p>
-          <div class="cta">
-            <a class="btn dark" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe"><span class="zh">下载 Windows 版</span><span class="en">Download for Windows</span></a>
-            <a class="btn line" href="#video"><span class="zh">看 4 分钟演示</span><span class="en">Watch the 4-minute tour</span></a>
-          </div>
-          <p class="meta"><span class="zh">免费试用 3 天，邮箱注册即可 · 版本 0.7.6 · Windows 10/11</span><span class="en">Free for 3 days, sign up with your email · Version 0.7.6 · Windows 10/11</span></p>
+        <img class="mark" src="icon.svg" width="84" height="84" alt="HakoBot" />
+        <h1><span class="zh">AI 不是插件，<br />是亚马逊运营的底座</span><span class="en">AI isn’t a <span style="white-space:nowrap">plug-in</span>. It’s the foundation of your Amazon operations.</span></h1>
+        <p class="lead"><span class="zh">哪个词在白烧钱，哪个产品快断货，哪条广告该加预算：HakoBot 每天把每家店查一遍，带着数字来找你批准。</span><span class="en">Which keyword burns money, which product is about to run out, which campaign deserves more budget: HakoBot checks every store every day and brings you the numbers to approve.</span></p>
+        <div class="cta"><a class="btn dark" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg><span class="zh">下载 Windows 版</span><span class="en">Download for Windows</span></a><a class="btn line" href="#video"><span class="zh">看 4 分钟演示</span><span class="en">Watch the 4-minute tour</span></a></div>
+        <p class="meta"><span class="zh">免费试用 3 天，邮箱注册即可 · 版本 0.7.6 · Windows 10/11</span><span class="en">Free for 3 days, sign up with your email · Version 0.7.6 · Windows 10/11</span></p>
+        <div class="tabs playing" role="tablist" aria-label="Screens" data-tabs="s">
+          <button type="button" role="tab" id="s-t0" aria-controls="s-p0" aria-selected="true"><span class="zh">今日总览</span><span class="en">Today</span><i></i></button>
+          <button type="button" role="tab" id="s-t1" aria-controls="s-p1" aria-selected="false" tabindex="-1"><span class="zh">动作池</span><span class="en">Action pool</span><i></i></button>
+          <button type="button" role="tab" id="s-t2" aria-controls="s-p2" aria-selected="false" tabindex="-1"><span class="zh">备货建议</span><span class="en">Restock</span><i></i></button>
+          <button type="button" role="tab" id="s-t3" aria-controls="s-p3" aria-selected="false" tabindex="-1"><span class="zh">数据看板</span><span class="en">Dashboard</span><i></i></button>
+          <button type="button" role="tab" id="s-t4" aria-controls="s-p4" aria-selected="false" tabindex="-1"><span class="zh">AI 画布</span><span class="en">AI canvas</span><i></i></button>
         </div>
-        <div class="art">
-          <img class="mark" src="icon.svg" width="320" height="320" alt="HakoBot" />
-          <ul class="slips">
-            <li><div><b>phone stand metal</b><p><span class="zh">14 天点了 193 次，花 $212.30，0 单</span><span class="en">193 clicks in 14 days, $212.30, 0 orders</span></p></div><i><span class="zh">暂停这个投放</span><span class="en">Pause this target</span></i></li>
-            <li><div><b><span class="zh">LED 台灯</span><span class="en">LED desk lamp</span></b><p><span class="zh">可售 0 件，广告还没停</span><span class="en">0 in stock, ads still running</span></p></div><i><span class="zh">暂停广告，安排补货</span><span class="en">Pause ads, restock</span></i></li>
-            <li><div><b>desk lamp usb</b><p><span class="zh">ACoS 45.5%，这个阶段的上限是 25%</span><span class="en">ACoS 45.5%, the cap here is 25%</span></p></div><i><span class="zh">先查站外，再降价</span><span class="en">Check off-site, then lower</span></i></li>
-          </ul>
-          <p class="cap"><span class="zh">示例店铺数据</span><span class="en">Sample store data</span></p>
-        </div>
+      </div>
+      <div class="screen">
+        <figure id="s-p0" role="tabpanel" aria-labelledby="s-t0"><div class="frame"><img src="screenshots/app-overview.webp" width="1800" height="1125" fetchpriority="high" style="--px:24%" alt="HakoBot 总览：店铺近期数据和按优先级分组的检查结果" /></div><figcaption><span class="zh"><b>打开就知道先处理什么。</b>每次检查的结果按需要处理、需要复核、继续观察分好组</span><span class="en"><b>Know what to handle first.</b> Every check sorts findings into act now, review and watch</span></figcaption></figure>
+        <figure id="s-p1" role="tabpanel" aria-labelledby="s-t1" hidden><div class="frame"><img src="screenshots/app-actions.webp" width="1800" height="1125" loading="lazy" style="--px:36%" alt="HakoBot 动作池：按广告活动和广告组排列的亚马逊广告建议" /></div><figcaption><span class="zh"><b>改之前先看依据。</b>建议按广告活动和广告组排好，点一行就能看原因和预期影响</span><span class="en"><b>See the evidence first.</b> Proposals sit under their campaign and ad group; click a row for the reason and expected impact</span></figcaption></figure>
+        <figure id="s-p2" role="tabpanel" aria-labelledby="s-t2" hidden><div class="frame"><img src="screenshots/app-restock.webp" width="1800" height="1125" loading="lazy" style="--px:36%" alt="HakoBot 备货建议：每个商品的可售天数、建议发货和采购数量" /></div><figcaption><span class="zh"><b>还能卖几天，该发多少货。</b>每个商品都给出最晚动手的日期，算式可以点开核对</span><span class="en"><b>Days left and how much to ship.</b> Each product gets a latest day to act, with the full sum one click away</span></figcaption></figure>
+        <figure id="s-p3" role="tabpanel" aria-labelledby="s-t3" hidden><div class="frame"><img src="screenshots/app-dash.webp" width="1800" height="1125" loading="lazy" style="--px:30%" alt="HakoBot 数据看板：亚马逊店铺销售额、订单、广告花费和 ACoS 走势" /></div><figcaption><span class="zh"><b>所有店铺的账，一页看完。</b>销售、广告、ACoS、TACoS 都和上一周期对比</span><span class="en"><b>All your stores on one page.</b> Sales, ads, ACoS and TACoS against the previous period</span></figcaption></figure>
+        <figure id="s-p4" role="tabpanel" aria-labelledby="s-t4" hidden><div class="frame"><img src="screenshots/app-canvas.webp" width="1800" height="1125" loading="lazy" style="--px:40%" alt="HakoBot 画布：由产品主图连出场景图和短视频" /></div><figcaption><span class="zh"><b>主图、场景图、短视频，在一块画布上做完。</b>你点“生成”，才会调用模型</span><span class="en"><b>Main images, scenes and short video on one canvas.</b> Nothing calls a model until you press Generate</span></figcaption></figure>
       </div>
     </section>
 
     <section id="pains">
       <div class="wrap">
-        <h2><span class="zh">你的团队，是不是也卡在这几件事上</span><span class="en">Is your team stuck on these too?</span></h2>
+        <div class="pair"><h2><span class="zh">你的团队，是不是也卡在这几件事上</span><span class="en">Is your team stuck on these too?</span></h2><p class="lead"><span class="zh">做亚马逊的人每天都在说的六句话，和 HakoBot 的做法。</span><span class="en">Six things Amazon sellers say every day, and what HakoBot does about them.</span></p></div>
         <div class="pains">
-          <article><h3><span class="zh">“广告费天天在烧，哪些词是白花的？”</span><span class="en">“Ads burn money every day. Which terms are waste?”</span></h3><p><span class="zh">每个投放、每个搜索词都算一遍零单花费。单看都只花了几美元的词，如果共用一个不出单的词根，也会合起来揪出来。</span><span class="en">Zero-order spend is worked out for every target and search term. Terms that each cost a few dollars but share a word root that never sells are added up and flagged together.</span></p><a href="#rules"><span class="zh">看它查哪些事</span><span class="en">See what it checks</span></a></article>
-          <article><h3><span class="zh">“ACoS 看着还行，月底一算没赚钱”</span><span class="en">“ACoS looks fine, but the month ends without profit”</span></h3><p><span class="zh">止血线不看统一的 ACoS，看每个产品自己的单件毛利。出了单但每单广告费超过毛利的投放，会单独列给你。</span><span class="en">Stop lines follow each product’s own unit margin, not one ACoS for all. Targets that sell but cost more per order than the margin are listed separately.</span></p><a href="#ads-loop"><span class="zh">算算你的止血线</span><span class="en">Work out your stop line</span></a></article>
-          <article><h3><span class="zh">“断货了广告还在跑，补货总慢一步”</span><span class="en">“Out of stock, ads still running, restock always late”</span></h3><p><span class="zh">断货了还在卖或还在投的产品，每次检查都会列出来。店铺选“稳态”库存模式后，可售不足 14 天也会提醒你先别放量。</span><span class="en">Products still selling or advertised while out of stock are listed at every check. With the steady stock mode on, it also warns you not to scale under 14 days of cover.</span></p><a href="#rules"><span class="zh">看库存规则</span><span class="en">See the stock rules</span></a></article>
-          <article><h3><span class="zh">“店铺一多，光导表对数就要半天”</span><span class="en">“With this many stores, exports alone take half a day”</span></h3><p><span class="zh">领星 Key 粘贴一次，店铺、商品、库存、销售和广告每天 08:00 自动更新，更新完自动重新检查。</span><span class="en">Paste your Lingxing key once. Stores, products, stock, sales and ads refresh at 08:00 every day, and the checks run again by themselves.</span></p><a href="#data"><span class="zh">看能接哪些数据</span><span class="en">See the data sources</span></a></article>
-          <article><h3><span class="zh">“老运营一走，打法也跟着走了”</span><span class="en">“When a senior operator leaves, the playbook leaves too”</span></h3><p><span class="zh">30 多条运营规则写在程序里，每家店的目标和阈值都存着。新人和老手用同一套标准，每个决定都有记录。</span><span class="en">More than 30 operating rules live in the app, with targets and thresholds saved per store. New and senior people work to the same standard, and every decision is on record.</span></p><a href="#pool"><span class="zh">看审批和记录</span><span class="en">See approvals and records</span></a></article>
-          <article><h3><span class="zh">“想让 AI 调广告，又怕它乱改”</span><span class="en">“I want AI on my ads, but not guessing with my money”</span></h3><p><span class="zh">AI 只能提建议，还得过 6 道由程序判定的门禁。批准和授权只有你能点，领星默认只读。</span><span class="en">AI can only propose, and only after six gates judged by the app. Approving and authorizing are yours alone, and Lingxing is read-only by default.</span></p><a href="#security"><span class="zh">看权限怎么分</span><span class="en">See who can do what</span></a></article>
+          <article><h3><span class="zh">“广告费天天在烧，哪些词是白花的？”</span><span class="en">“Ads burn money every day. Which terms are waste?”</span></h3><p><span class="zh">每个投放、每个搜索词都算一遍零单花费。单看都只花了几美元的词，如果共用一个不出单的词根，也会合起来揪出来。</span><span class="en">Zero-order spend is worked out for every target and search term. Terms that each cost a few dollars but share a word root that never sells are added up and flagged together.</span></p><a class="link" href="#rules"><span class="zh">看它查哪些事</span><span class="en">See what it checks</span></a></article>
+          <article><h3><span class="zh">“ACoS 看着还行，月底一算没赚钱”</span><span class="en">“ACoS looks fine, but the month ends without profit”</span></h3><p><span class="zh">止血线看每个产品自己的单件毛利，不用一个 ACoS 管所有产品。每单广告费超过毛利的投放，会单独列给你。</span><span class="en">Stop lines follow each product’s own unit margin, not one ACoS for all. Targets that cost more per order than the margin are listed separately.</span></p><a class="link" href="#ads-loop"><span class="zh">算算你的止血线</span><span class="en">Work out your stop line</span></a></article>
+          <article><h3><span class="zh">“断货了广告还在跑，补货总慢一步”</span><span class="en">“Out of stock, ads still running, restock always late”</span></h3><p><span class="zh">断货还在投的产品，每次检查都会列出来。备货建议算好每个商品最晚哪天要发货。</span><span class="en">Products still advertised while out of stock are listed at every check, and Restock works out the latest day to ship each one.</span></p><a class="link" href="#features"><span class="zh">看备货建议</span><span class="en">See restock</span></a></article>
+          <article><h3><span class="zh">“店铺一多，光导表对数就要半天”</span><span class="en">“With this many stores, exports alone take half a day”</span></h3><p><span class="zh">领星 Key 粘贴一次，店铺、商品、库存、销售和广告每天 08:00 自动更新，更新完自动重新检查。</span><span class="en">Paste your Lingxing key once. Stores, products, stock, sales and ads refresh at 08:00 every day, and the checks run again by themselves.</span></p><a class="link" href="#data"><span class="zh">看能接哪些数据</span><span class="en">See the data sources</span></a></article>
+          <article><h3><span class="zh">“老运营一走，打法也跟着走了”</span><span class="en">“When a senior operator leaves, the playbook leaves too”</span></h3><p><span class="zh">30 多条运营规则写在程序里，每家店的目标和阈值都存着。新人和老手用同一套标准，每个决定都有记录。</span><span class="en">More than 30 operating rules live in the app, with targets saved per store. New and senior people work to the same standard, and every decision is on record.</span></p><a class="link" href="#pool"><span class="zh">看审批和记录</span><span class="en">See approvals</span></a></article>
+          <article><h3><span class="zh">“想让 AI 调广告，又怕它乱改”</span><span class="en">“I want AI on my ads, but not guessing with my money”</span></h3><p><span class="zh">AI 只能提建议，还得过 6 道由程序判定的门禁。批准和授权只有你能点，领星默认只读。</span><span class="en">AI can only propose, and only after six gates judged by the app. Approving and authorizing are yours alone, and Lingxing is read-only by default.</span></p><a class="link" href="#security"><span class="zh">看权限怎么分</span><span class="en">See who can do what</span></a></article>
         </div>
       </div>
     </section>
 
-    <section id="flow" class="soft">
+    <section id="ai" style="padding-top:0">
       <div class="wrap">
-        <h2><span class="zh">用上之后，一天是这样过的</span><span class="en">What a day looks like</span></h2>
-        <ol class="day">
-          <li><time>06:00</time><h3><span class="zh">Bot 先巡店</span><span class="en">Bots patrol first</span></h3><p><span class="zh">巡检主控按运营手册逐店检查，每条发现都要给结论</span><span class="en">The patrol lead works through each store by the playbook and decides on every finding</span></p></li>
-          <li><time>08:00</time><h3><span class="zh">数据更新</span><span class="en">Data refreshes</span></h3><p><span class="zh">领星同步最新数据，所有规则自动重跑一遍</span><span class="en">Lingxing syncs the latest data and every rule runs again</span></p></li>
-          <li class="you"><time><span class="zh">你上班</span><span class="en">You arrive</span></time><h3><span class="zh">看动作池，批几条</span><span class="en">Review the action pool</span></h3><p><span class="zh">每条写着依据和预期影响。认同就批准，不认同就驳回写理由</span><span class="en">Each proposal shows evidence and expected impact. Approve it, or reject it with a reason</span></p></li>
-          <li><time>10:00 / 16:00</time><h3><span class="zh">执行你授权的</span><span class="en">Apply what you authorized</span></h3><p><span class="zh">Bot 先查现状再改，改完回读核对；也可以导出表格自己上传</span><span class="en">A bot checks the current state, changes it and reads it back; or export a sheet and upload it yourself</span></p></li>
-          <li><time><span class="zh">第 3、7、14 天</span><span class="en">Day 3, 7, 14</span></time><h3><span class="zh">回头看效果</span><span class="en">Check the result</span></h3><p><span class="zh">到期提醒复查，变差的标出来考虑回滚</span><span class="en">Reviews come due on their own, and changes that made things worse are marked for rollback</span></p></li>
-        </ol>
+        <div class="team">
+          <div>
+            <h2><span class="zh">给每个岗位<br />配一个 AI 同事</span><span class="en">An AI teammate for every role</span></h2>
+            <p class="lead"><span class="zh">选个模板就能上岗，自带运营技能和店铺数据。用你已有的 Claude 或 ChatGPT 订阅，不用另买接口额度。</span><span class="en">Pick a template and it’s ready, with skills and store data built in. It runs on the Claude or ChatGPT plan you already have, with no separate API budget.</span></p>
+            <div class="roles" role="tablist" aria-label="Bots" data-tabs="r">
+              <button type="button" role="tab" id="r-t0" aria-controls="r-p0" aria-selected="true"><b><span class="zh">巡检主控</span><span class="en">Patrol lead</span></b><small><span class="zh">每天 06:00</span><span class="en">Daily, 06:00</span></small><span><span class="zh">巡检所有店铺，把要你批准的整理出来</span><span class="en">Patrols every store and collects what needs approval</span></span></button>
+              <button type="button" role="tab" id="r-t1" aria-controls="r-p1" aria-selected="false" tabindex="-1"><b><span class="zh">广告优化师</span><span class="en">Ads optimizer</span></b><small><span class="zh">每周一 09:00</span><span class="en">Mondays, 09:00</span></small><span><span class="zh">止血、否定、收割和放量</span><span class="en">Stop losses, negatives, harvesting, scaling</span></span></button>
+              <button type="button" role="tab" id="r-t2" aria-controls="r-p2" aria-selected="false" tabindex="-1"><b><span class="zh">关键词研究员</span><span class="en">Keyword researcher</span></b><small><span class="zh">随叫随到</span><span class="en">On demand</span></small><span><span class="zh">找值得投的词，检查 Listing 有没有写到</span><span class="en">Finds terms worth bidding on and checks listing coverage</span></span></button>
+              <button type="button" role="tab" id="r-t3" aria-controls="r-p3" aria-selected="false" tabindex="-1"><b><span class="zh">Listing 文案师</span><span class="en">Listing copywriter</span></b><small><span class="zh">随叫随到</span><span class="en">On demand</span></small><span><span class="zh">按各站点规则起草标题、五点和后台搜索词</span><span class="en">Drafts titles, bullets and backend terms to each marketplace’s rules</span></span></button>
+              <button type="button" role="tab" id="r-t4" aria-controls="r-p4" aria-selected="false" tabindex="-1"><b><span class="zh">合规审核员</span><span class="en">Compliance reviewer</span></b><small><span class="zh">随叫随到</span><span class="en">On demand</span></small><span><span class="zh">发出前按亚马逊政策检查 Listing 和索评消息</span><span class="en">Checks listings and review requests against Amazon policy</span></span></button>
+              <button type="button" role="tab" id="r-t5" aria-controls="r-p5" aria-selected="false" tabindex="-1"><b><span class="zh">利润核算员</span><span class="en">Profit analyst</span></b><small><span class="zh">每月 1 日 09:00</span><span class="en">Monthly on the 1st, 09:00</span></small><span><span class="zh">算扣掉费用、头程和广告后的利润</span><span class="en">Profit after fees, freight and ads</span></span></button>
+            </div>
+          </div>
+          <div>
+          <div class="chat" id="r-p0" role="tabpanel" aria-labelledby="r-t0"><header><span class="zh">巡检主控</span><span class="en">Patrol lead</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">今天哪几条最该先批？</span><span class="en">Which ones should I approve first today?</span></p><div class="it"><p><span class="zh">先批这两条，钱是现在就在花的：</span><span class="en">These two first. They are costing you right now:</span></p><ul><li><b>phone stand metal</b><span><span class="zh">14 天点了 193 次，花 $212.30，0 单。建议暂停这个投放</span><span class="en">193 clicks in 14 days, $212.30, 0 orders. Pause this target</span></span></li><li><b><span class="zh">LED 台灯</span><span class="en">LED desk lamp</span></b><span><span class="zh">可售 0 件，广告还在投。建议先停，到货后恢复</span><span class="en">0 in stock with ads running. Pause, then resume when stock lands</span></span></li></ul><em><span class="zh">已放进动作池，等你批准</span><span class="en">In the action pool, waiting for you</span></em></div></div></div>
+          <div class="chat" id="r-p1" role="tabpanel" aria-labelledby="r-t1" hidden><header><span class="zh">广告优化师</span><span class="en">Ads optimizer</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">phone stand metal 这个词要不要留？</span><span class="en">Should I keep “phone stand metal”?</span></p><div class="it"><p><span class="zh">建议停。它是核心词，但已经过了最终线：</span><span class="en">I’d stop it. It is a core keyword, but it is past the final line:</span></p><ul><li><b><span class="zh">193 次点击，0 单</span><span class="en">193 clicks, 0 orders</span></b><span><span class="zh">核心词的停止线是 25 次点击</span><span class="en">The stop line for a core keyword is 25 clicks</span></span></li><li><b><span class="zh">花了 $212.30</span><span class="en">$212.30 spent</span></b><span><span class="zh">暂停后，每两周大约少花这么多</span><span class="en">Pausing saves about this much every two weeks</span></span></li></ul><em><span class="zh">批准后，这个投放锁定 7 天</span><span class="en">Once approved, the target locks for 7 days</span></em></div></div></div>
+          <div class="chat" id="r-p2" role="tabpanel" aria-labelledby="r-t2" hidden><header><span class="zh">关键词研究员</span><span class="en">Keyword researcher</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">哪些出单词还没写进标题和五点？</span><span class="en">Which selling terms are missing from the title and bullets?</span></p><div class="it"><p><span class="zh">手机支架这款少写了一个：</span><span class="en">One is missing from the phone stand:</span></p><ul><li><b>phone holder for desk</b><span><span class="zh">近 30 天一直在出单，标题和五点里都没有。建议加进第 2 条五点</span><span class="en">Sold steadily for 30 days, but it’s in neither the title nor the bullets. Add it to bullet 2</span></span></li></ul><p><span class="zh">要我把这一条改好给你看吗？</span><span class="en">Want me to draft that bullet?</span></p></div></div></div>
+          <div class="chat" id="r-p3" role="tabpanel" aria-labelledby="r-t3" hidden><header><span class="zh">Listing 文案师</span><span class="en">Listing copywriter</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">给这款台灯写一版美国站五点</span><span class="en">Write US bullets for this desk lamp</span></p><div class="it"><p><span class="zh">先看第 1 条，风格合适我再写完：</span><span class="en">Here is bullet 1. If the tone works, I’ll write the rest:</span></p><ul><li><b>CHARGE WHILE YOU WORK</b><span>Built-in USB port keeps your phone powered beside your laptop, with no extra adapter on the desk.</span></li></ul><em><span class="zh">发布前可以交给合规审核员过一遍</span><span class="en">The compliance reviewer can check it before you publish</span></em></div></div></div>
+          <div class="chat" id="r-p4" role="tabpanel" aria-labelledby="r-t4" hidden><header><span class="zh">合规审核员</span><span class="en">Compliance reviewer</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">这封索评消息能不能发？</span><span class="en">Is this review request safe to send?</span></p><div class="it"><p><span class="zh">先别发，有一句会违规：</span><span class="en">Hold it. One line breaks the rules:</span></p><ul><li><b><span class="zh">“给五星就送配件”</span><span class="en">“Free accessory for five stars”</span></b><span><span class="zh">用好处换评价，亚马逊不允许</span><span class="en">Amazon doesn’t allow rewards for reviews</span></span></li><li><b><span class="zh">可以改成</span><span class="en">Say this instead</span></b><span><span class="zh">“欢迎分享你的真实使用感受”</span><span class="en">“We’d love to hear your honest experience”</span></span></li></ul></div></div></div>
+          <div class="chat" id="r-p5" role="tabpanel" aria-labelledby="r-t5" hidden><header><span class="zh">利润核算员</span><span class="en">Profit analyst</span><small><span class="zh">示例对话</span><span class="en">Sample chat</span></small></header><div><p class="me"><span class="zh">哪个产品是靠广告在亏钱？</span><span class="en">Which product loses money because of ads?</span></p><div class="it"><p><span class="zh">按你填的单件毛利看，是 LED 台灯：</span><span class="en">Going by the unit margins you entered, the LED desk lamp:</span></p><ul><li><b><span class="zh">每单广告费 $14.60</span><span class="en">$14.60 ad cost per order</span></b><span><span class="zh">单件毛利 $11.00，每个广告单亏 $3.60</span><span class="en">$11.00 unit margin, so each ad order loses $3.60</span></span></li></ul><p><span class="zh">先把点击价降到能承受的范围，再看转化。</span><span class="en">Bring the click price into range first, then look at conversion.</span></p></div></div></div>
+          </div>
+        </div>
+        <div class="trio">
+          <p><b><span class="zh">分店铺、分人管</span><span class="en">Split by store and person</span></b><span class="zh">每个 Bot 可以只管几家店、几个负责人的产品，不会弄混店铺。</span><span class="en">Limit a bot to certain stores and operators, so stores never get mixed up.</span></p>
+          <p><b><span class="zh">拉个群一起干</span><span class="en">Put them in one group</span></b><span class="zh">把几个 Bot 拉进同一个群，给一个目标。它们自己分工，最后给你一份答复。</span><span class="en">Add several bots to a group with one goal. They split the work and come back with one answer.</span></p>
+          <p><b><span class="zh">有事主动说</span><span class="en">It speaks up</span></b><span class="zh">发现新的断货、零单花费或 ACoS 超标，Bot 会在聊天里告诉你，并弹出桌面通知。</span><span class="en">When stock runs out, spend brings no orders or ACoS goes over target, the bot tells you in chat and on the desktop.</span></p>
+        </div>
       </div>
     </section>
 
-    <section id="video" class="navy">
-      <div class="wrap film">
-        <div><h2><span class="zh">真实界面，走一遍完整流程</span><span class="en">The real app, start to finish</span></h2><p><span class="zh">总览、巡检、动作池、数据、Bot、画布和自动化，3 分 46 秒看完。画面里的店铺、商品和人名都是示例。</span><span class="en">Overview, patrols, action pool, data, bots, canvas and automations in 3 minutes 46 seconds. Stores, products and names are samples.</span></p></div>
+    <section id="pool" class="soft day">
+      <div class="wrap">
+        <div class="center"><h2><span class="zh">用上之后，一天是这样过的</span><span class="en">What a day looks like</span></h2><p class="lead"><span class="zh">从发现问题到看到效果，每一步都有人负责、有记录。</span><span class="en">From spotting a problem to seeing the result, every step has an owner and a record.</span></p></div>
+        <div class="tabs" role="tablist" aria-label="Day" data-tabs="d">
+          <button type="button" role="tab" id="d-t0" aria-controls="d-p0" aria-selected="true"><span class="zh">Bot 巡店</span><span class="en">Patrol</span></button>
+          <button type="button" role="tab" id="d-t1" aria-controls="d-p1" aria-selected="false" tabindex="-1"><span class="zh">更新数据</span><span class="en">Refresh</span></button>
+          <button type="button" role="tab" id="d-t2" aria-controls="d-p2" aria-selected="false" tabindex="-1"><span class="zh">批动作池</span><span class="en">Approve</span></button>
+          <button type="button" role="tab" id="d-t3" aria-controls="d-p3" aria-selected="false" tabindex="-1"><span class="zh">执行</span><span class="en">Apply</span></button>
+          <button type="button" role="tab" id="d-t4" aria-controls="d-p4" aria-selected="false" tabindex="-1"><span class="zh">复查</span><span class="en">Review</span></button>
+        </div>
+        <div class="step" id="d-p0" role="tabpanel" aria-labelledby="d-t0"><div><time><span class="zh">06:00</span><span class="en">06:00</span></time><h3><span class="zh">你还没上班，店已经查过一遍</span><span class="en">Checked before you start work</span></h3><p><span class="zh">巡检主控按运营手册逐店检查，每条发现都要给出结论，不会跳过。</span><span class="en">The patrol lead works through each store by the playbook and decides on every finding.</span></p><ul><li><span class="zh">数据缺失或过期时，只说“缺数据”，不硬下结论</span><span class="en">When data is missing or stale it says so instead of guessing</span></li><li><span class="zh">超出负责范围的店铺，查询和写入都会被拦下</span><span class="en">Stores outside a bot’s range are blocked, for reading and writing</span></li></ul></div><figure class="shot"><img src="screenshots/step-patrol.webp" width="1300" height="765" loading="lazy" alt="HakoBot Bot 巡店" /></figure></div>
+        <div class="step" id="d-p1" role="tabpanel" aria-labelledby="d-t1" hidden><div><time><span class="zh">08:00</span><span class="en">08:00</span></time><h3><span class="zh">数据自己更新，不用逐个后台导表</span><span class="en">Data arrives without exporting a thing</span></h3><p><span class="zh">领星同步最新的库存、销售和广告，所有规则跟着重跑一遍。</span><span class="en">Lingxing syncs the latest stock, sales and ads, and every rule runs again.</span></p><ul><li><span class="zh">粘贴一次 Key，先拉近 30 天，之后每天更新</span><span class="en">Paste the key once: 30 days come in, then it updates daily</span></li><li><span class="zh">同一平台可以接多个账号</span><span class="en">Several accounts per platform</span></li></ul></div><figure class="shot"><img src="screenshots/step-access.webp" width="1300" height="570" loading="lazy" alt="HakoBot 更新数据" /></figure></div>
+        <div class="step" id="d-p2" role="tabpanel" aria-labelledby="d-t2" hidden><div><time><span class="zh">你上班</span><span class="en">You arrive</span></time><h3><span class="zh">改广告之前，依据先摆在你面前</span><span class="en">See the evidence before anything changes</span></h3><p><span class="zh">每条建议都有对象、动作、依据、阈值和预期影响，还有一句白话说明。缺一项就进不了动作池。</span><span class="en">Every proposal has a target, action, evidence, threshold and expected impact, plus one plain sentence. Miss one and it never reaches the pool.</span></p><ul><li><span class="zh">点一行看依据，认同就批准</span><span class="en">Click a row for its evidence, then approve</span></li><li><span class="zh">不认同就写理由驳回，AI 下次会看到</span><span class="en">Or reject with a reason the AI will see next time</span></li></ul></div><figure class="shot"><img src="screenshots/step-pool.webp" width="1300" height="765" loading="lazy" alt="HakoBot 批动作池" /></figure></div>
+        <div class="step" id="d-p3" role="tabpanel" aria-labelledby="d-t3" hidden><div><time><span class="zh">10:00 / 16:00</span><span class="en">10:00 / 16:00</span></time><h3><span class="zh">只执行你授权的，改完再核对一遍</span><span class="en">Only what you authorized, then read back</span></h3><p><span class="zh">Bot 先查现状再改，改完回读核对，失败会退回给你。也可以导出表格自己上传。</span><span class="en">A bot checks the current state, changes it and reads it back; failures return to you. Or export a sheet and upload it yourself.</span></p><ul><li><span class="zh">领星默认只读，要你给写入权限才能改</span><span class="en">Lingxing is read-only until you grant write access</span></li><li><span class="zh">改过的对象锁 7 天，避免反复调</span><span class="en">A changed item locks for 7 days, so nobody keeps tweaking it</span></li></ul></div><figure class="shot"><img src="screenshots/step-apply.webp" width="1300" height="612" loading="lazy" alt="HakoBot 执行" /></figure></div>
+        <div class="step" id="d-p4" role="tabpanel" aria-labelledby="d-t4" hidden><div><time><span class="zh">第 3、7、14 天</span><span class="en">Day 3, 7, 14</span></time><h3><span class="zh">改完不算完，到期提醒你看效果</span><span class="en">It isn’t done until you’ve seen the result</span></h3><p><span class="zh">第 3、7、14 天提醒复查，变差的标出来考虑回滚。</span><span class="en">Reviews come due on day 3, 7 and 14, and changes that made things worse are marked for rollback.</span></p><ul><li><span class="zh">谁提的、谁批的、什么时候改的，都查得到</span><span class="en">Who proposed it, who approved it and when are all on record</span></li></ul></div><figure class="shot"><img src="screenshots/step-audit.webp" width="1300" height="688" loading="lazy" alt="HakoBot 复查" /></figure></div>
+      </div>
+    </section>
+
+    <section id="video" class="navy film center">
+      <div class="wrap">
+        <h2><span class="zh">真实界面，走一遍完整流程</span><span class="en">The real app, start to finish</span></h2>
+        <p class="lead"><span class="zh">总览、巡检、动作池、数据、Bot、画布和自动化，3 分 46 秒看完。画面里的店铺、商品和人名都是示例；动作池后来换了新版式。</span><span class="en">Overview, patrols, action pool, data, bots, canvas and automations in 3 minutes 46 seconds. Stores, products and names are samples; the action pool has a newer layout now.</span></p>
         <video src="video/hakobot-demo.mp4?v=20261227" poster="video/hakobot-demo-poster.jpg?v=20261227" width="1440" height="900" controls playsinline preload="none" aria-label="HakoBot 功能演示 / feature tour"></video>
       </div>
     </section>
 
-    <section id="amazon">
+    <section id="features">
       <div class="wrap">
-        <h2 id="rules"><span class="zh">每天替你查的事，一条一条写清楚</span><span class="en">Everything it checks for you, spelled out</span></h2>
-        <p class="lead"><span class="zh">这些是默认规则，目标 ACoS、调价幅度、冷却天数等可以按店铺改。M 是单件广告前毛利。</span><span class="en">These are the defaults. Target ACoS, bid steps, cooldown and more can be set per store. M is the unit margin before ads.</span></p>
-        <div class="chips" role="group" aria-label="Filter">
+        <div class="center"><h2><span class="zh">运营每天要用的，都在一个窗口里</span><span class="en">Everything the day needs, in one window</span></h2></div>
+        <div class="grid">
+          <article><figure><img src="screenshots/card-restock.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">备货建议</span><span class="en">Restock</span></h3><p><span class="zh">按 7、14、30 天日均销量，算出还能卖几天、该发多少货、采购多少。它只给建议，不会下单。</span><span class="en">Uses 7, 14 and 30-day sales to work out days left, how much to ship and how much to order. It advises only and never places an order.</span></p></div></article>
+          <article><figure><img src="screenshots/card-operators.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">只看我负责的</span><span class="en">Just my listings</span></h3><p><span class="zh">按 Listing 负责人筛选整个业务页，团队里每个人只处理自己名下的产品。</span><span class="en">Filter every business page by listing operator, so each person works only on their own products.</span></p></div></article>
+          <article><figure><img src="screenshots/card-canvasc.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">主图和短视频</span><span class="en">Images and video</span></h3><p><span class="zh">放进产品图，对画布助手说“做三张场景图和一段 6 秒视频”，它搭好流程，你来点生成。</span><span class="en">Add a product photo and ask for “three scenes and a 6-second video”. The assistant builds the flow; you press Generate.</span></p></div></article>
+          <article><figure><img src="screenshots/card-auto.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">到点自己跑</span><span class="en">Runs on schedule</span></h3><p><span class="zh">每日巡检、到期复查、每周广告周报有现成模板，选好时间就行。</span><span class="en">Daily patrols, due reviews and weekly ad reports come as templates. Just pick a time.</span></p></div></article>
+          <article><figure><img src="screenshots/card-channels.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">在 Telegram、飞书里找它</span><span class="en">Reach it in Telegram or Feishu</span></h3><p><span class="zh">接上你自己的机器人，在群里或私信里直接问 Bot。电脑开着 HakoBot 就能收到。</span><span class="en">Connect your own bot and ask in a group or direct message, as long as HakoBot is open on your computer.</span></p></div></article>
+          <article><figure><img src="screenshots/card-products.webp" width="720" height="428" loading="lazy" alt="" /></figure><div><h3><span class="zh">一品一套账</span><span class="en">Every product has its own numbers</span></h3><p><span class="zh">成本、头程、负责人和首单日期分开记，每个产品按自己的毛利和阶段判断。</span><span class="en">Cost, freight, operator and first ad order are kept per product, so each is judged by its own margin and stage.</span></p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="center" style="padding-top:0">
+      <div class="wrap">
+        <h2><span class="zh">接你已经在用的工具</span><span class="en">Works with the tools you already use</span></h2>
+        <ul class="chips">
+          <li><span class="zh">领星 ERP</span><span class="en">Lingxing ERP</span></li>
+          <li><span class="zh">赛狐</span><span class="en">Sellfox</span></li>
+          <li><span class="zh">卖家精灵</span><span class="en">SellerSprite</span></li>
+          <li>Sorftime</li>
+          <li>Helium 10</li>
+          <li><span class="zh">西柚洞察</span><span class="en">Xiyou</span></li>
+          <li><span class="zh">你自己的 MCP</span><span class="en">Your own MCP</span></li>
+          <li><span class="zh">卖家后台报表 <small>8 类</small></span><span class="en">Seller Central reports <small>8 types</small></span></li>
+          <li>Claude</li>
+          <li>ChatGPT</li>
+          <li>Telegram</li>
+          <li><span class="zh">飞书</span><span class="en">Feishu / Lark</span></li>
+        </ul>
+        <div class="three">
+          <div><h3><span class="zh">接领星</span><span class="en">With Lingxing</span></h3><p><span class="zh">粘贴一次 Key，店铺和商品自动建好，先拉近 30 天，之后每天更新。</span><span class="en">Paste the key once; stores and products are created for you, 30 days are pulled in, then it updates daily.</span></p></div>
+          <div><h3><span class="zh">不用领星</span><span class="en">Without Lingxing</span></h3><p><span class="zh">导入卖家后台的 8 类报表，重复周期只算一次，导错一键回滚。</span><span class="en">Import 8 Seller Central report types; overlaps count once and any import can be rolled back.</span></p></div>
+          <div><h3><span class="zh">AI 用你自己的账号</span><span class="en">AI on your own account</span></h3><p><span class="zh">登录已有的 Claude 或 ChatGPT 就能用，费用由对应平台收取。</span><span class="en">Sign in to the Claude or ChatGPT plan you have. That provider bills you.</span></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="soft">
+      <div class="wrap">
+        <div class="pair"><h2><span class="zh">每天替你查的事，一条一条写清楚</span><span class="en">Everything it checks for you, spelled out</span></h2><p class="lead"><span class="zh">这些是默认规则，目标 ACoS、调价幅度、冷却天数等可以按店铺改。M 是单件广告前毛利。</span><span class="en">These are the defaults. Target ACoS, bid steps, cooldown and more can be set per store. M is the unit margin before ads.</span></p></div>
+        <div class="filters" role="group" aria-label="Filter">
           <button type="button" data-f="" aria-pressed="true"><span class="zh">全部</span><span class="en">All</span></button>
           <button type="button" data-f="stop" aria-pressed="false"><span class="zh">止血</span><span class="en">Stop losses</span></button>
           <button type="button" data-f="term" aria-pressed="false"><span class="zh">搜索词</span><span class="en">Search terms</span></button>
@@ -294,7 +431,7 @@
           <button type="button" data-f="place" aria-pressed="false"><span class="zh">版位和竞价</span><span class="en">Placements and bids</span></button>
           <button type="button" data-f="stock" aria-pressed="false"><span class="zh">库存和 Listing</span><span class="en">Stock and listings</span></button>
         </div>
-        <table class="checks">
+        <div class="sheet"><table class="checks">
           <thead><tr><th><span class="zh">出现什么情况</span><span class="en">Situation</span></th><th><span class="zh">什么时候提醒你</span><span class="en">When it tells you</span></th><th><span class="zh">建议怎么做</span><span class="en">What it suggests</span></th></tr></thead>
           <tbody>
             <tr data-g="stop"><td><span class="zh">泛词、自动、商品定向不出单</span><span class="en">Broad, auto or product targets don’t sell</span></td><td><span class="zh">0 单，满 12 次点击或花到 0.5×M</span><span class="en">0 orders at 12 clicks or 0.5×M spent</span></td><td><span class="zh">暂停，或把日预算压到 $5 以内</span><span class="en">Pause, or cut the daily budget to $5 or less</span></td></tr>
@@ -316,13 +453,14 @@
             <tr data-g="stock"><td><span class="zh">评分突然下滑</span><span class="en">The rating drops</span></td><td><span class="zh">7 天内跌 0.5 星以上</span><span class="en">Down 0.5 stars or more within 7 days</span></td><td><span class="zh">暂停放量和推排名，先按差评修 Listing</span><span class="en">Stop scaling and rank pushes; fix the listing first</span></td></tr>
             <tr data-g="stock"><td><span class="zh">有点击不成交</span><span class="en">Clicks don’t convert</span></td><td><span class="zh">广告满 100 次点击，转化率低于 5%</span><span class="en">100+ ad clicks, under 5% conversion</span></td><td><span class="zh">停止加价，检查价格、差评和页面</span><span class="en">Stop raising bids; check price, reviews and the page</span></td></tr>
           </tbody>
-        </table>
+        </table></div>
         <p class="note"><span class="zh">这里列出常用的 18 条，完整规则见<a href="manual/">使用手册</a>第 7 章。数据缺失或超过 7 天没更新时，只提示“缺数据”，不硬下结论。</span><span class="en">18 common checks are shown; the full list is in chapter 7 of the <a href="manual/">manual</a>. When data is missing or over 7 days old it says so instead of guessing.</span></p>
       </div>
     </section>
 
-    <section id="ads-loop" class="mint">
-      <div class="wrap calc">
+    <section id="ads-loop">
+      <div class="wrap">
+      <div class="mint calc">
         <div>
           <h2><span class="zh">算一下，你的产品花到多少钱该停</span><span class="en">How much can your product spend before you stop?</span></h2>
           <p><span class="zh">填单件广告前毛利：净到手价减去货本、头程、佣金、FBA 配送费、仓储和退货折损。在 HakoBot 里给每个产品填一次，之后就按它自己的线来判断。</span><span class="en">Enter the unit margin before ads: net price minus cost, freight, referral fee, FBA fee, storage and returns. In HakoBot you enter it once per product, and each is judged by its own line.</span></p>
@@ -335,89 +473,15 @@
           <div><dt><span class="zh">泛词、自动投放停止线</span><span class="en">Stop line, broad and auto</span></dt><dd><b id="o1">$4.00</b><small><span class="zh">或 12 次点击，仍 0 单</span><span class="en">or 12 clicks, 0 orders</span></small></dd></div>
           <div><dt><span class="zh">核心词先降档</span><span class="en">Step down a core keyword</span></dt><dd><b id="o2">$4.80</b><small><span class="zh">或 15 次点击，仍 0 单</span><span class="en">or 15 clicks, 0 orders</span></small></dd></div>
           <div><dt><span class="zh">核心词停止线</span><span class="en">Stop line, core keyword</span></dt><dd><b id="o3">$8.00</b><small><span class="zh">或 25 次点击，仍 0 单</span><span class="en">or 25 clicks, 0 orders</span></small></dd></div>
-          <div><dt><span class="zh">每次点击最多出到</span><span class="en">Most to pay per click</span></dt><dd><b id="o4">$0.80</b><small><span class="zh">版位溢价也要算在内</span><span class="en">including any placement boost</span></small></dd></div>
-        </dl>
+          <div><dt><span class="zh">每次点击最多出到</span><span class="en">Most to pay per click</span></dt><dd><b id="o4">$0.80</b><small><span class="zh">版位溢价也要算在内</span><span class="en">including any placement boost</span></small></dd></div></dl>
+      </div>
       </div>
     </section>
 
-    <section id="pool">
-      <div class="wrap split">
-        <figure><img src="screenshots/actions.webp" width="1160" height="1041" loading="lazy" alt="HakoBot 动作池：亚马逊广告建议按广告活动和广告组排列，每条列出点击、花费、订单、ACoS、原因和建议" /></figure>
-        <div>
-          <h2><span class="zh">改广告之前，依据先摆在你面前</span><span class="en">See the evidence before anything changes</span></h2>
-          <p><span class="zh">每条建议都有对象、动作、依据、阈值和预期影响，还有一句白话说明。缺一项就进不了动作池。</span><span class="en">Every proposal has a target, action, evidence, threshold and expected impact, plus one plain sentence. Miss one and it never reaches the pool.</span></p>
-          <h3><span class="zh">怎么用</span><span class="en">How to use it</span></h3>
-          <ol class="steps">
-            <li><span class="zh">打开“亚马逊业务 › 动作池”，建议按广告活动和广告组排好，点一行看依据</span><span class="en">Open Amazon business › Action pool: proposals sit under their campaign and ad group; click a row for its evidence</span></li>
-            <li><span class="zh">批准，或写理由驳回，AI 下次会看到你的理由</span><span class="en">Approve, or reject with a reason the AI will see next time</span></li>
-            <li><span class="zh">导出表格自己上传，或授权 Bot 通过领星执行</span><span class="en">Export the sheet and upload it, or authorize a bot to apply it through Lingxing</span></li>
-            <li><span class="zh">改过的对象锁 7 天，第 3、7、14 天提醒你复查</span><span class="en">The changed item locks for 7 days, with reviews on day 3, 7 and 14</span></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <section id="data" class="soft">
-      <div class="wrap split rev">
-        <div>
-          <h2><span class="zh">所有店铺的账，一页看完</span><span class="en">All your stores on one page</span></h2>
-          <p><span class="zh">销售、订单、广告、退货，每项都和上一周期对比，再对照每家店自己的目标 ACoS 和 TACOS。</span><span class="en">Sales, orders, ads and returns, each against the previous period and each store’s own target ACoS and TACOS.</span></p>
-          <dl class="facts">
-            <div><dt><span class="zh">接领星</span><span class="en">With Lingxing</span></dt><dd><span class="zh">粘贴一次 Key，店铺和商品自动建好，先拉近 30 天，之后每天更新</span><span class="en">Paste the key once; stores and products are created for you, 30 days are pulled in, then it updates daily</span></dd></div>
-            <div><dt><span class="zh">不用领星</span><span class="en">Without Lingxing</span></dt><dd><span class="zh">导入卖家后台的 8 类报表，重复周期只算一次，导错一键回滚</span><span class="en">Import 8 Seller Central report types; overlaps count once and any import can be rolled back</span></dd></div>
-            <div><dt><span class="zh">其他工具</span><span class="en">Other tools</span></dt><dd><span class="zh">赛狐、卖家精灵、Sorftime、Helium 10、西柚洞察，或你自己的 MCP；同一平台可接多个账号</span><span class="en">Sellfox, SellerSprite, Sorftime, Helium 10, Xiyou or your own MCP, with several accounts per platform</span></dd></div>
-            <div><dt><span class="zh">备货建议</span><span class="en">Restock</span></dt><dd><span class="zh">算出每个商品还能卖几天、要发多少货、采购多少、最晚哪天动手，算式点开就能看</span><span class="en">Days of stock left, how much to ship and order, and the latest day to act, with the full sum one click away</span></dd></div>
-            <div><dt><span class="zh">分负责人</span><span class="en">By operator</span></dt><dd><span class="zh">按 Listing 负责人筛选，一键“只看我负责的”</span><span class="en">Filter by listing operator, or show only yours in one click</span></dd></div>
-          </dl>
-        </div>
-        <figure><img src="screenshots/dashboard.webp" width="1680" height="1120" loading="lazy" alt="HakoBot 数据看板：亚马逊店铺销售额、订单、广告花费、ACoS 与每日走势" /></figure>
-      </div>
-    </section>
-
-    <section id="ai">
+    <section id="compare" style="padding-top:0">
       <div class="wrap">
-        <h2><span class="zh">给每个岗位配一个 AI 同事</span><span class="en">An AI teammate for every role</span></h2>
-        <p class="lead"><span class="zh">模板选一个就能用，自带运营技能和店铺数据。用你已有的 Claude 或 ChatGPT 订阅，不用另买接口额度。</span><span class="en">Pick a template and go; skills and store data are built in. Runs on the Claude or ChatGPT plan you already have, with no separate API budget.</span></p>
-        <table class="team">
-          <thead><tr><th><span class="zh">岗位</span><span class="en">Role</span></th><th><span class="zh">帮你做什么</span><span class="en">What it does</span></th><th><span class="zh">什么时候干活</span><span class="en">When it works</span></th><th><span class="zh">可以直接这样说</span><span class="en">Just ask</span></th></tr></thead>
-          <tbody>
-            <tr><td><span class="zh">巡检主控</span><span class="en">Patrol lead</span></td><td><span class="zh">巡检所有店铺，把要你批准的整理出来</span><span class="en">Patrols every store and collects what needs approval</span></td><td><span class="zh">每天 06:00</span><span class="en">Daily, 06:00</span></td><td><span class="zh">“今天哪几条最该先批？”</span><span class="en">“Which ones should I approve first today?”</span></td></tr>
-            <tr><td><span class="zh">广告优化师</span><span class="en">Ads optimizer</span></td><td><span class="zh">止血、否定、收割和放量</span><span class="en">Stop losses, negatives, harvesting, scaling</span></td><td><span class="zh">每周一 09:00</span><span class="en">Mondays, 09:00</span></td><td><span class="zh">“近 30 天没出单的词，按花费排给我”</span><span class="en">“List terms with no orders in 30 days, by spend”</span></td></tr>
-            <tr><td><span class="zh">关键词研究员</span><span class="en">Keyword researcher</span></td><td><span class="zh">找值得投的词，检查 Listing 有没有写到</span><span class="en">Finds terms worth bidding on and checks listing coverage</span></td><td><span class="zh">随叫随到</span><span class="en">On demand</span></td><td><span class="zh">“哪些出单词还没写进标题和五点？”</span><span class="en">“Which selling terms are missing from the title and bullets?”</span></td></tr>
-            <tr><td><span class="zh">Listing 文案师</span><span class="en">Listing copywriter</span></td><td><span class="zh">按各站点规则起草标题、五点和后台搜索词</span><span class="en">Drafts titles, bullets and backend terms to each marketplace’s rules</span></td><td><span class="zh">随叫随到</span><span class="en">On demand</span></td><td><span class="zh">“给这款台灯写一版美国站五点”</span><span class="en">“Write US bullets for this desk lamp”</span></td></tr>
-            <tr><td><span class="zh">合规审核员</span><span class="en">Compliance reviewer</span></td><td><span class="zh">发出前按亚马逊政策检查 Listing 和索评消息</span><span class="en">Checks listings and review requests against Amazon policy</span></td><td><span class="zh">随叫随到</span><span class="en">On demand</span></td><td><span class="zh">“这封索评消息能不能发？”</span><span class="en">“Is this review request safe to send?”</span></td></tr>
-            <tr><td><span class="zh">利润核算员</span><span class="en">Profit analyst</span></td><td><span class="zh">算扣掉费用、头程和广告后的利润</span><span class="en">Profit after fees, freight and ads</span></td><td><span class="zh">每月 1 日 09:00</span><span class="en">Monthly on the 1st, 09:00</span></td><td><span class="zh">“哪个产品是靠广告在亏钱？”</span><span class="en">“Which product loses money because of ads?”</span></td></tr>
-          </tbody>
-        </table>
-        <div class="duo">
-          <p><b><span class="zh">分店铺、分人管</span><span class="en">Split by store and person</span></b><span class="zh">每个 Bot 可以只管几家店、几个负责人的产品，超出范围的查询和写入会被拦下，避免弄混店铺。</span><span class="en">Limit a bot to certain stores and operators. Requests outside that range are stopped, so stores don’t get mixed up.</span></p>
-          <p><b><span class="zh">拉个群一起干</span><span class="en">Put them in one group</span></b><span class="zh">把几个 Bot 拉进同一个群，给一个目标。它们自己分工，最后给你一份答复。</span><span class="en">Add several bots to a group with one goal. They split the work and come back with one answer.</span></p>
-          <p><b><span class="zh">到点自己跑</span><span class="en">Run on schedule</span></b><span class="zh">每日巡检、到期复查、每周广告周报有现成模板；Slack、GitHub 等消息也能触发。</span><span class="en">Daily patrols, due reviews and weekly ad reports come as templates; Slack, GitHub and other events can trigger bots too.</span></p>
-        </div>
-      </div>
-    </section>
-
-    <section id="canvas" class="soft">
-      <div class="wrap split">
-        <figure><img src="screenshots/canvas-flow.webp" width="980" height="585" loading="lazy" alt="HakoBot 画布：由产品主图连出场景图和短视频节点" /></figure>
-        <div>
-          <h2><span class="zh">主图、场景图、短视频，在一块画布上做完</span><span class="en">Main images, scenes and short video on one canvas</span></h2>
-          <p><span class="zh">把商品数据和卖点放上来，画布助手帮你搭好流程，你点“生成”才会调用模型。</span><span class="en">Drop in product data and selling points. The canvas assistant builds the flow, and nothing calls a model until you press Generate.</span></p>
-          <h3><span class="zh">怎么用</span><span class="en">How to use it</span></h3>
-          <ol class="steps">
-            <li><span class="zh">用“主图规划”模板，写清 7 张图各证明什么卖点</span><span class="en">Start from the listing-image template and note what each of the 7 images proves</span></li>
-            <li><span class="zh">放进产品图，对画布助手说“做三张场景图和一段 6 秒视频”</span><span class="en">Add a product photo and tell the assistant “three scenes and a 6-second video”</span></li>
-            <li><span class="zh">检查提示词，点“生成”，满意的一键放回画布</span><span class="en">Check the prompts, press Generate, and place the ones you like on the board</span></li>
-          </ol>
-          <p class="note"><span class="zh">图片和视频用你自己接入的模型服务，由服务商计费。Bot 发起的付费生成默认要你确认。</span><span class="en">Images and video use the model service you connect and are billed by that provider. Paid runs started by a bot need your confirmation by default.</span></p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2><span class="zh">和你现在的做法比，差在哪</span><span class="en">How it differs from what you do now</span></h2>
-        <table class="cmp">
+        <div class="pair"><h2><span class="zh">和你现在的做法比，差在哪</span><span class="en">How it differs from what you do now</span></h2><p class="lead"><span class="zh">人工看报表靠精力，聊天 AI 看你贴了什么。HakoBot 每天按同一套规则查完所有店。</span><span class="en">Reading by hand depends on time; a chat AI sees only what you paste. HakoBot runs the same rules on every store, every day.</span></p></div>
+        <div class="sheet"><table class="cmp">
           <thead><tr><th></th><th><span class="zh">人工看报表</span><span class="en">Reading reports by hand</span></th><th><span class="zh">只用聊天 AI</span><span class="en">A chat AI on its own</span></th><th>HakoBot</th></tr></thead>
           <tbody>
             <tr><td><span class="zh">数据从哪来</span><span class="en">Where data comes from</span></td><td><span class="zh">逐个后台导出</span><span class="en">Exported screen by screen</span></td><td><span class="zh">你贴什么，它看什么</span><span class="en">Whatever you paste in</span></td><td><span class="zh">每天自动同步</span><span class="en">Synced every day</span></td></tr>
@@ -426,19 +490,18 @@
             <tr><td><span class="zh">怎么落地</span><span class="en">How it gets done</span></td><td><span class="zh">后台一条条改</span><span class="en">Edited one by one</span></td><td><span class="zh">自己照着文字改</span><span class="en">You follow the text by hand</span></td><td><span class="zh">批准后导出表格，或授权执行</span><span class="en">Approve, then export or authorize</span></td></tr>
             <tr><td><span class="zh">事后能查吗</span><span class="en">Can you trace it</span></td><td><span class="zh">靠记忆和表格</span><span class="en">Memory and spreadsheets</span></td><td><span class="zh">翻聊天记录</span><span class="en">Scroll the chat</span></td><td><span class="zh">每步有记录，到期提醒复查</span><span class="en">Every step logged, reviews come due</span></td></tr>
           </tbody>
-        </table>
+        </table></div>
       </div>
     </section>
 
     <section id="security" class="navy">
       <div class="wrap">
-        <h2><span class="zh">店铺数据在哪、谁能动，先说清楚</span><span class="en">Where your data lives and who can touch it</span></h2>
-        <div class="zones">
-          <div><h3><span class="zh">留在你的电脑上</span><span class="en">Stays on your computer</span></h3><p><span class="zh">店铺、商品、报表、成本、审批记录和 Bot 对话。平台密钥由 Windows 加密保存，不写进日志。</span><span class="en">Stores, products, reports, costs, approvals and bot chats. Platform keys are encrypted by Windows and never logged.</span></p></div>
+        <div class="center"><h2><span class="zh">店铺数据在哪、谁能动，先说清楚</span><span class="en">Where your data lives and who can touch it</span></h2></div>
+        <div class="zones"><div><h3><span class="zh">留在你的电脑上</span><span class="en">Stays on your computer</span></h3><p><span class="zh">店铺、商品、报表、成本、审批记录和 Bot 对话。平台密钥由 Windows 加密保存，不写进日志。</span><span class="en">Stores, products, reports, costs, approvals and bot chats. Platform keys are encrypted by Windows and never logged.</span></p></div>
           <div><h3><span class="zh">授权服务器只知道</span><span class="en">What our licence server knows</span></h3><p><span class="zh">你的邮箱、手机号、账户资料和登录设备，用来核对试用和会员。它不接收店铺数据。</span><span class="en">Your email, phone number, account profile and signed-in devices, to check your trial or plan. It receives no store data.</span></p></div>
           <div><h3><span class="zh">会发给 AI 服务商的</span><span class="en">What goes to your AI provider</span></h3><p><span class="zh">Bot 工作时的对话和它查到的内容，通过你自己的 Claude 或 ChatGPT 账号处理。成本和供应商不提供给 Bot 查询。</span><span class="en">The bot’s conversation and what it looks up, through your own Claude or ChatGPT account. Costs and suppliers are not available to bots.</span></p></div>
         </div>
-        <table class="who">
+        <div class="sheet"><table class="who">
           <thead><tr><th></th><th><span class="zh">你</span><span class="en">You</span></th><th>Bot</th></tr></thead>
           <tbody>
             <tr><td><span class="zh">查看店铺数据</span><span class="en">See store data</span></td><td><span class="zh">可以</span><span class="en">Yes</span></td><td><span class="zh">在你划定的范围内</span><span class="en">Within the range you set</span></td></tr>
@@ -447,32 +510,28 @@
             <tr><td><span class="zh">看成本和供应商</span><span class="en">See costs and suppliers</span></td><td><span class="zh">可以</span><span class="en">Yes</span></td><td class="no"><span class="zh">不可以</span><span class="en">No</span></td></tr>
             <tr><td><span class="zh">改动广告</span><span class="en">Change ads</span></td><td><span class="zh">导出后自己上传</span><span class="en">Export and upload</span></td><td><span class="zh">只执行你授权的</span><span class="en">Only what you authorized</span></td></tr>
           </tbody>
-        </table>
+        </table></div>
       </div>
     </section>
 
     <section id="start">
       <div class="wrap">
-        <h2><span class="zh">今天装上，今天就能看到第一份体检</span><span class="en">Install today, see your first store check today</span></h2>
-        <ol class="setup">
-          <li><h3><span class="zh">下载安装</span><span class="en">Install</span></h3><p><span class="zh">邮箱收验证码注册，新用户填手机号，开始 3 天试用</span><span class="en">Sign up with an email code; new users add a phone number to start the 3-day trial</span></p></li>
+        <div class="center"><h2><span class="zh">今天装上，今天就能看到第一份体检</span><span class="en">Install today, see your first store check today</span></h2></div>
+        <ol class="setup"><li><h3><span class="zh">下载安装</span><span class="en">Install</span></h3><p><span class="zh">邮箱收验证码注册，新用户填手机号，开始 3 天试用</span><span class="en">Sign up with an email code; new users add a phone number to start the 3-day trial</span></p></li>
           <li><h3><span class="zh">接入数据</span><span class="en">Connect data</span></h3><p><span class="zh">粘贴领星只读 Key，近 30 天数据小店几秒、大店约 3 分钟同步完；或导入报表</span><span class="en">Paste a read-only Lingxing key: 30 days take seconds for a small store, about 3 minutes for a large one. Or import reports</span></p></li>
           <li><h3><span class="zh">填目标和毛利</span><span class="en">Set targets and margins</span></h3><p><span class="zh">每家店填目标 ACoS，每个产品填单件毛利。没填毛利时先按点击线判断</span><span class="en">Target ACoS per store, unit margin per product. Without margins, click lines are used</span></p></li>
           <li><h3><span class="zh">看体检结果</span><span class="en">Read the check</span></h3><p><span class="zh">“总览”按需要处理、需要复核、继续观察分好了组</span><span class="en">Overview groups findings into act now, review and watch</span></p></li>
-          <li><h3><span class="zh">让 Bot 上岗</span><span class="en">Put a bot to work</span></h3><p><span class="zh">登录 Claude 或 ChatGPT 账号，首页点“巡检 Bot”，以后每天早上收建议</span><span class="en">Sign in to Claude or ChatGPT, click Patrol bot on the home page, and get proposals every morning</span></p></li>
-        </ol>
-        <div class="duo">
-          <p><b><span class="zh">自己管几家店</span><span class="en">Running a few stores yourself</span></b><span class="zh">先看“需要处理”那一组，每天花几分钟批动作池。</span><span class="en">Start with the act-now group and spend a few minutes a day on the action pool.</span></p>
+          <li><h3><span class="zh">让 Bot 上岗</span><span class="en">Put a bot to work</span></h3><p><span class="zh">登录 Claude 或 ChatGPT 账号，首页点“巡检 Bot”，以后每天早上收建议</span><span class="en">Sign in to Claude or ChatGPT, click Patrol bot on the home page, and get proposals every morning</span></p></li></ol>
+        <div class="trio"><p><b><span class="zh">自己管几家店</span><span class="en">Running a few stores yourself</span></b><span class="zh">先看“需要处理”那一组，每天花几分钟批动作池。</span><span class="en">Start with the act-now group and spend a few minutes a day on the action pool.</span></p>
           <p><b><span class="zh">在团队里做运营</span><span class="en">An operator on a team</span></b><span class="zh">点“只看我负责的”，只处理自己名下的产品。</span><span class="en">Click “my listings” and work only on your own products.</span></p>
-          <p><b><span class="zh">带运营团队</span><span class="en">Leading a team</span></b><span class="zh">先统一每家店的目标和阈值，再看<a href="https://ppt.hako.bot">企业介绍</a>。</span><span class="en">Align targets and thresholds per store first, then see the <a href="https://ppt.hako.bot">company deck</a> (in Chinese).</span></p>
-        </div>
+          <p><b><span class="zh">带运营团队</span><span class="en">Leading a team</span></b><span class="zh">先统一每家店的目标和阈值，再看<a href="https://ppt.hako.bot">企业介绍</a>。</span><span class="en">Align targets and thresholds per store first, then see the <a href="https://ppt.hako.bot">company deck</a> (in Chinese).</span></p></div>
       </div>
     </section>
 
     <section id="faq" class="soft">
-      <div class="wrap faq">
-        <h2><span class="zh">常见问题</span><span class="en">Questions</span></h2>
-        <div>
+      <div class="wrap">
+        <div class="center"><h2><span class="zh">常见问题</span><span class="en">Questions</span></h2></div>
+        <div class="faq">
           <details open><summary><span class="zh">会不会擅自改我的广告？</span><span class="en">Can AI change my ads on its own?</span></summary><p><span class="zh">不会。Bot 只能提建议，批准、驳回和授权执行只能由你在应用里操作。领星默认只读；只有你给了写入权限、并逐条授权的动作，Bot 才会执行，执行后回读核对，失败会退回给你。</span><span class="en">No. Bots only propose; approving, rejecting and authorizing are yours alone. Lingxing is read-only by default. A bot applies a change only if you granted write access and authorized that action, then reads it back; failures return to you.</span></p></details>
           <details><summary><span class="zh">必须用领星吗？</span><span class="en">Do I need Lingxing?</span></summary><p><span class="zh">不是必须。接领星最省事，粘贴一次 Key 就每天自动更新。不用领星时，把卖家后台下载的库存、订单、业务报告、结算、退货、搜索词、投放、广告位 8 类报表导入，检查、巡检和审批同样能用。</span><span class="en">No. Lingxing is the easiest route: paste a key once and it updates daily. Without it, import eight Seller Central report types (inventory, orders, business reports, settlements, returns, search terms, targeting, placements); checks, patrols and approvals work the same.</span></p></details>
           <details><summary><span class="zh">HakoBot 收费吗？</span><span class="en">What does HakoBot cost?</span></summary><p><span class="zh">新用户免费试用 3 天，之后联系我们开通 Pro 或 Max 会员：邮箱 <a href="mailto:contact@hako.bot">contact@hako.bot</a>，微信 CaptainZeqi。Bot 使用你自己的 Claude 或 ChatGPT 订阅，费用由对应平台收取。</span><span class="en">New users get 3 days free, then contact us for Pro or Max: <a href="mailto:contact@hako.bot">contact@hako.bot</a>, WeChat CaptainZeqi. Bots run on your own Claude or ChatGPT plan, billed by that provider.</span></p></details>
@@ -486,13 +545,10 @@
       </div>
     </section>
 
-    <section id="download" class="mint last">
+    <section id="download" class="mint last center">
       <div class="wrap">
         <h2><span class="zh">拿一家店试三天，<br />看看它能查出什么</span><span class="en">Try it on one store for three days and see what it finds</span></h2>
-        <div class="cta">
-          <a class="btn dark" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe"><span class="zh">下载 Windows 版</span><span class="en">Download for Windows</span></a>
-          <a class="btn line" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest"><span class="zh">更新说明</span><span class="en">Release notes</span></a>
-        </div>
+        <div class="cta"><a class="btn dark" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest/download/hakobot-windows-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg><span class="zh">下载 Windows 版</span><span class="en">Download for Windows</span></a><a class="btn line" href="https://github.com/ZERORIX/HakoBot-releases/releases/latest"><span class="zh">更新说明</span><span class="en">Release notes</span></a></div>
         <p><span class="zh">版本 0.7.6 · Windows 10/11 64 位 · 需要自备 Claude 或 ChatGPT 订阅来使用 Bot</span><span class="en">Version 0.7.6 · Windows 10/11 64-bit · Bots need your own Claude or ChatGPT plan</span></p>
         <p><span class="zh">安装包还没有代码签名，Windows 提示未知发布者时，点“更多信息”再点“仍要运行”。</span><span class="en">The installer isn’t code-signed yet. If Windows warns about an unknown publisher, choose “More info”, then “Run anyway”.</span></p>
         <p><span class="zh">试用后开通 Pro 或 Max，或团队使用，请联系：</span><span class="en">For Pro or Max after the trial, or for teams: </span><a href="mailto:contact@hako.bot">contact@hako.bot</a><span class="zh">，微信 CaptainZeqi</span><span class="en">, WeChat CaptainZeqi</span></p>
@@ -502,8 +558,13 @@
 
     <footer>
       <div class="wrap">
-        <span>© 2026 SHINEVISTA GLOBAL GROUP LIMITED · HakoBot · <span class="zh">按 MIT 许可发布</span><span class="en">MIT License</span></span>
-        <span><a href="manual/"><span class="zh">使用手册</span><span class="en">Manual</span></a> <a href="https://github.com/ZERORIX/HakoBot-releases/releases"><span class="zh">所有版本</span><span class="en">All releases</span></a> <a href="https://ppt.hako.bot"><span class="zh">企业介绍</span><span class="en">Company deck</span></a> <a href="mailto:contact@hako.bot">contact@hako.bot</a></span>
+        <div class="cols">
+          <div><a class="brand" href="#top"><img src="icon.svg" alt="" width="30" height="30" />HakoBot</a><p><span class="zh">AI 原生的亚马逊运营桌面应用。<br />AI 提议，人来拍板。</span><span class="en">The AI-native desktop app for Amazon operations.<br />AI proposes, you decide.</span></p></div>
+          <div><b><span class="zh">产品</span><span class="en">Product</span></b><ul><li><a href="#ai">AI Bot</a></li><li><a href="#features"><span class="zh">功能</span><span class="en">Features</span></a></li><li><a href="#rules"><span class="zh">检查规则</span><span class="en">Checks</span></a></li><li><a href="#download"><span class="zh">下载</span><span class="en">Download</span></a></li></ul></div>
+          <div><b><span class="zh">资料</span><span class="en">Resources</span></b><ul><li><a href="manual/"><span class="zh">使用手册</span><span class="en">Manual</span></a></li><li><a href="https://github.com/ZERORIX/HakoBot-releases/releases"><span class="zh">所有版本</span><span class="en">All releases</span></a></li><li><a href="https://ppt.hako.bot"><span class="zh">企业介绍</span><span class="en">Company deck</span></a></li></ul></div>
+          <div><b><span class="zh">联系</span><span class="en">Contact</span></b><ul><li><a href="mailto:contact@hako.bot">contact@hako.bot</a></li><li><span class="zh">微信 CaptainZeqi</span><span class="en">WeChat CaptainZeqi</span></li></ul></div>
+        </div>
+        <p class="copy">© 2026 SHINEVISTA GLOBAL GROUP LIMITED · HakoBot · <span class="zh">按 MIT 许可发布</span><span class="en">MIT License</span></p>
       </div>
     </footer>
 
@@ -525,7 +586,7 @@
       } catch {}
       setLang(saved || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'))
 
-      const filters = document.querySelectorAll('.chips button')
+      const filters = document.querySelectorAll('.filters button')
       const rows = document.querySelectorAll('.checks tbody tr')
       filters.forEach((b) =>
         b.addEventListener('click', () => {
@@ -533,6 +594,34 @@
           rows.forEach((r) => (r.hidden = Boolean(b.dataset.f) && r.dataset.g !== b.dataset.f))
         })
       )
+
+      // Tabs: click or arrow keys. The hero set moves on by itself until someone picks one.
+      document.querySelectorAll('[data-tabs]').forEach((list) => {
+        const tabs = [...list.querySelectorAll('[role=tab]')]
+        const pick = (i, focus) => {
+          tabs.forEach((b, n) => {
+            b.setAttribute('aria-selected', String(n === i))
+            b.tabIndex = n === i ? 0 : -1
+            document.getElementById(b.getAttribute('aria-controls')).hidden = n !== i
+          })
+          list.scrollTo({ left: tabs[i].offsetLeft - (list.clientWidth - tabs[i].offsetWidth) / 2, behavior: 'smooth' })
+          if (focus) tabs[i].focus()
+        }
+        tabs.forEach((b, i) => {
+          b.addEventListener('click', () => (list.classList.remove('playing'), pick(i)))
+          b.addEventListener('keydown', (e) => {
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+            if (!step) return
+            e.preventDefault()
+            list.classList.remove('playing')
+            pick((i + step + tabs.length) % tabs.length, true)
+          })
+          b.addEventListener('animationend', () => list.classList.contains('playing') && pick((i + 1) % tabs.length))
+        })
+      })
+
+      // Start on the stop-loss group; the full list is one click away.
+      document.querySelector('.filters [data-f=stop]').click()
 
       // Same lines as the app: 0.5×M, 0.6×M, 1.0×M, and M × conversion per click.
       const margin = document.getElementById('m')
