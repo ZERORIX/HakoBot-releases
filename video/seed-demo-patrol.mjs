@@ -39,6 +39,8 @@ for (const f of todo) {
     proposal = { object: `搜索词 “${f.object}”`, action: '添加精准否定', evidence: `近 ${fx.windowDays} 天点击 ${fx.clicks}，花费 $${fx.spend}，订单 0`, threshold: '零单否定线：花费超过 1 倍客单价仍 0 单', impact: `每月少花约 $${Math.round(fx.spend)}，不影响已出单词` }
   else if (f.rule === 'target_negate' || f.rule.startsWith('bleed_'))
     proposal = { object: f.object, action: '暂停该投放', evidence: `近 ${fx.windowDays} 天点击 ${fx.clicks}，花费 $${fx.spend}，订单 0`, threshold: '零单阶梯最终线：核心精准词 0 单', impact: `每两周少花约 $${Math.round(fx.spend)}` }
+  else if (f.rule === 'acos_over_target')
+    proposal = { object: f.object, action: `竞价下调 ${fx.bidCut}%，先排除站外点击`, evidence: `近 ${fx.windowDays} 天点击 ${fx.clicks}，花费 $${fx.spend}，订单 ${fx.orders}，ACoS ${fx.acos}%`, threshold: `该阶段 ACoS 上限 ${fx.acosLimit}%`, impact: '每次点击少花，订单基本不变' }
   else
     proposal = { object: f.object, action: '暂停该 SKU 的广告，到货后恢复', evidence: `近 ${fx.windowDays} 天售出 ${fx.unitsSold}，可售 0，在途 ${fx.inbound}`, threshold: '断货仍有销售', impact: '避免断货期间的无效花费' }
   await rpc('hakobot.business.decideFinding', { agent, patrolId, findingId: f.id, decision: 'propose', proposal })

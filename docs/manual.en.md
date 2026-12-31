@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.7.5 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.6 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -551,7 +551,9 @@ The numbers come from the latest store check. A look doesn't sync by itself, so 
 
 ### Talk to a bot in Telegram or Feishu
 
-Open the bot's **Connectors**, add **Telegram** or **Feishu / Lark**, and follow the steps to connect your own bot or app. Telegram first shows a scan page that asks for a cloud sign-in; HakoBot has none, so choose the BotFather token option there and paste the token @BotFather gave you in Telegram. You can then reach the bot in groups and direct messages. Your computer sends and receives the messages itself, without a HakoBot server, so HakoBot has to be open.
+Open the bot's **Connectors**, add **Telegram** or **Feishu / Lark**, and follow the steps to connect your own bot or app. For Telegram, create a bot with @BotFather, paste its token into the window, then send the bot the pair code shown there. You can then reach the bot in groups and direct messages. Your computer sends and receives the messages itself, without a HakoBot server, so HakoBot has to be open.
+
+Slack, Discord, GitHub and Linear are not connectors. To let their events start a bot, use Local triggers in Settings.
 
 ### Using bots
 
