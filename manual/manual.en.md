@@ -1,6 +1,6 @@
 # HakoBot User Manual
 
-For version 0.7.6 (Windows 10/11 x64)　[简体中文](manual.md)
+For version 0.7.7 (Windows 10/11 x64)　[简体中文](manual.md)
 
 HakoBot is the AI-native operations layer for Amazon sellers, delivered as a Windows desktop app. It brings AI agents (Claude Code, Codex and others), bots and automations, store data and operating rules into one app on your computer: **bots patrol and propose, you approve**. Your business data stays on your computer.
 
@@ -223,7 +223,7 @@ The store check reruns by itself after an import, a rollback or a settings chang
 ### 6.4 Products
 
 - With Lingxing connected, products come in from your listings, and advertised SKUs missing from that list are added too (see 10.2); the list shows each product's **FBA stock** (with inbound), **Last 30 days** units and sales, **Reviews** (star rating and count) and **Operators**.
-- **Filter by operator**: the Lingxing sync brings each listing's operator (负责人); without Lingxing, enter operators when editing a product, comma-separated. Choose an operator at the top right of Amazon business and products, the Data tab's orders, returns and stock, and the dashboard's top ASINs show only their products; search terms, settlements, checks and patrols have no product and stay store-wide. The choice is kept on this computer.
+- **Filter by operator**: the Lingxing sync brings each listing's operator (负责人); without Lingxing, enter operators when editing a product, comma-separated. Choose an operator at the top right of Amazon business and products, the Data tab's orders, returns and stock, and the dashboard's top ASINs show only their products, and findings in checks, patrols and the action pool follow the products they touch (see 6.12); the Data tab's search-term list and settlements stay store-wide. The choice is kept on this computer.
 - Search by SKU, ASIN, title or brand.
 - **Add / edit**: SKU, ASIN, title, brand, price, currency, status (active, inactive, draft), unit cost, supplier, note.
 - **First ad order and head freight**: the list shows each product's first ad order and head freight per unit, and where each came from (Lingxing, set by hand, by weight, store default). With Lingxing both are read for you: the first ad order from the ad product report, never before the product's first order; head freight from Lingxing's product record for the marketplace, or by gross weight. Change either in **Edit product**; your value wins and a sync never overwrites it, and clearing it brings Lingxing's value back.
@@ -293,7 +293,7 @@ Connect your ERP and seller tools once, for every bot to use. Six come ready, at
 
 - On your own row choose **This is me** (once, kept on this computer); then **Show only my listings** is at the top, and **All operators** brings everything back.
 - It narrows the overview (findings of the latest check), the dashboard (top ASINs), patrols (decisions and undecided findings), the action pool, Data (orders, returns, inventory) and Products.
-- A finding in patrols and the action pool belongs to whoever runs a product it touches: its own SKU, the SKUs in its details, or the SKUs advertised in its campaign. Store-wide findings, such as a missing report, touch no product and always show.
+- A finding in patrols and the action pool belongs to whoever runs a product it touches: its own SKU, the SKUs in its details, or the SKUs advertised in its campaign. Search-term findings (negate, harvest, word roots, competitor ASINs) belong to the SKUs in the ad groups that ran the term: a term run for several operators shows for each of them, and one with no SKU in the ad data shows for everyone. After updating from 0.7.6 or earlier, this applies once the store is checked again. Store-wide findings, such as a missing report, touch no product and always show.
 - Operators come from Lingxing's listing operators and update with every sync.
 
 ### 6.13 Restock
